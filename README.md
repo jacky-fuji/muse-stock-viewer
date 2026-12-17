@@ -16,6 +16,7 @@ Responsive for phone portrait, foldable unfolded width, and PC.
 - Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD) with charts
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
+- Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
 - English / Japanese UI, switcher in the header (default English)
 
 ## Screenshots
@@ -98,6 +99,7 @@ MIT
 - 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
+- テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
 - 英語／日本語UI（ヘッダーで切替、デフォルト英語）
 
 ## スクリーンショット

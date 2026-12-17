@@ -77,7 +77,8 @@ explicitly NOT used).
    Bitcoin (`BTC-USD`). Each tile: name, price,
    day change % colored green/red. Clicking opens the same chart view.
 4. **Controls row**: category filter `<select>` (All + categories present),
-   add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button.
+   add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button,
+   theme-preset `<select>` + "Add preset" button (see §10).
 5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
    - **List**: table — Symbol / Price / % / RSI / Label / Category,
      right-aligned numbers, first column left; row click opens chart.
@@ -165,6 +166,17 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 - Add symbol: uppercase, dedupe, validate by fetching chart; category
   auto-guessed (`.T` → JP Large Cap, else US Mega Tech); failure alerts
   `not found: {sym}`.
+- Theme presets: six generic presets (Semiconductors / Defense & Space /
+  Cybersecurity / AI & Cloud / Dividend & Value / Japan Large Cap), each
+  ~10 representative JP/US symbols including a sector ETF (SMH / ITA /
+  CIBR / BOTZ / SCHD+VYM / 1306.T). Choosing one and clicking "Add preset"
+  adds all its symbols into a category named after the preset in the
+  current UI language (EN/JA names), skipping symbols already on the
+  watchlist, then switches the category filter to that category and
+  reports added/skipped counts. Presets are starting points only:
+  categories and symbols remain fully user-editable afterwards, and new
+  presets are welcome via pull request. Preset symbols must be verified
+  to return data from the Yahoo chart API before shipping.
 - Language switch re-renders everything and persists in localStorage.
 - All data loads in parallel on start; tiles show `…` until loaded;
   index tiles load after main render.
