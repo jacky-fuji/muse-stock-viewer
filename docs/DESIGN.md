@@ -95,23 +95,39 @@ explicitly NOT used).
 ## 4. Layout structure (top to bottom)
 
 1. **Sticky header** (`position:sticky; top:0`, bg `--bg`, bottom border,
-   padding `10px 14px`, flex wrap, gap 8px):
-   title left → tab nav (`Tiles` / `List` / `Screening` / `Alerts`) →
-   language switcher pushed right (`margin-left:auto`).
+   padding `8px 14px`, flex **nowrap**, gap 10px):
+   title left → primary tab nav (`Overview` / `Tiles` / `List` /
+   `Heatmap` / `Screening` / `Alerts`, horizontally scrollable, no
+   wrapping) → header actions pushed right (theme ☾/☀, EN / 日本語).
    Active tab = `--accent` background, white text.
    Active language = `--green` background, white text.
-2. **Summary card**: label distribution counts (e.g.
-   `Summary · Oversold 4 / Uptrend 3 / Watch 6 …`) + one muted note line
-   (JP/US only, unofficial API, not investment advice).
-3. **Market Indices** section: tile grid of Nikkei 225 (`^N225`),
-   S&P 500 (`^GSPC`), NASDAQ (`^IXIC`), SOX (`^SOX`), VIX (`^VIX`),
-   USD/JPY (`JPY=X`), US 10Y Yield (`^TNX`), US Bonds (`AGG`),
-   Bitcoin (`BTC-USD`). Each tile: name, price,
-   day change % colored green/red. Clicking opens the same chart view.
-4. **Controls row**: category filter `<select>` (All + categories present),
-   add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button,
-   theme-preset `<select>` + "Add preset" button (see §10).
-5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
+   Below 900px (phone + foldable unfolded) the header actions collapse
+   into a **hamburger menu** (44px button, dropdown panel) holding
+   theme, language, refresh-data, add-symbol, and theme presets;
+   below 560px the title hides so tabs + hamburger fit one row.
+   All tap targets ≥44px. Menu closes on outside click / Esc.
+2. **Information architecture — one job per tab, short pages.**
+   The old single long page (summary + indices + controls + watchlist)
+   is split: **Overview (default)** carries indices → summary →
+   signals → categories → top movers; Tiles/List carry only the
+   watchlist + a compact controls row; Heatmap / Screening / Alerts
+   carry only their own content. No tab repeats another tab's blocks.
+   - **Overview (default)**: Market Indices as a horizontally
+     scrolling strip (Nikkei 225 `^N225`, S&P 500 `^GSPC`, NASDAQ
+     `^IXIC`, SOX `^SOX`, VIX `^VIX`, USD/JPY `JPY=X`, US 10Y `^TNX`,
+     US Bonds `AGG`, Bitcoin `BTC-USD`; name, price, day change %
+     green/red, click opens chart) → Summary card (label distribution
+     counts + muted JP/US-only / delayed-data note) → Signals
+     (MACD golden/dead cross, RSI ≥70, RSI ≤30 chip groups, click
+     opens chart) → Categories (chips with counts, click jumps to
+     Tiles filtered) → Top movers (5 largest |day change| rows) →
+     latest alerts (if any) → "View watchlist" button.
+   - **Controls row** (Tiles/List only): category filter `<select>`
+     (All + categories present), add-symbol input (placeholder
+     `e.g. AAPL or 7203.T`), Add button, theme-preset `<select>` +
+     "Add preset" button (see §10). Below 560px add/preset hide here
+     (they live in the hamburger menu); category filter stays.
+3. **Main view** per selected tab (Overview is the default):   - **Tiles**: responsive tile grid (see §5).
    - **List**: full-width card rows (not a table), same zones as tiles
      laid out horizontally — header zone / price zone / metrics grid —
      with a footer line (category · tags). Volume = latest day,
@@ -277,6 +293,9 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   presets are welcome via pull request. Preset symbols must be verified
   to return data from the Yahoo chart API before shipping.
 - Language switch re-renders everything and persists in localStorage.
+- Hamburger menu (≤899px): theme / language / refresh-data /
+  add-symbol / presets, same handlers as the header/toolbar controls;
+  add and preset jump to the Tiles tab on success.
 - All data loads in parallel on start; tiles/list rows show skeleton
   cards until loaded; index tiles load after main render.
 
@@ -285,9 +304,9 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 
 ## 11. Market heatmap (treemap)
 
-- Tab order: Tiles / List / Heatmap / Screening / Alerts. Deep links:
-  `#heatmap` opens the tab; `?uni=sp500&lang=ja&theme=dark` presets
-  universe/language/theme.
+- Tab order: Overview / Tiles / List / Heatmap / Screening / Alerts.
+  Deep links: `#heatmap` (etc.) opens the tab;
+  `?uni=sp500&lang=ja&theme=dark` presets universe/language/theme.
 - Universes: Nikkei 225 (225) and S&P 500 (503), bundled in
   `public/heatmap-data.js` as `[symbol, name, sector]` triples (sources and
   retrieval date in the file header). Nikkei sectors are the Nikkei industry
@@ -317,6 +336,18 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 - Tap: watchlist symbol → full chart modal; otherwise a detail bar above
   the map (name, ticker, sector, day change with ▲▼, price, market cap
   formatted 兆円/億円 in JA, $T/$B in EN).
+- **Sector zoom**: sector label strips are buttons (magnifier icon,
+  keyboard-focusable). Tapping one re-layouts the treemap to that
+  sector only (full map area, lower label thresholds so more names
+  show) with a breadcrumb row (`← Back · All sectors › <sector>`).
+- **Magnify**: pinch (two-pointer), Ctrl/⌘+wheel (trackpad pinch),
+  and an overlay zoom control (− / % / + / ⤢ reset, bottom-right)
+  scale the canvas 1–6x around the gesture point; drag pans while
+  zoomed (`touch-action:pan-y` at 1x so page scroll still works,
+  `none` when zoomed). Pan is clamped so the canvas always covers
+  the viewport; clicks are suppressed after a drag/pinch so tile
+  taps don't fire accidentally. Transform transition 0.18s, disabled
+  under `prefers-reduced-motion` and during gestures.
 - Note under the map (bilingual): area = market cap, color = day change
   saturating at ±3%, sector grouping, once-daily cached update, delayed
   data not real-time.

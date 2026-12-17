@@ -11,19 +11,20 @@ stored locally in your browser. Green = up/good, red = down/danger.
 Responsive for phone portrait, foldable unfolded width, and PC.
 
 ## Features
-- Tile grid (default) with mini charts and label chips (Uptrend / Watch / Overheated / Oversold); tiles show compact volume ratio vs 20-day average, list view shows today's volume + ratio (highlighted at ≥2x)
+- Overview tab (default): market indices strip, label summary, signals (MACD crosses / RSI extremes), categories, top movers — the watchlist itself lives in Tiles/List so each page stays short
+- Tile grid with mini charts and label chips (Uptrend / Watch / Overheated / Oversold); tiles show compact volume ratio vs 20-day average, list view shows today's volume + ratio (highlighted at ≥2x)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI
 - Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD) with charts
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
-- Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
+- Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels. Tap a sector label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
-- English / Japanese UI, switcher in the header (default English)
+- English / Japanese UI (default English) and dark/light toggle in the header; below 900px the header collapses to primary tabs + a hamburger menu holding theme, language, refresh, add-symbol, and presets
 - Dark / light mode toggle in the header (☾/☀): follows `prefers-color-scheme` initially, choice persists in localStorage; green = up/good and red = down/danger in both themes
 
 ## Screenshots
 
-Tile grid (default view) — mini charts with label chips at the top-right of each tile:
+Tile grid — mini charts with label chips at the top-right of each tile:
 
 ![Tile grid view with mini charts and label chips](docs/screenshot-tiles.svg)
 
@@ -102,14 +103,15 @@ MIT
 スマホ縦長／折りたたみ展開時の中間幅／PC横長に対応します。
 
 ## 機能
-- タイル表示（デフォルト）：ミニチャート＋ラベルチップ（上昇トレンド／調整済み監視／過熱／売られ過ぎ）。タイルに出来高の20日平均比、一覧に当日の出来高と平均比（2倍以上を強調）
+- 概要タブ（デフォルト）：地合い指数ストリップ、ラベルまとめ、シグナル（MACDクロス／RSI過熱・売られ過ぎ）、カテゴリ、値動き上位。ウォッチリスト本体はタイル／一覧タブに分離し、各ページの縦スクロールを短く
+- タイル表示：ミニチャート＋ラベルチップ（上昇トレンド／調整済み監視／過熱／売られ過ぎ）。タイルに出来高の20日平均比、一覧に当日の出来高と平均比（2倍以上を強調）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI
 - 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
-- 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
+- 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル。セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
-- 英語／日本語UI（ヘッダーで切替、デフォルト英語）
+- 英語／日本語UI（デフォルト英語）とダーク／ライト切替はヘッダーに配置。900px未満では主要タブ＋ハンバーガーメニュー（テーマ／言語／データ更新／銘柄追加／プリセット）に集約
 - ダーク／ライトモード切替（ヘッダーの☾/☀）：初期値はOS設定（prefers-color-scheme）に従い、選択はlocalStorageに保存。どちらのテーマでも上昇・良い＝緑、下落・危険＝赤
 
 ## スクリーンショット
@@ -134,7 +136,7 @@ Screenshots セクションを参照してください。
 ブレークポイント・チャート構成を忠実に再現するには
 [docs/DESIGN.md](docs/DESIGN.md) に従ってください（実コードの値を
 記録しています）。制約は維持してください：日本株（.T）と米国株のみ、
-上昇・良い＝緑／下落・危険＝赤、タイル表示がデフォルト、
+上昇・良い＝緑／下落・危険＝赤、概要タブがデフォルトでウォッチリストはタイル／一覧、
 ラベルチップはタイル右上、投資助言ではない旨の明記。
 
 ## 起動
