@@ -283,6 +283,44 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 6. **Footer**: centered muted small text — `Muse Stock Viewer · If this helped, coffee is appreciated ☕` linking to https://buymeacoffee.com/jackyfuji (new tab, `rel="noopener"`). Keep it discreet; no popups or banners.
 
 
+## 11. Market heatmap (treemap)
+
+- Tab order: Tiles / List / Heatmap / Screening / Alerts. Deep links:
+  `#heatmap` opens the tab; `?uni=sp500&lang=ja&theme=dark` presets
+  universe/language/theme.
+- Universes: Nikkei 225 (225) and S&P 500 (503), bundled in
+  `public/heatmap-data.js` as `[symbol, name, sector]` triples (sources and
+  retrieval date in the file header). Nikkei sectors are the Nikkei industry
+  classification (Japanese names, EN translations in `SECTOR_EN`); S&P 500
+  sectors are GICS (English names, JA translations in `SECTOR_JA`).
+- Data: Yahoo batch quote endpoint via `GET /api/quotes?symbols=...`
+  (server-side crumb+cookie session, cached, refreshed once on 401/403;
+  chunks of 100 symbols). Fields used: regularMarketPrice,
+  regularMarketChangePercent, marketCap, currency, regularMarketTime.
+  Fetched once per day per universe and cached in localStorage
+  (`heatmap:<universe>`, keyed by local date) — no intraday polling; a
+  manual Refresh button forces a refetch. Show "Data as of" from the
+  latest regularMarketTime plus coverage count (e.g. 225/225).
+- Layout: squarified treemap, two levels — sectors first (area = summed
+  market cap), then stocks inside each sector. Sector label strip (16px,
+  card background) when the sector rect is >70px wide and >44px tall.
+  Map height `clamp(480px, 72vh, 900px)`, full content width; re-layout on
+  debounced window resize. Works at phone / foldable / PC widths; small
+  tiles simply drop their labels.
+- Color: day change % clamped to ±3%, interpolated from neutral slate
+  `rgb(71,85,105)` toward green `rgb(22,163,74)` / red `rgb(220,38,38)`
+  (k = 0.2 + 0.8·|pct|/3). Tile text always white; 1px gaps in `--bg`.
+  Legend bar −3% … +3% above the map. Same colors in dark and light themes.
+- Tile labels: ticker (`.T` stripped) + signed % when tile >52×30px;
+  company name added when >120×58px (EN UI uses Yahoo longName for Nikkei
+  names). `title` tooltip always carries name/ticker/%.
+- Tap: watchlist symbol → full chart modal; otherwise a detail bar above
+  the map (name, ticker, sector, day change with ▲▼, price, market cap
+  formatted 兆円/億円 in JA, $T/$B in EN).
+- Note under the map (bilingual): area = market cap, color = day change
+  saturating at ±3%, sector grouping, once-daily cached update, delayed
+  data not real-time.
+
 ## Data freshness
 Data is delayed and daily-bar based, **not real-time**, and not for day
 trading. Show this discreetly in the summary note (bilingual) and in the

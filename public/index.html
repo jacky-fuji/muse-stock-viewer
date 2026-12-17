@@ -52,6 +52,16 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 .skel{pointer-events:none}.sk-line{border-radius:6px;background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:var(--muted);font-size:13px}
+.heat-wrap{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--card)}
+.heat-sector{position:absolute;overflow:hidden}
+.heat-sector-label{position:absolute;top:0;left:0;right:0;height:16px;line-height:16px;padding:0 5px;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--text);background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.heat-tile{position:absolute;border:1px solid var(--bg);overflow:hidden;cursor:pointer;color:#fff;padding:2px 4px;line-height:1.25}
+.heat-tile:hover{filter:brightness(1.18);z-index:3}
+.heat-tile .ht-sym{font-weight:700;font-size:12px;white-space:nowrap}
+.heat-tile .ht-pct{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat-tile .ht-name{font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat-legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.heat-legend .bar{flex:0 0 180px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgb(220,38,38),rgb(71,85,105),rgb(22,163,74))}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs"></nav>
@@ -59,11 +69,14 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 <main id="app"></main>
 <footer style="padding:14px;text-align:center" class="muted">Muse Stock Viewer · <a href="https://buymeacoffee.com/jackyfuji" target="_blank" rel="noopener" style="color:var(--muted)">If this helped, coffee is appreciated ☕</a></footer>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script src="heatmap-data.js"></script>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比"}};
-let lang=localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data."},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。"}};
+const QP=new URLSearchParams(location.search);
+if(QP.get("theme")){document.documentElement.dataset.theme=QP.get("theme");localStorage.setItem("theme",QP.get("theme"))}
+let lang=QP.get("lang")||localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const GREEN=()=>cssVar("--green"),RED=()=>cssVar("--red"),GRID=()=>cssVar("--grid"),MUTED=()=>cssVar("--muted");
 const DEFAULTS=[
@@ -81,7 +94,7 @@ const INDICES=[["^N225","Nikkei 225"],["^GSPC","S&P 500"],["^IXIC","NASDAQ"],["^
 let watch=JSON.parse(localStorage.getItem("watch")||"null")||DEFAULTS.map(d=>({sym:d[0],name:d[1],cat:d[2]}));
 let memos=JSON.parse(localStorage.getItem("memos")||"{}"), tags=JSON.parse(localStorage.getItem("tags")||"{}");
 let alerts=JSON.parse(localStorage.getItem("alerts")||"[]"), prevLabels=JSON.parse(localStorage.getItem("prevLabels")||"{}");
-let data={}, tab="tiles", filterCat="all";
+let data={}, tab=["tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"tiles", filterCat="all";
 const save=()=>{localStorage.setItem("watch",JSON.stringify(watch));localStorage.setItem("memos",JSON.stringify(memos));localStorage.setItem("tags",JSON.stringify(tags));localStorage.setItem("alerts",JSON.stringify(alerts));localStorage.setItem("prevLabels",JSON.stringify(prevLabels))};
 async function fetchChart(sym,range="2y",interval="1d"){const r=await fetch(`/api/chart?symbol=${encodeURIComponent(sym)}&range=${range}&interval=${interval}`);const j=await r.json();const res=j.chart&&j.chart.result&&j.chart.result[0];if(!res)throw new Error(sym);const q=res.indicators.quote[0];const bars=[];res.timestamp.forEach((ts,i)=>{if(q.close[i]!=null)bars.push({ts,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:q.volume[i]||0})});return{bars,meta:res.meta}}
 const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n);
@@ -122,7 +135,7 @@ pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
 const[lx,ly]=pts.at(-1);ctx.beginPath();ctx.arc(Math.min(lx,w-7),ly,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=cssVar("--card");ctx.stroke()}
 async function loadAll(){await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
 watch.forEach(w=>{const d=data[w.sym];if(!d)return;if(prevLabels[w.sym]&&prevLabels[w.sym]!==d.label)alerts.unshift({ts:Date.now(),sym:w.sym,msg:`${prevLabels[w.sym]} → ${d.label}`});prevLabels[w.sym]=d.label});save();render()}
-function renderTabs(){document.getElementById("tabs").innerHTML=["tiles","list","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
+function renderTabs(){document.getElementById("tabs").innerHTML=["tiles","list","heatmap","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 document.getElementById("lang-en").className=lang==="en"?"active":"";document.getElementById("lang-ja").className=lang==="ja"?"active":"";document.documentElement.lang=lang;syncThemeBtn()}
 function syncThemeBtn(){const th=document.documentElement.dataset.theme;const b=document.getElementById("themeBtn");b.textContent=th==="light"?"☀":"☾";b.title=t().theme+" ("+th+")"}
@@ -144,7 +157,7 @@ function tileHTML(w){const d=data[w.sym];if(!d)return skelHTML(w);
 return`<div class="tile" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}<canvas data-spark="${w.sym}"></canvas>${metricsHTML(d)}${footHTML(w)}</div>`}
 function listHTML(w){const d=data[w.sym];if(!d)return skelHTML(w);
 return`<div class="list-card" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}${metricsHTML(d)}${footHTML(w)}</div>`}
-function render(){renderTabs();const app=document.getElementById("app");const cats=["all",...new Set(watch.map(w=>w.cat))];
+function render(){renderTabs();const app=document.getElementById("app");if(tab==="heatmap"){renderHeatmapView(app);return}const cats=["all",...new Set(watch.map(w=>w.cat))];
 const counts={};watch.forEach(w=>{const d=data[w.sym];if(d)counts[d.label]=(counts[d.label]||0)+1});
 let h=`<div class="summary"><b>${t().summary}</b> · ${Object.entries(counts).map(([k,v])=>`${t()[k]} ${v}`).join(" / ")}<div class="muted">${t().note}</div></div>`;
 h+=`<h2>${t().indices}</h2><div class="grid" id="indices"></div>`;
@@ -170,6 +183,87 @@ save();filterCat=cat;render();alert(`${cat}: ${added} ${t().presetAdded}, ${skip
 document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.spark];if(d)drawSpark(cv,d.bars)});
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym));
 loadIndices()}
+
+const SECTOR_EN={"水産":"Fisheries","鉱業":"Mining","建設":"Construction","食品":"Foods","繊維":"Textiles","パルプ・紙":"Pulp & Paper","化学":"Chemicals","医薬品":"Pharmaceuticals","石油":"Oil","ゴム":"Rubber","窯業":"Ceramics","鉄鋼":"Steel","非鉄金属製品":"Nonferrous Metals","機械":"Machinery","電気機器":"Electric Appliances","造船":"Shipbuilding","自動車":"Automobiles","精密機器":"Precision Instruments","その他製造":"Other Manufacturing","商社":"Trading Companies","小売業":"Retail","銀行":"Banks","証券":"Securities","保険":"Insurance","その他金融":"Other Financials","不動産":"Real Estate","鉄道・バス":"Railways & Buses","陸運":"Land Transport","海運":"Marine Transport","空運":"Air Transport","情報・通信":"Information & Communication","電力":"Electric Power","ガス":"Gas","サービス":"Services"};
+const SECTOR_JA={"Information Technology":"情報技術","Health Care":"ヘルスケア","Financials":"金融","Consumer Discretionary":"一般消費財","Communication Services":"コミュニケーション","Industrials":"資本財","Consumer Staples":"生活必需品","Energy":"エネルギー","Utilities":"公益事業","Real Estate":"不動産","Materials":"素材"};
+const sectorName=s=>lang==="ja"?(SECTOR_JA[s]||s):(SECTOR_EN[s]||s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let heat={universe:QP.get("uni")||localStorage.getItem("heatUniverse")||"nikkei",quotes:null,loading:false,error:null,selected:null};
+function heatColor(pct){if(pct==null)return"rgb(71,85,105)";const t=Math.min(1,Math.abs(pct)/3);
+const base=[71,85,105],target=pct>=0?[22,163,74]:[220,38,38],k=0.2+0.8*t;
+return`rgb(${base.map((b,i)=>Math.round(b+(target[i]-b)*k)).join(",")})`}
+function fmtCap(v,cur){if(!v)return"—";
+if(lang==="ja"){if(v>=1e12)return(v/1e12).toFixed(2)+"兆"+(cur==="JPY"?"円":"ドル");return Math.round(v/1e8).toLocaleString()+"億"+(cur==="JPY"?"円":"ドル")}
+const sym=cur==="JPY"?"¥":"$";if(v>=1e12)return sym+(v/1e12).toFixed(2)+"T";if(v>=1e9)return sym+(v/1e9).toFixed(1)+"B";return sym+Math.round(v/1e6)+"M"}
+// Squarified treemap: items [{value,...}] sorted desc -> rects [{x,y,w,h,item}]
+function squarify(items,x,y,w,h){const total=items.reduce((a,i)=>a+i.value,0);if(!total||w<=0||h<=0)return[];
+const scale=w*h/total;let rects=[],row=[],cx=x,cy=y,cw=w,ch=h;
+const worst=(row,side)=>{const s=row.reduce((a,i)=>a+i.value*scale,0);let mx=0;
+for(const i of row){const a=i.value*scale;mx=Math.max(mx,Math.max(side*side*a/(s*s),s*s/(side*side*a)))}return mx};
+const layoutRow=()=>{const s=row.reduce((a,i)=>a+i.value*scale,0);
+if(cw>=ch){const rw=s/ch;let ry=cy;for(const i of row){const rh=i.value*scale/rw;rects.push({x:cx,y:ry,w:rw,h:rh,item:i});ry+=rh}cx+=rw;cw-=rw}
+else{const rh=s/cw;let rx=cx;for(const i of row){const rw=i.value*scale/rh;rects.push({x:rx,y:cy,w:rw,h:rh,item:i});rx+=rw}cy+=rh;ch-=rh}
+row=[]};
+for(const i of items){const side=Math.min(cw,ch);
+if(row.length&&worst([...row,i],side)>worst(row,side))layoutRow();row.push(i)}
+if(row.length)layoutRow();return rects}
+async function loadHeatmap(force=false){const uni=heat.universe;const today=new Date().toLocaleDateString("sv");
+if(!force){try{const c=JSON.parse(localStorage.getItem("heatmap:"+uni)||"null");
+if(c&&c.date===today){heat.quotes=c.quotes;heat.fetchedAt=c.fetchedAt;heat.error=null;if(tab==="heatmap")render();return}}catch(e){}}
+heat.loading=true;heat.error=null;render();
+try{const syms=HEATMAP_UNIVERSES[uni].map(x=>x[0]);const quotes={};
+for(let i=0;i<syms.length;i+=100){const chunk=syms.slice(i,i+100);
+const r=await fetch(`/api/quotes?symbols=${encodeURIComponent(chunk.join(","))}`);const j=await r.json();
+if(!j.quotes)throw new Error(j.error||"quotes");j.quotes.forEach(q=>quotes[q.symbol]=q)}
+heat.quotes=quotes;heat.fetchedAt=Date.now();
+try{localStorage.setItem("heatmap:"+uni,JSON.stringify({date:today,fetchedAt:heat.fetchedAt,quotes}))}catch(e){}
+}catch(e){heat.error=e.message||"error"}
+heat.loading=false;if(tab==="heatmap")render()}
+function renderHeatmapView(app){const uni=heat.universe;
+let h=`<div class="row"><button data-uni="nikkei" class="${uni==="nikkei"?"active":""}">${t().nikkei}</button>
+<button data-uni="sp500" class="${uni==="sp500"?"active":""}">${t().sp500}</button>
+<button id="heatRefresh">${t().refresh}</button><span class="muted" id="heatMeta"></span></div>
+<div class="row heat-legend"><span>-3%</span><span class="bar"></span><span>+3%</span></div>
+<div id="heatDetail" class="summary" style="margin:8px 0;display:none"></div>
+<div id="heatMap"></div><p class="muted">${t().heatNote}</p>`;
+app.innerHTML=h;
+document.querySelectorAll("[data-uni]").forEach(b=>b.onclick=()=>{heat.universe=b.dataset.uni;heat.quotes=null;heat.selected=null;
+localStorage.setItem("heatUniverse",heat.universe);render();loadHeatmap()});
+document.getElementById("heatRefresh").onclick=()=>loadHeatmap(true);
+const mapEl=document.getElementById("heatMap");
+if(heat.error&&!heat.loading){mapEl.innerHTML=`<p class="muted">${t().heatError} (${esc(heat.error)})</p>`;return}
+if(heat.loading||!heat.quotes){mapEl.innerHTML=`<div class="heat-wrap" style="height:60vh"><div class="sk-line" style="position:absolute;inset:10px"></div></div><p class="muted">${t().loading}</p>`;
+if(!heat.loading)loadHeatmap();return}
+const rows=HEATMAP_UNIVERSES[uni].map(([sym,name,sector])=>{const q=heat.quotes[sym]||{};
+return{sym,name:lang==="en"&&q.name?q.name:name,sector,price:q.price,pct:q.changePercent,cap:q.marketCap,cur:q.currency,time:q.marketTime}})
+.filter(r=>r.cap>0);
+const maxTime=Math.max(...rows.map(r=>r.time||0));
+document.getElementById("heatMeta").textContent=`${t().dataAsOf}: ${maxTime?new Date(maxTime*1000).toLocaleString():"—"} · ${rows.length}/${HEATMAP_UNIVERSES[uni].length}`;
+const sectors={};rows.forEach(r=>{(sectors[r.sector]??=[]).push(r)});
+const sectorItems=Object.entries(sectors).map(([name,items])=>({name,items:items.sort((a,b)=>b.cap-a.cap),
+value:items.reduce((a,r)=>a+r.cap,0)})).sort((a,b)=>b.value-a.value);
+const W=mapEl.clientWidth||800;const H=Math.max(480,Math.min(900,window.innerHeight*0.72));
+mapEl.innerHTML=`<div class="heat-wrap" style="height:${H}px"></div>`;
+const wrap=mapEl.firstChild;let html="";
+for(const sr of squarify(sectorItems,0,0,W,H)){const sec=sr.item;const headH=sr.h>44&&sr.w>70?16:0;
+html+=`<div class="heat-sector" style="left:${sr.x}px;top:${sr.y}px;width:${sr.w}px;height:${sr.h}px">`;
+if(headH)html+=`<div class="heat-sector-label" title="${esc(sectorName(sec.name))}">${esc(sectorName(sec.name))}</div>`;
+const tiles=squarify(sec.items.map(r=>({value:r.cap,r})),0,headH,sr.w,sr.h-headH);
+for(const tr of tiles){const r=tr.item.r;const pct=r.pct==null?"—":(r.pct>=0?"+":"")+r.pct.toFixed(2)+"%";
+const label=tr.w>52&&tr.h>30?`<div class="ht-sym">${esc(r.sym.replace(/\.T$/,""))}</div><div class="ht-pct">${pct}</div>`:"";
+const nm=tr.w>120&&tr.h>58?`<div class="ht-name">${esc(r.name)}</div>`:"";
+html+=`<div class="heat-tile" data-heat="${esc(r.sym)}" title="${esc(r.name)} (${esc(r.sym)}) ${pct}" style="left:${tr.x}px;top:${tr.y}px;width:${tr.w}px;height:${tr.h}px;background:${heatColor(r.pct)}">${label}${nm}</div>`}
+html+=`</div>`}
+wrap.innerHTML=html;
+const bySym={};rows.forEach(r=>bySym[r.sym]=r);
+wrap.querySelectorAll("[data-heat]").forEach(el=>el.onclick=()=>{const r=bySym[el.dataset.heat];
+if(watch.some(w=>w.sym===r.sym)){openChart(r.sym);return}
+const d=document.getElementById("heatDetail");d.style.display="block";
+d.innerHTML=`<b>${esc(r.name)}</b> <span class="muted">${esc(r.sym)} · ${esc(sectorName(r.sector))}</span>
+<span class="${pctCls(r.pct)}" style="font-weight:700">${arrowHTML(r.pct||0)}${r.pct==null?"—":(r.pct>=0?"+":"")+r.pct.toFixed(2)+"%"}</span>
+<span class="muted">${t().price}: ${r.price==null?"—":r.price.toLocaleString(undefined,{maximumFractionDigits:2})} ${esc(r.cur||"")} · ${t().marketCap}: ${fmtCap(r.cap,r.cur)}</span>`})}
+let heatResizeT;window.addEventListener("resize",()=>{clearTimeout(heatResizeT);
+heatResizeT=setTimeout(()=>{if(tab==="heatmap"&&heat.quotes&&!heat.loading)render()},200)});
 async function loadIndices(){const el=document.getElementById("indices");if(!el)return;
 el.innerHTML=INDICES.map(([s,n])=>`<div class="tile" data-idx="${s}"><div class="card-head"><div class="card-id"><div class="name">${n}</div></div></div><div class="price-row" id="idx-${CSS.escape(s)}"><span class="sk-line" style="display:block;width:60%;height:24px"></span></div></div>`).join("");
 for(const[s,n]of INDICES){try{const{bars}=await fetchChart(s);const d=analyze(bars);const c=document.getElementById("idx-"+CSS.escape(s));

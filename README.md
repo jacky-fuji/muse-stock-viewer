@@ -15,6 +15,7 @@ Responsive for phone portrait, foldable unfolded width, and PC.
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI
 - Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD) with charts
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
+- Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
 - English / Japanese UI, switcher in the header (default English)
@@ -66,6 +67,12 @@ Set `PORT` env var to change the port.
 ## Data sources & limitations
 - Prices come from the **Yahoo Finance chart API, which is unofficial**. It may break,
   be delayed, or be rate-limited at any time. Respect the provider's terms; personal use.
+- Heatmap market cap / day change come from Yahoo's batch quote endpoint
+  (also unofficial, crumb session handled by `server.py`). Index constituents
+  are bundled in `public/heatmap-data.js` (S&P 500: Wikipedia GICS list;
+  Nikkei 225: Japanese Wikipedia sector tables, retrieved 2026-12-17) and
+  need a manual refresh when constituents change. Heatmap data is fetched
+  once per day per index and cached in localStorage — no intraday polling.
 - **Japanese and US listings only** (JP symbols use the `.T` suffix, e.g. `7203.T`).
 - No margin/credit-ratio data, no order placement.
 - **Not real-time**: data is delayed and daily-bar based. This is not a
@@ -99,6 +106,7 @@ MIT
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI
 - 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
+- 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
 - 英語／日本語UI（ヘッダーで切替、デフォルト英語）
@@ -140,6 +148,12 @@ python3 server.py
 ## データと制約
 - 株価は **Yahoo Financeの非公式API** を使用します。予告なく壊れる・遅延する・
   レート制限を受ける可能性があります。提供元の規約を尊重し、個人利用に留めてください。
+- ヒートマップの時価総額・前日比はYahooのバッチquoteエンドポイント（非公式、
+  crumbセッションは `server.py` が処理）から取得します。指数構成銘柄は
+  `public/heatmap-data.js` に同梱（S&P 500：WikipediaのGICS一覧、日経225：
+  日本語Wikipediaのセクター別表、2026-12-17取得）し、構成変更時は手動更新が
+  必要です。ヒートマップデータは指数ごとに1日1回取得しlocalStorageに
+  キャッシュします（日中ポーリングなし）。
 - **日本株と米国株のみ**対応（日本株は `7203.T` のように `.T` 付き）。
 - 信用倍率・発注機能はありません。
 - **リアルタイムではありません**：データは遅延あり・日足ベースです。
