@@ -113,10 +113,11 @@ explicitly NOT used).
 ## 4. Layout structure (top to bottom)
 
 1. **Sticky header** (`position:sticky; top:0`, bg `--bg`, bottom border,
-   padding `4px 12px`, flex **nowrap**, gap 10px):
+   padding `4px 12px`, flex **wrap**, gap `2px 10px`):
    title left → primary tab nav (`Overview` / `Tiles` / `List` /
-   `Heatmap` / `Screening` / `Alerts`, horizontally scrollable, no
-   wrapping) → header actions pushed right (theme ☾/☀, EN / 日本語).
+   `Heatmap` / `Screening` / `Alerts`, **wraps onto multiple rows —
+   no horizontal scrolling anywhere in the UI**) → header actions
+   pushed right (theme ☾/☀, EN / 日本語).
    Tabs are borderless text buttons, inactive muted; **active tab =
    bold `--text` with a 2px `--accent` underline** (inset box-shadow),
    never a filled pill. Other active toggles (language, universe,
@@ -124,7 +125,7 @@ explicitly NOT used).
    Below 900px (phone + foldable unfolded) the header actions collapse
    into a **hamburger menu** (44px button, dropdown panel) holding
    theme, language, refresh-data, add-symbol, and theme presets;
-   below 560px the title hides so tabs + hamburger fit one row.
+   below 560px the title hides; tabs wrap beside the hamburger.
    All tap targets ≥44px. Menu closes on outside click / Esc.
 2. **Information architecture — one job per tab, short pages.**
    The old single long page (summary + indices + controls + watchlist)
@@ -133,8 +134,11 @@ explicitly NOT used).
    watchlist + a compact controls row; Heatmap / Screening / Alerts
    carry only their own content. No tab repeats another tab's blocks.
    - **Overview (default)**: Market Indices as a **slim ticker bar**
-     (one row, ~40px, single bordered strip, items separated by 1px
-     vertical dividers, horizontally scrollable on narrow widths;
+     (~40px per row, single bordered strip, items separated by 1px
+     hairlines via `gap:1px` on a `--border` background, **wrapping
+     onto multiple rows on narrow widths — never horizontally
+     scrollable**; each item `flex:1 1 150px` so rows fill evenly; ≤560px items go
+     two-per-row with the name on its own line above value + change;
      Nikkei 225 `^N225`, S&P 500 `^GSPC`, NASDAQ `^IXIC`, SOX `^SOX`,
      VIX `^VIX`, USD/JPY `JPY=X`, US 10Y `^TNX`, US Bonds `AGG`,
      Bitcoin `BTC-USD`; muted uppercase name, mono value, mono day
