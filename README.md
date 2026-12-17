@@ -13,7 +13,7 @@ Responsive for phone portrait, foldable unfolded width, and PC.
 ## Features
 - Tile grid (default) with mini charts and label chips (Uptrend / Watch / Overheated / Oversold)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, MACD, RSI
-- Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y) with charts
+- Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD) with charts
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - English / Japanese UI, switcher in the header (default English)
@@ -65,11 +65,15 @@ Set `PORT` env var to change the port.
 - Prices come from the **Yahoo Finance chart API, which is unofficial**. It may break,
   be delayed, or be rate-limited at any time. Respect the provider's terms; personal use.
 - **Japanese and US listings only** (JP symbols use the `.T` suffix, e.g. `7203.T`).
-- No margin/credit-ratio data, no real-time quotes, no order placement.
+- No margin/credit-ratio data, no order placement.
+- **Not real-time**: data is delayed and daily-bar based. This is not a
+  real-time quote service and is not suitable for day trading.
 
 ## Disclaimer
 This software is for information and education only. **It is not investment advice and
-does not recommend buying or selling any security.** Labels and screening scores are
+does not recommend buying or selling any security.** Prices are **delayed and
+daily-bar based, not real-time**, and must not be relied on for day trading or
+order decisions. Labels and screening scores are
 mechanical descriptions of past price data, not predictions. Use at your own risk.
 
 ## License
@@ -91,7 +95,7 @@ MIT
 ## 機能
 - タイル表示（デフォルト）：ミニチャート＋ラベルチップ（上昇トレンド／調整済み監視／過熱／売られ過ぎ）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、MACD、RSI
-- 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利）もチャート表示
+- 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - 英語／日本語UI（ヘッダーで切替、デフォルト英語）
@@ -133,11 +137,14 @@ python3 server.py
 - 株価は **Yahoo Financeの非公式API** を使用します。予告なく壊れる・遅延する・
   レート制限を受ける可能性があります。提供元の規約を尊重し、個人利用に留めてください。
 - **日本株と米国株のみ**対応（日本株は `7203.T` のように `.T` 付き）。
-- 信用倍率・リアルタイム株価・発注機能はありません。
+- 信用倍率・発注機能はありません。
+- **リアルタイムではありません**：データは遅延あり・日足ベースです。
+  リアルタイム株価サービスではなく、デイトレ用途には使えません。
 
 ## 免責
 本ソフトウェアは情報提供・学習目的のみです。**投資助言ではなく、いかなる有価証券の
-売買も推奨しません。** ラベルやスクリーニングスコアは過去の価格データの機械的な
+売買も推奨しません。** 株価は**遅延あり・日足ベースでリアルタイムではなく**、
+デイトレや発注判断の根拠にはしないでください。 ラベルやスクリーニングスコアは過去の価格データの機械的な
 記述であり、将来の予測ではありません。自己責任でご利用ください。
 
 ## ライセンス

@@ -73,7 +73,8 @@ explicitly NOT used).
    (JP/US only, unofficial API, not investment advice).
 3. **Market Indices** section: tile grid of Nikkei 225 (`^N225`),
    S&P 500 (`^GSPC`), NASDAQ (`^IXIC`), SOX (`^SOX`), VIX (`^VIX`),
-   USD/JPY (`JPY=X`), US 10Y Yield (`^TNX`). Each tile: name, price,
+   USD/JPY (`JPY=X`), US 10Y Yield (`^TNX`), US Bonds (`AGG`),
+   Bitcoin (`BTC-USD`). Each tile: name, price,
    day change % colored green/red. Clicking opens the same chart view.
 4. **Controls row**: category filter `<select>` (All + categories present),
    add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button.
@@ -169,3 +170,9 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   index tiles load after main render.
 
 6. **Footer**: centered muted small text — `Muse Stock Viewer · If this helped, coffee is appreciated ☕` linking to https://buymeacoffee.com/jackyfuji (new tab, `rel="noopener"`). Keep it discreet; no popups or banners.
+
+
+## Data freshness
+Data is delayed and daily-bar based, **not real-time**, and not for day
+trading. Show this discreetly in the summary note (bilingual) and in the
+README disclaimer. Do not present quotes as live.
