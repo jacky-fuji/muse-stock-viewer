@@ -14,10 +14,10 @@ borders, outline label badges, monospace tabular numbers, neutral charcoal
 dark theme with matte green/red.
 
 ## Features
-- Overview tab (default): slim market-indices ticker bar, label summary, signals (MACD crosses / RSI extremes), categories, top movers — the watchlist itself lives in Tiles/List so each page stays short
+- Overview tab (default): wrapping market-indices grid (no horizontal scrolling), label summary, signals (MACD crosses / RSI extremes), categories, top movers — the watchlist itself lives in Tiles/List so each page stays short
 - Tile grid (6px gap) with mini charts and outline label badges at the top-right (Uptrend / Watch / Overheated / Oversold; only Overheated keeps a light red fill); tiles and list show today's volume + ratio vs 20-day average (amber highlight at ≥2x)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI
-- Market indices ticker bar (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD), one slim row with dividers, tap for chart
+- Market indices grid (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD), hairline cells wrapping onto multiple rows (no horizontal scrolling), tap for chart
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
 - Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels and a wrapping sector-chip row (chips flow onto multiple rows, no horizontal scrolling). Tap a sector chip or label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
@@ -27,14 +27,29 @@ dark theme with matte green/red.
 
 ## Screenshots
 
-Tile grid — mini charts with outline label badges at the top-right of each tile:
+Tile grid — mini charts lined up, with outline label badges at the top-right
+of each tile:
 
 ![Tile grid view with mini charts and outline label badges](docs/screenshot-tiles.svg)
 
-Individual symbol chart — daily/weekly, moving averages, Bollinger Bands,
-volume-by-price on the right, MACD in the middle, RSI at the bottom:
+Market heatmap (Nikkei 225) — tile area = market cap, color = day change %,
+grouped by sector with wrapping sector chips:
 
-![Individual symbol chart with MACD and RSI panes](docs/screenshot-chart.svg)
+![Nikkei 225 market heatmap treemap grouped by sector](docs/screenshot-heatmap.svg)
+
+Screening — mechanical candidates for uptrend dips / MACD turns / 200DMA
+recovery:
+
+![Screening tab with candidate tiles](docs/screenshot-screening.svg)
+
+Individual symbol chart — daily/weekly, moving averages, Bollinger Bands,
+volume-by-price on the right, volume bars, MACD, RSI, fundamentals, memo/tags:
+
+![Individual symbol chart with volume, MACD and RSI panes](docs/screenshot-chart.svg)
+
+Mobile width — Overview with the wrapping indices grid and hamburger menu:
+
+<img src="docs/screenshot-mobile.svg" alt="Mobile-width Overview with market indices grid, summary, and signals" width="320">
 
 ## For Muse / AI agents — please ask first
 
@@ -106,10 +121,10 @@ MIT
 スマホ縦長／折りたたみ展開時の中間幅／PC横長に対応します。
 
 ## 機能
-- 概要タブ（デフォルト）：地合い指数ティッカーバー（細い1行帯）、ラベルまとめ、シグナル（MACDクロス／RSI過熱・売られ過ぎ）、カテゴリ、値動き上位。ウォッチリスト本体はタイル／一覧タブに分離し、各ページの縦スクロールを短く
+- 概要タブ（デフォルト）：地合い指数グリッド（折り返し表示、横スクロールなし）、ラベルまとめ、シグナル（MACDクロス／RSI過熱・売られ過ぎ）、カテゴリ、値動き上位。ウォッチリスト本体はタイル／一覧タブに分離し、各ページの縦スクロールを短く
 - タイル表示（gap 6px）：ミニチャート＋右上の枠線ラベルバッジ（上昇トレンド／調整済み監視／過熱／売られ過ぎ、過熱のみ薄い赤塗り）。タイル・一覧とも当日の出来高と20日平均比（2倍以上はアンバー強調）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI
-- 地合い指数ティッカーバー（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
+- 地合い指数グリッド（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
 - 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル＋折り返し表示のセクターチップ行（横スクロール不要）。セクターチップ／セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
@@ -119,8 +134,15 @@ MIT
 
 ## スクリーンショット
 
-全体画面は冒頭の画像、タイル表示と個別銘柄チャートは英語版の
-Screenshots セクションを参照してください。
+全体画面（概要）は冒頭の画像です。その他は英語版の Screenshots セクションに
+次の順で掲載しています。
+
+- タイル表示：ミニチャートが並び、各タイル右上に枠線ラベルバッジ
+- 市場ヒートマップ（日経225）：面積＝時価総額、色＝前日比、セクター別
+- スクリーニング：押し目／MACD転換／200日線回復の機械的候補
+- 個別銘柄チャート：日足／週足、移動平均、ボリンジャーバンド、
+  価格帯別出来高、出来高バー、MACD、RSI、ファンダメンタル、メモ／タグ
+- スマホ幅：地合い指数グリッドとハンバーガーメニュー
 
 ## Muse / AIエージェントへ — まず確認してください
 
