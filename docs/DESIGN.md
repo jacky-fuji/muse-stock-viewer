@@ -261,6 +261,33 @@ Close button dismisses. Header row: symbol (bold 18px), label badge
 (static position), `Daily` / `Weekly` toggle buttons (active = accent tint),
 `RSI {value} · Volume {compact} ({ratio}x)` muted, Close pushed right.
 
+Chart controls row (above the panes): range preset buttons
+(daily `1M` 21 / `3M` 63 / `6M` 126 / `1Y` 250 bars; weekly `6M` 26 /
+`1Y` 52 / `3Y` 156 / `5Y` 260 bars; plus `All` / `全期間`), `−` / `+`
+zoom buttons, `⤢` reset, a mono muted visible-range label
+(`YYYY-MM-DD – YYYY-MM-DD · {bars}`), and a muted hint
+(`Wheel / pinch: zoom · drag: pan · double-click: reset`, hidden at
+≤560px). Presets anchor to the latest bar; the active preset is
+accent-tinted.
+
+**Time-axis zoom.** The chart keeps a visible window `[start, end)` of
+bar indices into the full fetched series (default: last 250 daily /
+260 weekly bars; min span 20 bars, max = full series). Indicators
+(MA, Bollinger, volume average, MACD, RSI) are computed once over the
+full series when the chart opens, then sliced to the window, so values
+never change with zoom. All four panes share the same window and the
+same plot width (140px backing right gutter reserved in every pane),
+so time axes align vertically. Gestures on the pane stack
+(`.chart-wrap`, `touch-action: pan-y` so vertical page scroll still
+works on touch, `overflow: hidden`, no horizontal page scroll):
+plain or Ctrl mouse wheel zooms anchored at the cursor (page scroll is
+prevented only over the chart), two-finger pinch zooms anchored at the
+midpoint (with midpoint pan), one-pointer drag pans horizontally,
+double-click / double-tap / `⤢` resets to the default window, and
+`−`/`+` zoom anchored at the latest bar. Window is clamped to the
+data range. Switching Daily/Weekly refetches and resets the window.
+Redraw on window resize while the modal is open.
+
 Four stacked Canvas panes (each full width, 2× backing pixels):
 
 1. **Main pane** (420 CSS px tall): candlesticks (green up / red down,
@@ -268,8 +295,9 @@ Four stacked Canvas panes (each full width, 2× backing pixels):
    (daily 25/75/200, weekly 13/26/52; colors per §2), Bollinger Bands
    (20-period, ±2σ, `--grid`), and **volume-by-price on the right**:
    24 price buckets over the visible range, bars in a 140px (backing)
-   right gutter, `rgba(91,141,184,.5)`. Visible bars: last 250 daily /
-   last 260 weekly. Price range padded 5% top/bottom.
+   right gutter, `rgba(91,141,184,.5)`. Visible bars: the zoom window
+   (default last 250 daily / last 260 weekly). Price range padded 5%
+   top/bottom; volume-by-price is recomputed over the visible window.
    Daily fetch: range `2y`, interval `1d`. Weekly: range `10y`, `1wk`.
 2. **Volume pane** (90 CSS px): volume bars aligned with the main pane
    (same visible bars, same 140px right gutter reserved), green on up days
@@ -279,10 +307,10 @@ Four stacked Canvas panes (each full width, 2× backing pixels):
 3. **MACD pane** (120 CSS px): histogram bars green/red by sign of
    (MACD − signal), MACD line `#5b8db8`, signal `#c98a2d`, zero line
    `--grid`, `MACD` label top-left in muted 24px (backing) mono.
-   EMA 12/26, signal EMA 9. Last 250 bars.
+   EMA 12/26, signal EMA 9. Same zoom window as the main pane.
 4. **RSI pane** (120 CSS px): RSI(14) line `#8a7ca8`, solid
    guide lines at 30 and 70 (`--grid`), `RSI` label top-left.
-   Y scale fixed 0–100. Last 250 bars.
+   Y scale fixed 0–100. Same zoom window as the main pane.
 
 Below panes: fundamentals line (PER / PBR / ROE / dividend yield,
 best-effort, `—` when unavailable). For watchlist symbols (not indices):
