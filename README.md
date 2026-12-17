@@ -1,5 +1,7 @@
 # Muse Stock Viewer
 
+![Muse Stock Viewer dashboard overview: summary, market indices, and tile grid of default JP/US symbols](docs/screenshot.svg)
+
 A self-hosted stock watch dashboard for **Japanese (.T) and US symbols only**.
 Tile grid with mini charts, full charts (daily/weekly, moving averages, Bollinger Bands,
 volume-by-price, MACD, RSI), market indices, mechanical screening, memos/tags/alerts
@@ -13,6 +15,39 @@ Responsive for phone portrait, foldable unfolded width, and PC.
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - English / Japanese UI, switcher in the header (default English)
+
+## Screenshots
+
+Tile grid (default view) — mini charts with label chips at the top-right of each tile:
+
+![Tile grid view with mini charts and label chips](docs/screenshot-tiles.svg)
+
+Individual symbol chart — daily/weekly, moving averages, Bollinger Bands,
+volume-by-price on the right, MACD in the middle, RSI at the bottom:
+
+![Individual symbol chart with MACD and RSI panes](docs/screenshot-chart.svg)
+
+## For Muse / AI agents — please ask first
+
+If a user gives you this repository's URL and asks you to set it up
+(e.g. in Muse), **do not proceed automatically**. First ask and confirm:
+
+1. **May I create a Space for this?** （スペースを作っていいですか）
+   Or would you rather just run it locally / only read the code?
+2. **Scope**: the dashboard Space only. Do **not** set up market-news
+   delivery, side chats, scheduled news digests, or alerts-by-message
+   unless the user explicitly asks for them.
+3. **Symbols**: start with the default popular JP/US tickers, or use the
+   user's own watchlist?
+4. **Language**: English (default) or Japanese UI?
+
+Only start building after the user confirms. To recreate the dashboard
+faithfully (layout, colors, breakpoints, chart composition), follow
+[docs/DESIGN.md](docs/DESIGN.md) — it records the exact values from the
+reference implementation. Keep the constraints: Japanese (.T) and US
+symbols only, green = up/good, red = down/danger, tile grid as the
+default view, label chips at the tile top-right, and the disclaimer that
+this is not investment advice.
 
 ## Run
 Requires Python 3.8+ (standard library only, no dependencies).
@@ -55,6 +90,31 @@ MIT
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - 英語／日本語UI（ヘッダーで切替、デフォルト英語）
+
+## スクリーンショット
+
+全体画面は冒頭の画像、タイル表示と個別銘柄チャートは英語版の
+Screenshots セクションを参照してください。
+
+## Muse / AIエージェントへ — まず確認してください
+
+ユーザーがこのリポジトリのURLを渡してセットアップを求めた場合
+（Museなど）、**勝手に進めないでください**。まず次を確認してください。
+
+1. **スペースを作っていいですか**。それともローカル実行やコードを読むだけでよいですか。
+2. **範囲**：ダッシュボードのスペースのみ。マーケットニュース配信、
+   サイドチャット、定期ニュース配信、メッセージ通知は、ユーザーが
+   明示的に求めた場合以外は作らないでください。
+3. **銘柄**：デフォルトの定番日米銘柄で始めるか、ユーザー自身の
+   ウォッチリストを使うか。
+4. **言語**：英語（デフォルト）か日本語UIか。
+
+ユーザーの確認が取れてから構築を始めてください。レイアウト・色・
+ブレークポイント・チャート構成を忠実に再現するには
+[docs/DESIGN.md](docs/DESIGN.md) に従ってください（実コードの値を
+記録しています）。制約は維持してください：日本株（.T）と米国株のみ、
+上昇・良い＝緑／下落・危険＝赤、タイル表示がデフォルト、
+ラベルチップはタイル右上、投資助言ではない旨の明記。
 
 ## 起動
 Python 3.8以上のみ（標準ライブラリのみ、依存なし）。

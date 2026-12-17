@@ -1,0 +1,170 @@
+# Design & Layout Spec — Muse Stock Viewer
+
+This document exists so that another Muse (or any AI agent / developer) can
+recreate this dashboard faithfully — same layout, colors, and interactions —
+without guessing. All values below are extracted from the actual code
+(`public/index.html`, `server.py`). If code and this spec disagree, code wins;
+please update this spec in the same commit.
+
+## 1. Product shape
+
+- Single-page, dark-theme stock watch dashboard. **Japanese (.T) and US
+  symbols only.**
+- Zero-dependency: Python 3.8+ stdlib server (`server.py`, default port
+  8765, `PORT` env override) serving one static file `public/index.html`
+  (vanilla JS + Canvas, no build step, no CDN).
+- Server proxies Yahoo Finance chart API (**unofficial**):
+  `GET /api/chart?symbol=&range=&interval=` and best-effort
+  `GET /api/quote?symbol=` for fundamentals. Symbol regex
+  `^[A-Za-z0-9.\-^=]{1,15}$`; ranges `3mo|6mo|1y|2y|5y|10y`;
+  intervals `1d|1wk`.
+- User state (watchlist, memos, tags, alerts, previous labels, language)
+  lives only in browser `localStorage`. Nothing is sent anywhere else.
+- UI languages: English (default) and Japanese, switcher always visible in
+  the header top-right (`EN` / `日本語` buttons).
+
+## 2. Color system (exact hex values)
+
+| Token | Hex | Use |
+|---|---|---|
+| `--bg` | `#0f1419` | page background, header, chart sheet |
+| `--card` | `#1a222c` | tiles, buttons, inputs, summary card |
+| `--text` | `#e6edf3` | primary text |
+| `--muted` | `#8b98a5` | secondary text, company name, RSI line |
+| `--green` | `#22c55e` | **up / good** (positive change, Uptrend chip, up candles, sparkline up, active language button) |
+| `--red` | `#ef4444` | **down / danger** (negative change, Watch & Overheated chips, down candles, sparkline down) |
+| `--neutral` | `#64748b` | Neutral / Oversold chip background |
+| `--accent` | `#3b82f6` | active tab, hover border, MACD line, volume-by-price bars (`rgba(59,130,246,.55)`) |
+| `--border` | `#2a3542` | tile/button/input borders, table rules |
+| MA short | `#f59e0b` | MA25 daily / MA13 weekly; MACD signal line |
+| MA mid | `#3b82f6` | MA75 daily / MA26 weekly |
+| MA long | `#a855f7` | MA200 daily / MA52 weekly; RSI line |
+| Bollinger | `#94a3b8` | ±2σ bands |
+| Axis | `#475569` | MACD zero line, RSI 30/70 lines |
+
+**Color rule (non-negotiable): green = up/good, red = down/danger,
+slate = neutral.** Never invert (e.g. Japanese-market red-up convention is
+explicitly NOT used).
+
+## 3. Typography & spacing
+
+- Font stack: `system-ui, -apple-system, "Segoe UI", sans-serif`.
+- H1 (app title) 18px; H2 section headings 16px, margin `18px 0 8px`;
+  tile symbol bold default size; company name 12px muted, single line with
+  ellipsis; price 18px weight 600; muted meta 13px; chip 11px;
+  buttons/table 14px.
+- Page padding 14px; content max-width 1600px centered.
+- Grid gap 10px. Tile padding 10px, radius 12px, 1px border.
+  Summary card padding `12px 16px`, radius 12px.
+  Buttons/inputs radius 8px, padding `8px 12px`, **min-height 40px**
+  (touch target). Chart sheet radius 14px, padding 16px, max-width 1100px,
+  margin 20px auto, over `rgba(0,0,0,.7)` backdrop.
+
+## 4. Layout structure (top to bottom)
+
+1. **Sticky header** (`position:sticky; top:0`, bg `--bg`, bottom border,
+   padding `10px 14px`, flex wrap, gap 8px):
+   title left → tab nav (`Tiles` / `List` / `Screening` / `Alerts`) →
+   language switcher pushed right (`margin-left:auto`).
+   Active tab = `--accent` background, white text.
+   Active language = `--green` background, white text.
+2. **Summary card**: label distribution counts (e.g.
+   `Summary · Oversold 4 / Uptrend 3 / Watch 6 …`) + one muted note line
+   (JP/US only, unofficial API, not investment advice).
+3. **Market Indices** section: tile grid of Nikkei 225 (`^N225`),
+   S&P 500 (`^GSPC`), NASDAQ (`^IXIC`), SOX (`^SOX`), VIX (`^VIX`),
+   USD/JPY (`JPY=X`), US 10Y Yield (`^TNX`). Each tile: name, price,
+   day change % colored green/red. Clicking opens the same chart view.
+4. **Controls row**: category filter `<select>` (All + categories present),
+   add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button.
+5. **Main view** per selected tab (Tiles is the default):
+   - **Tiles (default)**: responsive tile grid (see §5).
+   - **List**: table — Symbol / Price / % / RSI / Label / Category,
+     right-aligned numbers, first column left; row click opens chart.
+   - **Screening**: muted explanation line + tile grid of candidates only.
+   - **Alerts**: stacked summary cards, or muted empty-state text.
+
+## 5. Tile grid & tile anatomy
+
+- Grid: `repeat(auto-fill, minmax(240px, 1fr))`, gap 10px.
+  - ≤560px (phone portrait / folded): `minmax(160px, 1fr)`.
+  - 700–1100px (foldable unfolded intermediate width): `minmax(220px, 1fr)`.
+  - >1100px (PC wide): 240px minimum as above.
+- Tile (clickable, hover border turns `--accent`), contents top→bottom:
+  1. **Label chip at top-right** (`position:absolute; top:8px; right:8px`,
+     pill radius 999px, padding `2px 8px`, 11px, white text).
+     Chip color: Uptrend → green; Watch / Overheated → red;
+     Neutral / Oversold → slate `--neutral`.
+  2. Symbol (bold), company name (12px muted, ellipsis).
+  3. Price (18px/600) + day change % inline, green if ≥0 else red,
+     sign always shown.
+  4. Mini chart (sparkline): Canvas, last 90 daily closes, 2× device
+     pixels, height 70 CSS px (140 backing), line width 3 (backing),
+     green if last ≥ first else red, 8px vertical padding.
+  5. Meta line (muted): `RSI {value} · {category}` plus ` · {tags}` if set.
+
+## 6. Labels (mechanical states, not advice)
+
+Computed from daily bars (2y range):
+- `Overheated`: RSI(14) ≥ 70.
+- `Oversold`: RSI(14) ≤ 30.
+- `Uptrend`: price > SMA200 and SMA25 > SMA75.
+- `Watch`: price < SMA200.
+- `Neutral`: otherwise.
+Priority: Overheated → Oversold → Uptrend → Watch → Neutral.
+Label changes vs previous visit append an alert (`{old} → {new}`).
+
+## 7. Full chart view (modal sheet)
+
+Opened by clicking any tile, list row, or index tile. Backdrop click or
+Close button dismisses. Header row: symbol (bold 18px), label chip
+(static position), `Daily` / `Weekly` toggle buttons (active = accent),
+`RSI {value}` muted, Close pushed right.
+
+Three stacked Canvas panes (each full width, 2× backing pixels):
+
+1. **Main pane** (420 CSS px tall): candlesticks (green up / red down,
+   body width 60% of slot, min 2px), moving averages
+   (daily 25/75/200, weekly 13/26/52; colors per §2), Bollinger Bands
+   (20-period, ±2σ, `#94a3b8`), and **volume-by-price on the right**:
+   24 price buckets over the visible range, bars in a 140px (backing)
+   right gutter, `rgba(59,130,246,.55)`. Visible bars: last 250 daily /
+   last 260 weekly. Price range padded 5% top/bottom.
+   Daily fetch: range `2y`, interval `1d`. Weekly: range `10y`, `1wk`.
+2. **MACD pane** (120 CSS px): histogram bars green/red by sign of
+   (MACD − signal), MACD line `#3b82f6`, signal `#f59e0b`, zero line
+   `#475569`, `MACD` label top-left in muted 24px (backing) sans.
+   EMA 12/26, signal EMA 9. Last 250 bars.
+3. **RSI pane** (120 CSS px): RSI(14) line `#a855f7`, dashed-feel solid
+   guide lines at 30 and 70 (`#475569`), `RSI` label top-left.
+   Y scale fixed 0–100. Last 250 bars.
+
+Below panes: fundamentals line (PER / PBR / ROE / dividend yield,
+best-effort, `—` when unavailable). For watchlist symbols (not indices):
+memo textarea (flex-1) + tags input + Save + Remove buttons in one row.
+
+## 8. Screening (mechanical)
+
+Over the current watchlist: +3 uptrend dip (price > SMA200 and
+40 ≤ RSI ≤ 55), +3 MACD golden cross (today), +3 200DMA recovery
+(prev close < SMA200 ≤ price), −3 if RSI ≥ 70. Show score > 0 sorted
+descending as tiles, with a muted note that score is a mechanical state,
+not a recommendation.
+
+## 9. Default watchlist (popular names only)
+
+US Mega Tech: AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA.
+JP Large Cap: 7203.T Toyota, 6758.T Sony, 9984.T SoftBank Group,
+8306.T MUFG, 6861.T Keyence, 7974.T Nintendo.
+ETFs: SPY, QQQ, 1306.T.
+No personal watchlists, memos, or holdings ever ship in this repo.
+
+## 10. Interactions summary
+
+- Tab switch re-renders main view; category filter applies to Tiles/List.
+- Add symbol: uppercase, dedupe, validate by fetching chart; category
+  auto-guessed (`.T` → JP Large Cap, else US Mega Tech); failure alerts
+  `not found: {sym}`.
+- Language switch re-renders everything and persists in localStorage.
+- All data loads in parallel on start; tiles show `…` until loaded;
+  index tiles load after main render.
