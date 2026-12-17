@@ -14,13 +14,53 @@ borders, outline label badges, monospace tabular numbers, neutral charcoal
 dark theme with matte green/red.
 
 ## Features
-- Overview tab (default): wrapping market-indices grid (no horizontal scrolling), label summary, signals (MACD crosses / RSI extremes), categories, top movers — the watchlist itself lives in Tiles/List so each page stays short
+- Overview tab (default): latest alerts (when any) → Early-Move Watcher summary (candidate counts by market, new entries, last run, top 6 candidates with market balance) → divider → wrapping market-indices grid (no horizontal scrolling) → label summary → signals (MACD crosses / RSI extremes) → categories → top movers — the watchlist itself lives in Tiles/List so each page stays short
 - Tile grid (6px gap) with mini charts and outline label badges at the top-right (Uptrend / Watch / Overheated / Oversold; only Overheated keeps a light red fill); tiles and list show today's volume + ratio vs 20-day average (amber highlight at ≥2x)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI. Time-axis zoom: mouse wheel / pinch to zoom, drag to pan, double-click/tap or ⤢ to reset, range presets (1M/3M/6M/1Y/All daily, 6M/1Y/3Y/5Y/All weekly); all panes stay in sync
 - Market indices grid (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD), hairline cells wrapping onto multiple rows (no horizontal scrolling), tap for chart
-- Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
+- Screening tab, two presets:
+  - **Early-Move Watcher** （初動ウォッチャー): screens Nikkei 225 / S&P 500 / Nasdaq-100
+    (Wikipedia constituents; dual S&P/Nasdaq members shown once as
+    "S&P 500 / Nasdaq-100"; if Nasdaq-100 constituents cannot be fetched it
+    screens the other two markets and says so) in two lanes — *Uptrend*
+    (price > SMA25 > SMA75 > SMA200, rising SMA25/75, ≤+10% above SMA25,
+    RSI 45–62) and *Reversal* (price reclaims SMA25 within +12%, SMA7 > SMA25
+    and rising, MACD golden cross within 10 sessions, RSI 45–65, Bollinger
+    %B ≤ 0.95, within −25% of SMA200, volume pickup). Both lanes require
+    market cap ≥ ¥100B (JP) / $5B (US) and 20-day average turnover
+    ≥ ¥300M / $20M. Technical gates run first; fundamentals are fetched only
+    for passers. 100-point mechanical score per lane, reason chips,
+    new-entry / streak tracking across runs (localStorage), per-market funnel,
+    watchlisted symbols hidden by default. Forecast net margin / non-GAAP
+    forward PER are proxied by trailing net & operating margins and forward
+    PER (definitions differ from TradingView; noted in the UI)
+  - **Dips / turns (watchlist)**: the original watchlist scoring — uptrend
+    dips, MACD golden crosses, 200DMA recovery (mechanical states)
+  - Candidate cards (Overview top 6 and Screening) open a full chart preview
+    **before** adding to the watchlist ("Not in watchlist · Screening
+    candidate", score/lane/reasons, suggested-category picker + add button,
+    prev/next within the candidate list); previewing creates no
+    watchlist/memo/alert records
 - Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels and a wrapping sector-chip row (chips flow onto multiple rows, no horizontal scrolling). Tap a sector chip or label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
+- Category taxonomy: broad JP/US categories prepared up front (theme categories
+  such as 🇯🇵 Defense & Heavy Industry / 🇺🇸 Space & Defense / AI &
+  Semiconductors plus JP 12 / US 10 sector categories and Other). Country is
+  shown with 🇯🇵/🇺🇸 flag emoji instead of text suffixes. Zero-item categories
+  never appear on display surfaces (summary, filter, heatmap) — only in the
+  add/move selectors, grouped 🇯🇵 Japan / Common / 🇺🇸 US with the symbol's
+  country first. Adding shows a suggested category (theme rules →
+  industry rules → Other; never an unconditional Infrastructure/Mega Tech
+  fallback) that you can change before adding, with a warning when the
+  category country does not match the symbol
+- Operation feedback is a pale-yellow toast naming the destination category
+  (auto-dismisses in ~3.5s, tap to dismiss; errors are pale red and stay
+  longer) instead of blocking alerts
+- Bollinger band-walk days: consecutive closes with %B ≥ 0.95, shown as e.g.
+  "BB %B 1.19 (band walk day 2 · upper-band breakout)" in the chart header
+  (with definition note) and on tiles/list when active. The chart state
+  label sits immediately after the symbol name at top-left; tile/list badges
+  stay top-right
 - Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
 - English / Japanese UI (default English) and dark/light toggle in the header; below 900px the header collapses to primary tabs + a hamburger menu holding theme, language, refresh, add-symbol, and presets
 - Dark / light mode toggle in the header (☾/☀): follows `prefers-color-scheme` initially, choice persists in localStorage; green = up/good and red = down/danger in both themes
@@ -92,6 +132,15 @@ Set `PORT` env var to change the port.
   Nikkei 225: Japanese Wikipedia sector tables, retrieved 2026-12-17) and
   need a manual refresh when constituents change. Heatmap data is fetched
   once per day per index and cached in localStorage — no intraday polling.
+- Screening fetches daily closes for the full universe (~740 symbols) from
+  Yahoo's spark batch endpoint when you press Run (full charts with volume
+  only for technical passers) — expect a few minutes and possible Yahoo
+  rate limits. Nasdaq-100 constituents are fetched at run
+  time from Wikipedia ("List of NASDAQ-100 companies") via `server.py`
+  (cached 12h server-side, last good copy cached in the browser); on failure
+  the screen continues with Nikkei 225 + S&P 500 and says so. Fundamentals
+  (ROE/ROA/margins/forward PER/revenue growth/sector) come from Yahoo's
+  quoteSummary endpoint, fetched only for technical passers.
 - **Japanese and US listings only** (JP symbols use the `.T` suffix, e.g. `7203.T`).
 - No margin/credit-ratio data, no order placement.
 - **Not real-time**: data is delayed and daily-bar based. This is not a
@@ -121,13 +170,19 @@ MIT
 スマホ縦長／折りたたみ展開時の中間幅／PC横長に対応します。
 
 ## 機能
-- 概要タブ（デフォルト）：地合い指数グリッド（折り返し表示、横スクロールなし）、ラベルまとめ、シグナル（MACDクロス／RSI過熱・売られ過ぎ）、カテゴリ、値動き上位。ウォッチリスト本体はタイル／一覧タブに分離し、各ページの縦スクロールを短く
+- 概要タブ（デフォルト）：最新アラート（ある時）→初動ウォッチャー要約（市場別件数・新規参入数・最終実行・市場バランスを考慮した上位6候補）→区切り→地合い指数グリッド（折り返し表示、横スクロールなし）→ラベルまとめ→シグナル（MACDクロス／RSI過熱・売られ過ぎ）→カテゴリ→値動き上位。ウォッチリスト本体はタイル／一覧タブに分離
 - タイル表示（gap 6px）：ミニチャート＋右上の枠線ラベルバッジ（上昇トレンド／調整済み監視／過熱／売られ過ぎ、過熱のみ薄い赤塗り）。タイル・一覧とも当日の出来高と20日平均比（2倍以上はアンバー強調）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI。時間軸ズーム：ホイール／ピンチで拡大縮小、ドラッグで移動、ダブルクリック／ダブルタップ／⤢でリセット、期間プリセット（日足1M/3M/6M/1Y/全期間、週足6M/1Y/3Y/5Y/全期間）、全ペイン同期
 - 地合い指数グリッド（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
-- スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
+- スクリーニングタブ（プリセット2種）：
+  - **初動ウォッチャー**：日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で「S&P 500 / Nasdaq-100」併記、Nasdaq-100取得失敗時は他2市場で続行し明示）を2レーンで評価。上昇トレンド（株価>SMA25>SMA75>SMA200、SMA25/75上向き、25日線乖離+10%以内、RSI 45–62）と転換初動（25日線奪取・乖離0〜+12%、SMA7>SMA25かつ上向き、MACDゴールデンクロス10営業日以内、RSI 45–65、BB %B≦0.95、200日線乖離≧−25%、出来高増）。両レーン共通で時価総額 日本1,000億円以上／米国50億ドル以上、20日平均売買代金 日本3億円以上／米国2,000万ドル以上。テクニカル通過後にのみファンダを取得。100点スコア（レーン別）、理由チップ、新規参入／継続回数の追跡（localStorage）、市場別ファネル、ウォッチ済みは既定で非表示。予想純利益率・非GAAP予想PERは実績純利益率・営業利益率と予想PERで代理（定義差はUIに注記）
+  - **押し目・転換（ウォッチ内）**：従来のウォッチリスト内スコアリング（押し目／MACDゴールデンクロス／200日線回復）
+  - 候補カード（概要上位6件・スクリーニング）はウォッチ追加前でもチャートプレビューを開ける（「未登録・スクリーニング候補」表示、スコア／レーン／理由、提案カテゴリ選択＋追加、候補リスト内前後移動）。プレビューだけではウォッチ／メモ／アラートを作らない
 - 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル＋折り返し表示のセクターチップ行（横スクロール不要）。セクターチップ／セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
+- カテゴリ体系：大まかなカテゴリをあらかじめ充実（🇯🇵防衛・重工／🇺🇸宇宙・防衛／AI・半導体等のテーマ＋日本12・米国10の業種カテゴリ＋その他）。国は（日）/（米）表記ではなく🇯🇵🇺🇸国旗絵文字で表示。ゼロ件カテゴリは表示面（市況・絞り込み・ヒートマップ）に出さず、追加先／移動セレクタにだけ🇯🇵日本／共通／🇺🇸米国グループ（銘柄の国を先頭）で表示。追加時は提案カテゴリ（テーマ判定→業種判定→その他。インフラ・通信／メガテックへの無条件フォールバックなし）を表示し追加前に変更可能で、国不一致は警告
+- 操作完了は淡い黄色のトースト（追加先カテゴリ明示、約3.5秒で自動消去、タップで消去。エラーは淡赤で長め表示）
+- BBバンドウォーク日数：終値BB %B≧0.95の連続日数を「BB %B 1.19（バンドウォーク2日目・上限突破）」のようにチャート詳細（定義注記付き）とタイル／一覧に表示。チャート詳細の状態ラベルは左上の銘柄名直後（タイル／一覧の右上バッジは維持）
 - テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
 - 英語／日本語UI（デフォルト英語）とダーク／ライト切替はヘッダーに配置。900px未満では主要タブ＋ハンバーガーメニュー（テーマ／言語／データ更新／銘柄追加／プリセット）に集約
 - ダーク／ライトモード切替（ヘッダーの☾/☀）：初期値はOS設定（prefers-color-scheme）に従い、選択はlocalStorageに保存。どちらのテーマでも上昇・良い＝緑、下落・危険＝赤
@@ -181,6 +236,15 @@ python3 server.py
   日本語Wikipediaのセクター別表、2026-12-17取得）し、構成変更時は手動更新が
   必要です。ヒートマップデータは指数ごとに1日1回取得しlocalStorageに
   キャッシュします（日中ポーリングなし）。
+- スクリーニング実行時は母集団全体（約740銘柄）の日足終値をYahooのspark
+  一括エンドポイントから取得します（出来高付きの全チャートはテクニカル通過
+  銘柄のみ）。数分かかることと、Yahooのレート制限を受ける可能性が
+  あることに注意してください。
+  Nasdaq-100構成銘柄は実行時にWikipedia（List of NASDAQ-100 companies）から
+  `server.py` 経由で取得します（サーバー側12時間キャッシュ、ブラウザにも
+  最終成功分をキャッシュ）。取得失敗時は日経225＋S&P 500のみで続行し明示します。
+  ファンダメンタル（ROE/ROA/利益率/予想PER/売上成長率/セクター）はYahooの
+  quoteSummaryから、テクニカル通過銘柄分だけ取得します。
 - **日本株と米国株のみ**対応（日本株は `7203.T` のように `.T` 付き）。
 - 信用倍率・発注機能はありません。
 - **リアルタイムではありません**：データは遅延あり・日足ベースです。
