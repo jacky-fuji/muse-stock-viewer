@@ -141,6 +141,29 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 .chart-title{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
 .chart-title .nm{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px)}
 .bb-line{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px}
+/* Detail indicator panel + fundamentals (grouped, valuation badges) */
+.detail-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:0 18px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:6px 0;padding:2px 0}
+.dm{min-width:0;padding:6px 0;border-bottom:1px solid var(--border)}
+.dm .cap{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm .val{display:block;font-size:16px;font-weight:600;line-height:1.4;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm .sub{display:block;color:var(--muted);font-size:11px;line-height:1.4;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fund-sec{margin:10px 0 2px}
+.fund-head{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.fund-head h3{font-size:15px;margin:0}
+.fund-summary{font-size:13px;font-weight:600}
+.fund-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:0 22px}
+@media(max-width:560px){.fund-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.detail-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}}
+.fund-group{grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 2px}
+.fm{min-width:0;padding:7px 0;border-bottom:1px solid var(--border)}
+.fm .cap{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm .valrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fm .val{font-size:16px;font-weight:600;line-height:1.4;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.fm .sub{display:block;color:var(--muted);font-size:11px;line-height:1.45;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.vbadge{flex:none;display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.03em;line-height:1.5;padding:0 6px;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.vbadge.cheap,.vbadge.high{color:var(--green);background:color-mix(in srgb,var(--green) 9%,transparent)}
+.vbadge.expensive,.vbadge.low{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.vbadge.mid{color:var(--neutral);background:color-mix(in srgb,var(--neutral) 9%,transparent)}
+.fund-note{color:var(--muted);font-size:11px;line-height:1.55;margin-top:8px}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs" aria-label="Primary"></nav>
@@ -153,8 +176,8 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 <script src="heatmap-data.js"></script>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts",valuation:"Valuation",profitGrowth:"Profitability & growth",consensus:"Consensus",cheap:"Cheap",midVal:"Neutral",expensive:"Expensive",high:"High",mid:"Mid",low:"Low",somewhatCheap:"Somewhat cheap",somewhatExpensive:"Somewhat expensive",somewhatHigh:"Somewhat high",somewhatLow:"Somewhat low",perT:"PER (trailing)",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF yield",sectorMedian:"{sector} median {v} (n={n})",absoluteBasis:"absolute basis",targetPrice:"Target price (mean)",targetGap:"vs target",analysts:"Analysts",rating:"Rating",fundSummary:"Valuation: {v} ({c} cheap / {m} neutral / {e} expensive of {n}) · Profitability & growth: {p}",fundNote:"Mechanical tally, not investment advice. Badges compare each metric with the same-market, same-sector median of saved screening candidates + cached watchlist fundamentals (sector-level, not industry); ratio <0.8x cheap, 0.8–1.25x neutral, >1.25x expensive (FCF/dividend yield inverted). Metrics with n<5 use the absolute basis shown. Dividend-yield median covers dividend payers only. A small/negative target gap means expectations are already priced in.",sma25:"SMA 25",sma75:"SMA 75",sma200:"SMA 200",bbPctB:"BB %B",dayChange:"Day change"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート",valuation:"バリュエーション",profitGrowth:"収益性・成長",consensus:"コンセンサス",cheap:"割安",midVal:"中立",expensive:"割高",high:"高",mid:"中",low:"低",somewhatCheap:"やや割安",somewhatExpensive:"やや割高",somewhatHigh:"やや高",somewhatLow:"やや低",perT:"PER（実績）",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF利回り",sectorMedian:"{sector}中央値 {v}（n={n}）",absoluteBasis:"絶対基準",targetPrice:"目標株価（平均）",targetGap:"目標株価との乖離",analysts:"アナリスト数",rating:"レーティング",fundSummary:"バリュエーション: {v}（{n}指標中 割安{c}・中立{m}・割高{e}）／収益性・成長: {p}",fundNote:"機械的集計で投資助言ではありません。バッジは保存済みスクリーニング候補＋キャッシュ済みウォッチ銘柄ファンダから計算した同市場・同セクター中央値（業界単位ではなくセクター単位）との比で判定（0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは逆転）。n<5の指標は表示の絶対基準。配当利回り中央値は配当あり銘柄のみ。目標株価との乖離が小さい・マイナスほど期待が織り込まれた状態です。",sma25:"25日線",sma75:"75日線",sma200:"200日線",bbPctB:"BB %B",dayChange:"前日比"}};
 const QP=new URLSearchParams(location.search);
 if(QP.get("theme")){document.documentElement.dataset.theme=QP.get("theme");localStorage.setItem("theme",QP.get("theme"))}
 let lang=QP.get("lang")||localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
@@ -313,6 +336,19 @@ function toast(msg,isErr=false){
   el.onclick=kill;
   wrap.appendChild(el);
   setTimeout(kill,isErr?7000:3500)}
+// Fundamentals cache (localStorage): every fetched symbol is kept so the
+// sector-median benchmarks below can be computed from already-saved data
+// (screening passers + watchlist lookups) with no extra bulk fetching.
+let fundCache=JSON.parse(localStorage.getItem("fundCache")||"{}");
+function cacheFundamentals(list){
+  let changed=false;
+  for(const f of list){if(f&&f.symbol&&(f.sector||f.forwardPE!=null)){
+    fundCache[f.symbol]={...f,at:Date.now()};changed=true}}
+  if(!changed)return;
+  const keys=Object.keys(fundCache);
+  if(keys.length>400){keys.sort((a,b)=>(fundCache[a].at||0)-(fundCache[b].at||0));
+    keys.slice(0,keys.length-400).forEach(k=>delete fundCache[k])}
+  try{localStorage.setItem("fundCache",JSON.stringify(fundCache))}catch(e){}}
 async function fetchFundamentals(syms){
   const out={};
   for(let i=0;i<syms.length;i+=80){
@@ -320,6 +356,7 @@ async function fetchFundamentals(syms){
     try{const r=await fetch(`/api/fundamentals?symbols=${encodeURIComponent(chunk.join(","))}`);
       const j=await r.json();
       (j.fundamentals||[]).forEach(f=>out[f.symbol]=f)}catch(e){}}
+  cacheFundamentals(Object.values(out));
   return out}
 
 // Wire a symbol input + category select: suggestion follows the typed symbol
@@ -715,7 +752,9 @@ async function runShodo(){
       if(!lanes.length)continue;
       for(const mk of u.markets)funnel[mk].candidateSymbols++;
       const fd={roe:f.roe??null,roa:f.roa??null,netMargin:f.profitMargin??null,
-        opMargin:f.opMargin??null,forwardPE:f.forwardPE??null,revGrowth:f.revGrowth??null};
+        opMargin:f.opMargin??null,forwardPE:f.forwardPE??null,revGrowth:f.revGrowth??null,
+        trailingPE:f.trailingPE??null,priceToBook:f.priceToBook??null,psr:f.psr??null,
+        evEbitda:f.evEbitda??null,fcfYield:f.fcfYield??null,divYield:f.divYield??null};
       const laneScores={};
       if(lanes.includes("trend"))laneScores.trend=Math.round(scoreTrend(m,fd,turnFloor).total*10)/10;
       if(lanes.includes("turn"))laneScores.turn=Math.round(scoreTurn(m,fd).total*10)/10;
@@ -1050,6 +1089,129 @@ else lastTap={t:now,x:e.clientX,y:e.clientY}}
 drag=null}};
 wrap.addEventListener("pointerup",onUp);wrap.addEventListener("pointercancel",onUp)}
 window.addEventListener("resize",()=>{if(chartState&&document.getElementById("modal").classList.contains("open"))drawChartPanes()});
+// ---- Fundamentals panel: grouped metrics with valuation badges ----
+// Badges compare each metric with the same-market, same-sector median of
+// already-saved data (screening candidates + cached fundamentals; sector
+// level, not industry). Ratio <0.8x = cheap, 0.8–1.25x = neutral,
+// >1.25x = expensive; FCF/dividend yield are inverted (higher = cheaper).
+// n<5 falls back to the absolute thresholds below and says so.
+const FUND_VAL=[
+ {key:"trailingPE",label:()=>t().perT,fmt:v=>v.toFixed(1)+"x",abs:[15,25]},
+ {key:"forwardPE",label:()=>t().fwdPer,fmt:v=>v.toFixed(1)+"x",abs:[15,25]},
+ {key:"priceToBook",label:()=>t().pbr,fmt:v=>v.toFixed(2)+"x",abs:[1.5,3]},
+ {key:"psr",label:()=>t().psr,fmt:v=>v.toFixed(2)+"x",abs:[2,5]},
+ {key:"evEbitda",label:()=>t().evEbitda,fmt:v=>v.toFixed(1)+"x",abs:[10,18]},
+ {key:"fcfYield",label:()=>t().fcfYield,fmt:v=>fmtPctVal(v),abs:[0.05,0.02],inv:true},
+ {key:"divYield",label:()=>t().div,fmt:v=>fmtPctVal(v),abs:[0.03,0.015],inv:true,divOnly:true}];
+const FUND_PROF=[
+ {key:"roe",label:()=>t().roe,fmt:v=>fmtPctVal(v),abs:[0.15,0.08]},
+ {key:"opMargin",label:()=>t().opMargin,fmt:v=>fmtPctVal(v),abs:[0.20,0.10]},
+ {key:"revGrowth",label:()=>t().revGrowth,fmt:v=>fmtPctVal(v),abs:[0.15,0.05]}];
+const medianOf=vals=>{if(!vals.length)return null;
+  const a=[...vals].sort((x,y)=>x-y),m=a.length>>1;
+  return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function benchmarkPool(sym,sector){
+  if(!sector)return[];
+  const bySym={};
+  for(const f of Object.values(fundCache))if(f&&f.symbol)bySym[f.symbol]=f;
+  if(shodoResult)for(const c of shodoResult.candidates)
+    if(!bySym[c.sym])bySym[c.sym]={symbol:c.sym,sector:c.sector,forwardPE:c.forwardPE,
+      trailingPE:c.trailingPE,priceToBook:c.priceToBook,psr:c.psr,evEbitda:c.evEbitda,
+      fcfYield:c.fcfYield,divYield:c.divYield,roe:c.roe,opMargin:c.opMargin,revGrowth:c.revGrowth};
+  return Object.values(bySym).filter(f=>f.symbol!==sym&&f.sector===sector
+    &&isJP(f.symbol)===isJP(sym))}
+function judgeVal(m,value,pool,sector){
+  let vals=pool.map(f=>f[m.key]).filter(v=>v!=null&&isFinite(v));
+  vals=m.inv?vals.filter(v=>m.divOnly?v>0:true):vals.filter(v=>v>0);
+  const n=vals.length,med=medianOf(vals);
+  const medSub=n>=5&&med!=null?t().sectorMedian.replace("{sector}",sectorName(sector))
+    .replace("{v}",m.fmt(med)).replace("{n}",n):null;
+  if(value==null||!isFinite(value))return{badge:null,sub:medSub||""};
+  if(!m.inv&&value<=0)return{badge:null,sub:medSub||""};
+  if(medSub&&med>0){const r=value/med;
+    const badge=m.inv?(r>1.25?"cheap":r<0.8?"expensive":"mid")
+                     :(r<0.8?"cheap":r>1.25?"expensive":"mid");
+    return{badge,sub:medSub}}
+  const[lo,hi]=m.abs;
+  const badge=m.inv?(value>lo?"cheap":value<hi?"expensive":"mid")
+                   :(value<lo?"cheap":value>hi?"expensive":"mid");
+  const basis=m.inv?`>${m.fmt(lo)} / <${m.fmt(hi)}`:`<${m.fmt(lo)} / >${m.fmt(hi)}`;
+  return{badge,sub:`${t().absoluteBasis} ${basis}${n?` (n=${n})`:""}`}}
+function judgeProf(m,value,pool,sector){
+  const vals=pool.map(f=>f[m.key]).filter(v=>v!=null&&isFinite(v));
+  const n=vals.length,med=medianOf(vals);
+  const medSub=n>=5&&med!=null?t().sectorMedian.replace("{sector}",sectorName(sector))
+    .replace("{v}",m.fmt(med)).replace("{n}",n):null;
+  if(value==null||!isFinite(value))return{badge:null,sub:medSub||""};
+  if(value<0)return{badge:"low",sub:medSub||""};
+  if(medSub&&med>0){const r=value/med;
+    return{badge:r>=1.25?"high":r<=0.8?"low":"mid",sub:medSub}}
+  const[hi,lo]=m.abs;
+  return{badge:value>=hi?"high":value<=lo?"low":"mid",
+    sub:`${t().absoluteBasis} ≥${m.fmt(hi)} / ≤${m.fmt(lo)}${n?` (n=${n})`:""}`}}
+const BADGE_TXT={cheap:()=>t().cheap,expensive:()=>t().expensive,high:()=>t().high,
+  low:()=>t().low,mid:()=>t().midVal};
+const PROF_BADGE_TXT={high:()=>t().high,low:()=>t().low,mid:()=>t().mid};
+function fundMetricHTML(m,f,pool,judge,badgeTxt){
+  const v=f[m.key],j=judge(m,v,pool,f.sector);
+  return{html:`<div class="fm"><span class="cap">${m.label()}</span>
+  <span class="valrow"><span class="val">${v==null||!isFinite(v)?"—":m.fmt(v)}</span>${
+  j.badge?`<span class="vbadge ${j.badge}">${badgeTxt[j.badge]()}</span>`:""}</span>
+  ${j.sub?`<span class="sub">${esc(j.sub)}</span>`:""}</div>`,badge:j.badge}}
+function overallLabel(counts,strong,weak,someStrong,someWeak,mid){
+  const[a,b]=counts,total=a+b+counts[2];
+  if(!total)return mid;
+  if(a>b&&a>=Math.ceil(total/2))return strong;
+  if(b>a&&b>=Math.ceil(total/2))return weak;
+  if(a>b)return someStrong;
+  if(b>a)return someWeak;
+  return mid}
+function fundHTML(sym,f,price){
+  const pool=benchmarkPool(sym,f.sector);
+  const val=FUND_VAL.map(m=>fundMetricHTML(m,f,pool,judgeVal,BADGE_TXT));
+  const prof=FUND_PROF.map(m=>fundMetricHTML(m,f,pool,judgeProf,PROF_BADGE_TXT));
+  const vc=[val.filter(x=>x.badge==="cheap").length,
+            val.filter(x=>x.badge==="expensive").length,
+            val.filter(x=>x.badge==="mid").length];
+  const pc=[prof.filter(x=>x.badge==="high").length,
+            prof.filter(x=>x.badge==="low").length,
+            prof.filter(x=>x.badge==="mid").length];
+  const summary=t().fundSummary
+    .replace("{v}",overallLabel(vc,t().cheap,t().expensive,t().somewhatCheap,t().somewhatExpensive,t().midVal))
+    .replace("{c}",vc[0]).replace("{m}",vc[2]).replace("{e}",vc[1])
+    .replace("{n}",vc[0]+vc[1]+vc[2])
+    .replace("{p}",overallLabel(pc,t().high,t().low,t().somewhatHigh,t().somewhatLow,t().mid));
+  const gap=f.targetPrice!=null&&price?(f.targetPrice/price-1)*100:null;
+  const cons=[
+    [t().targetPrice,f.targetPrice==null?"—":f.targetPrice.toLocaleString(undefined,{maximumFractionDigits:2})],
+    [t().targetGap,gap==null?"—":(gap>=0?"+":"")+gap.toFixed(1)+"%"],
+    [t().analysts,f.analystCount==null?"—":String(Math.round(f.analystCount))],
+    [t().rating,f.recommendation||"—"]]
+    .map(([cap,v])=>`<div class="fm"><span class="cap">${cap}</span>
+      <span class="valrow"><span class="val">${esc(v)}</span></span></div>`).join("");
+  return`<div class="fund-sec"><div class="fund-head"><h3>${t().fund}</h3>
+  ${f.sector?`<span class="muted">${esc(sectorName(f.sector))}${f.industry?" / "+esc(f.industry):""}</span>`:""}</div>
+  <div class="fund-summary">${esc(summary)}</div>
+  <div class="fund-grid">
+  <div class="fund-group">${t().valuation}</div>${val.map(x=>x.html).join("")}
+  <div class="fund-group">${t().profitGrowth}</div>${prof.map(x=>x.html).join("")}
+  <div class="fund-group">${t().consensus}</div>${cons}
+  </div><div class="fund-note">${t().fundNote}</div></div>`}
+function detailMetricsHTML(d,bbLine){
+  const num2=v=>v==null?"—":v.toLocaleString(undefined,{maximumFractionDigits:2});
+  const dm=(cap,val,sub="")=>`<div class="dm"><span class="cap">${cap}</span>
+    <span class="val">${val}</span>${sub?`<span class="sub">${sub}</span>`:""}</div>`;
+  return dm(t().price,num2(d.price),
+      `<span class="${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>`)
+    +dm("RSI",d.rsi.toFixed(1))
+    +dm(t().sma25,num2(d.s25),pct(d.dev25))
+    +dm(t().sma75,num2(d.s75))
+    +dm(t().sma200,num2(d.s200),pct(d.dev200))
+    +dm(t().bbPctB,d.bbPctB==null?"—":d.bbPctB.toFixed(2),
+      d.bandWalkDays>=1?`${t().bbWalk.replace("{n}",d.bandWalkDays)}・${d.bbPctB>=1?t().bbBreak:t().bbAlong}`:"")
+    +dm(t().volume,fmtVol(d.volume),d.volRatio!=null?ratioHTML(d.volRatio):"")
+    +dm(t().m1,`<span class="${pctCls(d.chg1m)}">${pct(d.chg1m)}</span>`)
+    +dm(t().m6,`<span class="${pctCls(d.chg6m)}">${pct(d.chg6m)}</span>`)}
 function openCandidate(c,list){openChart(c.sym,{candidate:c,list})}
 async function openChart(sym,opts={},timeframe="1d"){
   if(typeof opts==="boolean")opts={isIndex:opts};
@@ -1074,10 +1236,7 @@ async function openChart(sym,opts={},timeframe="1d"){
   ${list&&li>=0?`<button id="candPrev" ${li===0?"disabled":""}>← ${t().prev}</button><button id="candNext" ${li>=list.length-1?"disabled":""}>${t().next} →</button>`:""}
   <button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
   <button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
-  <div class="row" style="margin:2px 0"><span class="muted">${t().price} ${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}
-  <span class="${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>
-  · RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span>
-  ${bbLine?`<span class="bb-line" title="${esc(t().bbDef)}">${bbLine}</span>`:""}</div>
+  <div class="detail-metrics">${detailMetricsHTML(d,bbLine)}</div>
   ${cand?`<div class="row" style="margin:2px 0"><span class="chip-row">${laneBadges(cand)} ${entryBadge(cand)}</span>
   <span class="muted">${t().score} ${cand.score.toFixed(1)} · ${esc(cand.market)} · ${t().reasons}: ${cand.reasons.map(reasonTxt).join(" / ")}</span></div>`:""}
   <div class="chart-controls">${CHART_PRESETS[timeframe].map(([label,n])=>`<button data-range="${n}">${label}</button>`).join("")}<button data-range="0">${t().rangeAll}</button>
@@ -1126,10 +1285,8 @@ async function openChart(sym,opts={},timeframe="1d"){
       modal.classList.remove("open");render();toast(t().removed.replace("{name}",name+" ("+sym+")"))}}
   try{const f=(await fetchFundamentals([sym]))[sym]||{};
     const el=document.getElementById("fund");if(!el)return;
-    const num=(v,dec=2)=>v==null?"—":Number(v).toFixed(dec);
-    el.textContent=f.sector||f.forwardPE!=null
-      ?`${t().fund}: ${t().per} ${num(f.trailingPE)} · ${t().fwdPer} ${num(f.forwardPE)} · ${t().pbr} ${num(f.priceToBook)} · ${t().roe} ${fmtPctVal(f.roe)} · ${t().roa} ${fmtPctVal(f.roa)} · ${t().netMargin} ${fmtPctVal(f.profitMargin)} · ${t().opMargin} ${fmtPctVal(f.opMargin)} · ${t().revGrowth} ${fmtPctVal(f.revGrowth)} · ${t().div} ${fmtPctVal(f.divYield)}${f.sector?" · "+sectorName(f.sector):""}${f.industry?" / "+f.industry:""}`
-      :`${t().fund}: —`}catch(e){}}
+    if(f.sector||f.forwardPE!=null){el.classList.remove("muted");el.innerHTML=fundHTML(sym,f,d.price)}
+    else el.textContent=`${t().fund}: —`}catch(e){}}
 function drawMain(cv,st,start,end){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=840;
 const view=st.bars.slice(start,end),off=start,S=st.series;
 const profW=140,pw=W-profW;let mn=Math.min(...view.map(b=>b.l)),mx=Math.max(...view.map(b=>b.h));const pad=(mx-mn)*0.05||1;mn-=pad;mx+=pad;

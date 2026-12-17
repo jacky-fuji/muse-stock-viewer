@@ -61,6 +61,23 @@ dark theme with matte green/red.
   (with definition note) and on tiles/list when active. The chart state
   label sits immediately after the symbol name at top-left; tile/list badges
   stay top-right
+- Fundamentals panel in the chart detail (watchlist and candidate preview):
+  grouped into Valuation / Profitability & growth / Consensus, 12px labels,
+  16px semibold mono values, hairline rows. Each valuation metric (trailing
+  & forward PER, PBR, PSR, EV/EBITDA, FCF yield, dividend yield) gets a
+  Cheap / Neutral / Expensive badge and profitability metrics (ROE, operating
+  margin, revenue growth) a High / Mid / Low badge, judged against the
+  same-market, same-**sector** median (sector level, not industry) computed
+  from already-saved data — screening candidates plus cached fundamentals in
+  localStorage, no extra bulk fetching. Ratio <0.8x = cheap, 0.8–1.25x =
+  neutral, >1.25x = expensive (FCF/dividend yield inverted; dividend median
+  covers dividend payers only). The median and sample size n are shown per
+  metric; n<5 falls back to an absolute basis (e.g. forward PER <15 / 15–25 /
+  >25) and says so. A one-line mechanical tally heads the panel
+  ("Valuation: Cheap (5 cheap / 2 neutral / 0 expensive of 7) · ...") — a
+  mechanical state, not investment advice. The indicator panel above the
+  chart (price, RSI, SMA 25/75/200, BB %B, volume, 1M/6M) uses the same
+  typography
 - Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
 - English / Japanese UI (default English) and dark/light toggle in the header; below 900px the header collapses to primary tabs + a hamburger menu holding theme, language, refresh, add-symbol, and presets
 - Dark / light mode toggle in the header (☾/☀): follows `prefers-color-scheme` initially, choice persists in localStorage; green = up/good and red = down/danger in both themes
@@ -183,6 +200,20 @@ MIT
 - カテゴリ体系：大まかなカテゴリをあらかじめ充実（🇯🇵防衛・重工／🇺🇸宇宙・防衛／AI・半導体等のテーマ＋日本12・米国10の業種カテゴリ＋その他）。国は（日）/（米）表記ではなく🇯🇵🇺🇸国旗絵文字で表示。ゼロ件カテゴリは表示面（市況・絞り込み・ヒートマップ）に出さず、追加先／移動セレクタにだけ🇯🇵日本／共通／🇺🇸米国グループ（銘柄の国を先頭）で表示。追加時は提案カテゴリ（テーマ判定→業種判定→その他。インフラ・通信／メガテックへの無条件フォールバックなし）を表示し追加前に変更可能で、国不一致は警告
 - 操作完了は淡い黄色のトースト（追加先カテゴリ明示、約3.5秒で自動消去、タップで消去。エラーは淡赤で長め表示）
 - BBバンドウォーク日数：終値BB %B≧0.95の連続日数を「BB %B 1.19（バンドウォーク2日目・上限突破）」のようにチャート詳細（定義注記付き）とタイル／一覧に表示。チャート詳細の状態ラベルは左上の銘柄名直後（タイル／一覧の右上バッジは維持）
+- チャート詳細（ウォッチ銘柄・候補プレビュー両方）のファンダメンタル欄：
+  「バリュエーション／収益性・成長／コンセンサス」にグループ分けし、
+  ラベル12px・値16px太字等幅・罫線区切り。各バリュエーション指標
+  （PER実績/予想、PBR、PSR、EV/EBITDA、FCF利回り、配当利回り）に
+  割安/中立/割高、収益性・成長（ROE、営業利益率、売上成長率）に
+  高/中/低バッジ。判定は保存済みデータ（スクリーニング候補＋
+  localStorageにキャッシュしたファンダ、新規大量取得なし）から計算する
+  同市場・同**セクター**中央値との比（業界単位ではなくセクター単位。
+  0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは
+  逆転、配当中央値は配当あり銘柄のみ）。中央値とサンプル数nを指標ごとに
+  併記し、n<5は絶対基準（例: 予想PER<15/15-25/>25）にフォールバックして
+  明示。冒頭に機械的集計サマリー1行（投資助言ではない）。チャート上部の
+  指標パネル（株価・RSI・25/75/200日線・BB %B・出来高・1ヶ月/6ヶ月）も
+  同じタイポグラフィ
 - テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
 - 英語／日本語UI（デフォルト英語）とダーク／ライト切替はヘッダーに配置。900px未満では主要タブ＋ハンバーガーメニュー（テーマ／言語／データ更新／銘柄追加／プリセット）に集約
 - ダーク／ライトモード切替（ヘッダーの☾/☀）：初期値はOS設定（prefers-color-scheme）に従い、選択はlocalStorageに保存。どちらのテーマでも上昇・良い＝緑、下落・危険＝赤

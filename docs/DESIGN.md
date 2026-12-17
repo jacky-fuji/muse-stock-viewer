@@ -282,10 +282,13 @@ with the **state label badge immediately after the name** (tile/list badges
 stay top-right), symbol muted mono, `Not in watchlist · Screening
 candidate` badge for previews, prev/next buttons when opened from a
 candidate list, `Daily` / `Weekly` toggle buttons (active = accent tint),
-Close pushed right. Second row: price + day change ▲▼, `RSI {value} ·
-Volume {compact} ({ratio}x)` muted, and Bollinger position
-`BB %B {v}` plus band-walk text when active (see below); candidate
-previews add a lane-badge / score / reasons row.
+Close pushed right. Second block: indicator panel (`.detail-metrics`) — price (day change
+▲▼ as sub-line), RSI, SMA 25 / 75 / 200 (25/200 with deviation sub-line),
+BB %B (band-walk text as sub-line when active, see below), volume
+(ratio sub-line), 1M, 6M. Labels 12px semibold muted, values 16px
+semibold mono tabular, 11px mono sub-lines, hairline row separators;
+grid `auto-fit minmax(128px,1fr)`, 3 columns at ≤560px, no horizontal
+scroll. Candidate previews add a lane-badge / score / reasons row.
 
 Chart controls row (above the panes): range preset buttons
 (daily `1M` 21 / `3M` 63 / `6M` 126 / `1Y` 250 bars; weekly `6M` 26 /
@@ -338,10 +341,8 @@ Four stacked Canvas panes (each full width, 2× backing pixels):
    guide lines at 30 and 70 (`--grid`), `RSI` label top-left.
    Y scale fixed 0–100. Same zoom window as the main pane.
 
-Below panes: band-walk definition note (muted), fundamentals line
-(PER / forward PER / PBR / ROE / ROA / net & operating margin / revenue
-growth / dividend yield / sector / industry, best-effort, `—` when
-unavailable). For watchlist symbols: category move `<select>` (grouped,
+Below panes: band-walk definition note (muted), then the fundamentals
+panel (see below). For watchlist symbols: category move `<select>` (grouped,
 flag-prefixed; changing moves immediately with a toast) + memo textarea
 (flex-1) + tags input + Save + Remove buttons. For unregistered symbols
 (candidate preview): suggested-category `<select>` + "Add to watchlist"
@@ -355,6 +356,45 @@ along the upper band. Displayed as `BB %B 1.19 (band walk day 2 ·
 upper-band breakout)` / `BB %B 1.19（バンドウォーク2日目・上限突破）` in the
 chart header (definition note below the panes) and appended to the
 tile/list footer line when ≥1 day. Not shown when %B < 0.95.
+
+**Fundamentals panel.** Grouped into Valuation / Profitability & growth /
+Consensus with a one-line mechanical tally on top
+(`Valuation: Cheap (5 cheap / 2 neutral / 0 expensive of 7) ·
+Profitability & growth: Low` / `バリュエーション: 割安（7指標中
+割安5・中立2・割高0）／収益性・成長: 低`). Typography matches the
+indicator panel (12px semibold muted labels, 16px semibold mono values,
+hairline separators; grid `auto-fit minmax(215px,1fr)`, 2 columns at
+≤560px). Consensus shows target price (mean), gap vs current price,
+analyst count, rating, plus a one-line note (small/negative gap =
+expectations already priced in; mechanical tally, not investment advice).
+
+Badges: valuation metrics (trailing PER, forward PER, PBR, PSR,
+EV/EBITDA, FCF yield, dividend yield) get Cheap / Neutral / Expensive
+（割安/中立/割高）; profitability metrics (ROE, operating margin, revenue
+growth) get High / Mid / Low （高/中/低）. Judgment is the ratio to the
+same-market (JP `.T` vs US), same-**sector** median — sector level, not
+industry — computed from already-saved data only: screening candidates
+plus every fundamentals response cached in localStorage (`fundCache`,
+capped at 400 symbols, oldest pruned). No extra bulk fetching. The
+symbol itself is excluded from its pool. Ratio <0.8x = cheap,
+0.8–1.25x = neutral, >1.25x = expensive; FCF/dividend yield are
+inverted (higher = cheaper) and the dividend-yield median covers
+dividend payers only. Non-positive multiples are excluded from medians
+and get no badge. Each metric shows `Technology median 35.5x (n=25)` /
+`Technology中央値 35.5x（n=25）`. With n<5 the badge falls back to an
+absolute basis and labels it (`absolute basis <15.0x / >25.0x` /
+`絶対基準 …`): PER (trailing & forward) <15 / 15–25 / >25, PBR <1.5 /
+1.5–3 / >3, PSR <2 / 2–5 / >5, EV/EBITDA <10 / 10–18 / >18,
+FCF yield >5% / 2–5% / <2%, dividend yield >3% / 1.5–3% / <1.5%;
+profitability absolute fallback: ROE ≥15% / ≤8%, operating margin
+≥20% / ≤10%, revenue growth ≥15% / ≤5% (negative values are Low).
+Overall label: the majority side when it holds at least half of judged
+metrics, otherwise "Somewhat cheap/expensive" （やや割安/やや割高）,
+else Neutral （中立）; profitability mirrors this with High/Low.
+Server fields: PSR = `priceToSalesTrailing12Months`, EV/EBITDA =
+`enterpriseToEbitda`, FCF yield = `freeCashflow / marketCap`, consensus
+from `targetMeanPrice` / `numberOfAnalystOpinions` /
+`recommendationKey` (all best-effort, `—` when unavailable).
 
 ## 8. Screening (mechanical)
 
