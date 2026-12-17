@@ -138,15 +138,23 @@ changes. Height may grow — readability wins over compactness.
      left = company name first (15px bold, ellipsis) over ticker symbol
      (12px muted);
      right = **label chip at top-right** (pill radius 999px,
-     padding `2px 9px`, 11px, white text, never wraps).
+     padding `2px 9px`, 11px, white text, never wraps, inline-flex).
      Chip color: Uptrend → green; Watch / Overheated → red;
-     Neutral / Oversold → slate `--neutral`.
+     Neutral / Oversold → slate `--neutral`. Each chip carries a
+     12px inline SVG icon (stroke `currentColor`, width 2.2, no emoji):
+     Uptrend = trending-up arrow, Overheated = flame outline,
+     Watch = eye, Oversold = down-arrow in circle, Neutral = minus.
   2. **Price zone** (`.price-row`, baseline-aligned): price
      (20px/700) + day change % (14px/600, two decimals, sign always
-     shown, green if ≥0 else red).
+     shown, green if ≥0 else red) prefixed with a small ▲/▼ arrow
+     (10px, `aria-hidden`) so direction never relies on color alone.
+     Same treatment on index tiles.
   3. **Sparkline** (tiles only): Canvas, last 90 daily closes, 2× device
      pixels, height 70 CSS px (140 backing), line width 3 (backing),
-     green if last ≥ first else red, 8px vertical padding.
+     green if last ≥ first else red, 8px vertical padding. A vertical
+     gradient fill under the line (line color at 32% alpha → transparent)
+     and an end-point dot (r=6 backing px, line-color fill, 3px
+     `--card`-color ring) mark the latest close.
   4. **Metrics grid** (`.metrics`): 4 aligned columns
      (`repeat(4, 1fr)`, gap `8px 6px`, top border + 10px padding),
      each cell = small caption over value:
@@ -170,8 +178,17 @@ changes. Height may grow — readability wins over compactness.
   foldable widths; the 2×2 metrics rule at ≤420px still applies.
 - Index tiles use the same header + price zones only (name, price,
   day change), no chip / sparkline / metrics / footer.
-- Whole card is clickable (hover border turns `--accent`) and opens
-  the full chart (§7).
+- Whole card is clickable and opens the full chart (§7). Hover lifts
+  the card (`translateY(-2px)`, soft shadow, border turns `--accent`);
+  press settles it (`scale(.99)`, shadow removed). Transition 150ms
+  ease on transform/shadow/border. Under
+  `prefers-reduced-motion: reduce`, transforms and the skeleton
+  shimmer are disabled.
+- While a symbol's data loads, its tile/list row renders as a
+  **skeleton card** (same zones: name/symbol header plus shimmering
+  placeholder bars for chip, price, sparkline, metrics; gradient
+  `--border → --bg → --border`, 1.2s loop, `pointer-events:none`).
+  Index tiles show a skeleton price bar until their quote arrives.
 
 ## 6. Labels (mechanical states, not advice)
 
@@ -252,8 +269,8 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   presets are welcome via pull request. Preset symbols must be verified
   to return data from the Yahoo chart API before shipping.
 - Language switch re-renders everything and persists in localStorage.
-- All data loads in parallel on start; tiles show `…` until loaded;
-  index tiles load after main render.
+- All data loads in parallel on start; tiles/list rows show skeleton
+  cards until loaded; index tiles load after main render.
 
 6. **Footer**: centered muted small text — `Muse Stock Viewer · If this helped, coffee is appreciated ☕` linking to https://buymeacoffee.com/jackyfuji (new tab, `rel="noopener"`). Keep it discreet; no popups or banners.
 

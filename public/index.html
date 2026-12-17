@@ -17,11 +17,16 @@ main{padding:14px;max-width:1600px;margin:0 auto}h2{font-size:16px;margin:18px 0
 @media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
 @media(min-width:700px) and (max-width:1100px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 .tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
-.tile:hover{border-color:var(--accent)}
+.tile,.list-card{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.tile:hover,.list-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tile:active,.list-card:active{transform:translateY(0) scale(.99);box-shadow:none}
+@media(prefers-reduced-motion:reduce){.tile,.list-card{transition:none}.tile:hover,.list-card:hover,.tile:active,.list-card:active{transform:none}.sk-line{animation:none}}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:36px}
 .card-id{min-width:0}.name{font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sym{color:var(--muted);font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
-.chip{flex:none;font-size:11px;line-height:1.5;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.chip{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.5;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.chip svg{width:12px;height:12px;flex:none}
+.arrow{font-size:10px;margin-right:2px;vertical-align:1px}
 .up{background:var(--green)}.down{background:var(--red)}.neu{background:var(--neutral)}
 .price-row{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
 .price{font-size:20px;font-weight:700;line-height:1.15}.daychg{font-size:14px;font-weight:600}
@@ -34,7 +39,6 @@ main{padding:14px;max-width:1600px;margin:0 auto}h2{font-size:16px;margin:18px 0
 .list{display:flex;flex-direction:column;gap:10px}
 #indices .tile{gap:6px}#indices .card-head{min-height:0}
 .list-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:grid;gap:10px 20px;align-items:center;grid-template-columns:minmax(170px,1.1fr) minmax(150px,.8fr) minmax(340px,2fr)}
-.list-card:hover{border-color:var(--accent)}
 .list-card .card-head{min-height:0}
 .list-card .metrics{border-top:none;padding-top:0}
 .list-card .card-foot{grid-column:1/-1}
@@ -44,6 +48,8 @@ canvas{width:100%;display:block}.summary{background:var(--card);border-radius:12
 input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:40px}
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;z-index:20;overflow:auto}
 .modal.open{display:block}.sheet{background:var(--bg);margin:20px auto;max-width:1100px;border-radius:14px;padding:16px}
+.skel{pointer-events:none}.sk-line{border-radius:6px;background:linear-gradient(90deg,var(--border) 25%,var(--bg) 50%,var(--border) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:var(--muted);font-size:13px}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
@@ -92,13 +98,27 @@ const c1m=c.length>21?c[c.length-22]:c[0];const chg1m=(price/c1m-1)*100;
 const dev200=s200.at(-1)?(price/s200.at(-1)-1)*100:null;
 return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,chg1m,dev200,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio}}
 function chipClass(l){return l==="uptrend"?"up":l==="overheated"||l==="watch"?"down":"neu"}
+const ICONS={
+uptrend:'<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+overheated:'<path d="M12 22c4 0 7-2.7 7-6.5C19 11 15 8.5 14 4c-3 2-4.5 4.5-4.5 7C8.7 9.8 8 8.5 8 6.5 6 8.5 5 11 5 15.5 5 19.3 8 22 12 22z"/>',
+watch:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+oversold:'<circle cx="12" cy="12" r="9"/><polyline points="8 11 12 15 16 11"/><line x1="12" y1="7" x2="12" y2="15"/>',
+neutral:'<line x1="5" y1="12" x2="19" y2="12"/>'};
+const icon=l=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[l]||ICONS.neutral}</svg>`;
+const chipHTML=d=>`<span class="chip ${chipClass(d.label)}">${icon(d.label)}${t()[d.label]}</span>`;
+const arrowHTML=v=>`<span class="arrow" aria-hidden="true">${v>=0?"▲":"▼"}</span>`;
 function fmtVol(v){if(!v)return"—";if(lang==="ja"){if(v>=1e8)return(v/1e8).toFixed(2)+"億";if(v>=1e4)return(v/1e4).toFixed(1)+"万";return String(Math.round(v))}
 if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e3)return(v/1e3).toFixed(1)+"K";return String(Math.round(v))}
 const fmtRatio=r=>r==null?"—":r.toFixed(1)+"x";
 const ratioHTML=r=>r==null?"—":`<span class="${r>=2?"vol-hot":""}">${fmtRatio(r)}</span>`;
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function drawSpark(cv,bars){const ctx=cv.getContext("2d");const w=cv.width=cv.clientWidth*2,h=cv.height=140;const c=bars.slice(-90).map(b=>b.c);const mn=Math.min(...c),mx=Math.max(...c);
-ctx.strokeStyle=c.at(-1)>=c[0]?GREEN():RED();ctx.lineWidth=3;ctx.beginPath();
-c.forEach((v,i)=>{const x=i/(c.length-1)*w,y=h-8-(v-mn)/(mx-mn||1)*(h-16);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+const col=c.at(-1)>=c[0]?GREEN():RED();const pts=c.map((v,i)=>[i/(c.length-1)*w,h-8-(v-mn)/(mx-mn||1)*(h-16)]);
+const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,hexA(col,.32));grad.addColorStop(1,hexA(col,0));
+ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();
+pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+const[lx,ly]=pts.at(-1);ctx.beginPath();ctx.arc(Math.min(lx,w-7),ly,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=cssVar("--card");ctx.stroke()}
 async function loadAll(){await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
 watch.forEach(w=>{const d=data[w.sym];if(!d)return;if(prevLabels[w.sym]&&prevLabels[w.sym]!==d.label)alerts.unshift({ts:Date.now(),sym:w.sym,msg:`${prevLabels[w.sym]} → ${d.label}`});prevLabels[w.sym]=d.label});save();render()}
 function renderTabs(){document.getElementById("tabs").innerHTML=["tiles","list","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
@@ -115,12 +135,13 @@ function metricsHTML(d){return`<div class="metrics">
 <div class="metric"><span class="cap">${t().m1}</span><span class="val ${pctCls(d.chg1m)}">${pct(d.chg1m)}</span></div>
 <div class="metric"><span class="cap">${t().dev200}</span><span class="val ${pctCls(d.dev200)}">${pct(d.dev200)}</span></div>
 <div class="metric"><span class="cap">${t().volCap}</span><span class="val">${ratioHTML(d.volRatio)}</span></div></div>`}
-function headHTML(w,d){return`<div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span></div>`}
-function priceHTML(d){return`<div class="price-row"><span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>`}
+function headHTML(w,d){return`<div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div>${chipHTML(d)}</div>`}
+function priceHTML(d){return`<div class="price-row"><span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>`}
 function footHTML(w,d){return`<div class="card-foot">${w.cat}${d?" · "+t().volume+" "+fmtVol(d.volume):""}${tags[w.sym]?" · "+tags[w.sym]:""}</div>`}
-function tileHTML(w){const d=data[w.sym];if(!d)return`<div class="tile"><div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div></div><div class="muted">…</div></div>`;
+const skelHTML=w=>`<div class="tile skel" aria-hidden="true"><div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div><div class="sk-line" style="width:64px;height:20px;border-radius:999px"></div></div><div class="sk-line" style="width:55%;height:24px"></div><div class="sk-line" style="height:70px"></div><div class="sk-line" style="height:38px"></div></div>`;
+function tileHTML(w){const d=data[w.sym];if(!d)return skelHTML(w);
 return`<div class="tile" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}<canvas data-spark="${w.sym}"></canvas>${metricsHTML(d)}${footHTML(w)}</div>`}
-function listHTML(w){const d=data[w.sym];if(!d)return"";
+function listHTML(w){const d=data[w.sym];if(!d)return skelHTML(w);
 return`<div class="list-card" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}${metricsHTML(d)}${footHTML(w,d)}</div>`}
 function render(){renderTabs();const app=document.getElementById("app");const cats=["all",...new Set(watch.map(w=>w.cat))];
 const counts={};watch.forEach(w=>{const d=data[w.sym];if(d)counts[d.label]=(counts[d.label]||0)+1});
@@ -149,13 +170,13 @@ document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.s
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym));
 loadIndices()}
 async function loadIndices(){const el=document.getElementById("indices");if(!el)return;
-el.innerHTML=INDICES.map(([s,n])=>`<div class="tile" data-idx="${s}"><div class="card-head"><div class="card-id"><div class="name">${n}</div></div></div><div class="price-row" id="idx-${CSS.escape(s)}"><span class="muted">…</span></div></div>`).join("");
+el.innerHTML=INDICES.map(([s,n])=>`<div class="tile" data-idx="${s}"><div class="card-head"><div class="card-id"><div class="name">${n}</div></div></div><div class="price-row" id="idx-${CSS.escape(s)}"><span class="sk-line" style="display:block;width:60%;height:24px"></span></div></div>`).join("");
 for(const[s,n]of INDICES){try{const{bars}=await fetchChart(s);const d=analyze(bars);const c=document.getElementById("idx-"+CSS.escape(s));
-if(c)c.innerHTML=`<span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>`}catch(e){}}
+if(c)c.innerHTML=`<span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>`}catch(e){}}
 document.querySelectorAll("[data-idx]").forEach(el=>el.onclick=()=>openChart(el.dataset.idx,true))}
 async function openChart(sym,isIndex=false,timeframe="1d"){const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");modal.classList.add("open");
 const{bars}=await fetchChart(sym,timeframe==="1wk"?"10y":"2y",timeframe);const d=analyze(bars);
-sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span>
+sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b>${chipHTML(d)}
 <button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
 <span class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span><button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
 <canvas id="mainChart" height="420"></canvas><canvas id="volChart" height="90"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas>
