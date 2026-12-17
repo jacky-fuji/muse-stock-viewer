@@ -1,5 +1,7 @@
 # Muse Stock Viewer
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-yellow?logo=buymeacoffee)](https://buymeacoffee.com/jackyfuji)
+
 ![Muse Stock Viewer dashboard overview: summary, market indices, and tile grid of default JP/US symbols](docs/screenshot.svg)
 
 A self-hosted stock watch dashboard for **Japanese (.T) and US symbols only**.
@@ -73,6 +75,9 @@ mechanical descriptions of past price data, not predictions. Use at your own ris
 ## License
 MIT
 
+## Support
+[If this helped, coffee is appreciated ☕](https://buymeacoffee.com/jackyfuji)
+
 ---
 
 # Muse Stock Viewer（日本語）
@@ -137,3 +142,6 @@ python3 server.py
 
 ## ライセンス
 MIT
+
+## サポート
+[If this helped, coffee is appreciated ☕](https://buymeacoffee.com/jackyfuji)（役に立ったらコーヒーで応援いただけると嬉しいです）

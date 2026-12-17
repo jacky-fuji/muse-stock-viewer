@@ -77,8 +77,7 @@ explicitly NOT used).
    day change % colored green/red. Clicking opens the same chart view.
 4. **Controls row**: category filter `<select>` (All + categories present),
    add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button.
-5. **Main view** per selected tab (Tiles is the default):
-   - **Tiles (default)**: responsive tile grid (see §5).
+5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
    - **List**: table — Symbol / Price / % / RSI / Label / Category,
      right-aligned numbers, first column left; row click opens chart.
    - **Screening**: muted explanation line + tile grid of candidates only.
@@ -168,3 +167,5 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 - Language switch re-renders everything and persists in localStorage.
 - All data loads in parallel on start; tiles show `…` until loaded;
   index tiles load after main render.
+
+6. **Footer**: centered muted small text — `Muse Stock Viewer · If this helped, coffee is appreciated ☕` linking to https://buymeacoffee.com/jackyfuji (new tab, `rel="noopener"`). Keep it discreet; no popups or banners.
