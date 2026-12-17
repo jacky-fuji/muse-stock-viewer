@@ -77,11 +77,16 @@ explicitly NOT used).
 
 - Font stack: `system-ui, -apple-system, "Segoe UI", sans-serif`.
 - H1 (app title) 18px; H2 section headings 16px, margin `18px 0 8px`;
-  tile symbol bold default size; company name 12px muted, single line with
-  ellipsis; price 18px weight 600; muted meta 13px; chip 11px;
-  buttons/table 14px.
+  company name 15px bold, single line with ellipsis; ticker symbol
+  12px muted below it; price 20px weight 700; day change 14px weight 600;
+  metric caption 10px muted uppercase letter-spacing `.04em`;
+  metric value 14px weight 600; card footer 12px muted; chip 11px;
+  buttons 14px. All card numbers use `font-variant-numeric: tabular-nums`
+  so columns align across cards.
 - Page padding 14px; content max-width 1600px centered.
-- Grid gap 10px. Tile padding 10px, radius 12px, 1px border.
+- Grid gap 10px. Card (tile / list row) padding 14px, radius 12px, 1px
+  border, internal zone gap 10px. Cards may grow taller for readability;
+  do not cram metrics into one meta line.
   Summary card padding `12px 16px`, radius 12px.
   Buttons/inputs radius 8px, padding `8px 12px`, **min-height 40px**
   (touch target). Chart sheet radius 14px, padding 16px, max-width 1100px,
@@ -107,34 +112,66 @@ explicitly NOT used).
    add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button,
    theme-preset `<select>` + "Add preset" button (see §10).
 5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
-   - **List**: table — Symbol / Price / % / RSI / Volume / Vol vs 20d avg /
-     Label / Category. Volume = latest day, compact (EN K/M/B, JA 万/億);
-     ratio = latest volume ÷ mean of prior 20 trading days (today excluded),
-     shown as e.g. `1.8x`, accent-bold highlight when ≥ 2x; `—` when no volume data.
-     right-aligned numbers, first column left; row click opens chart.
+   - **List**: full-width card rows (not a table), same zones as tiles
+     laid out horizontally — header zone / price zone / metrics grid —
+     with a footer line (category · volume · tags). Volume = latest day,
+     compact (EN K/M/B, JA 万/億); volume ratio = latest volume ÷ mean of
+     prior 20 trading days (today excluded), shown as e.g. `1.8x`,
+     accent-bold highlight when ≥ 2x; `—` when no volume data.
+     Row click opens chart. See §5 for the exact grid.
    - **Screening**: muted explanation line + tile grid of candidates only.
    - **Alerts**: stacked summary cards, or muted empty-state text.
 
-## 5. Tile grid & tile anatomy
+## 5. Card grid & card anatomy (tiles and list rows)
 
-- Grid: `repeat(auto-fill, minmax(240px, 1fr))`, gap 10px.
-  - ≤560px (phone portrait / folded): `minmax(160px, 1fr)`.
+Cards are information-dense, so every card is divided into clear zones
+with consistent alignment. The same zones appear in tile view (stacked
+vertically) and list view (laid out horizontally); only the arrangement
+changes. Height may grow — readability wins over compactness.
+
+- Tile grid: `repeat(auto-fill, minmax(260px, 1fr))`, gap 10px.
+  - ≤560px (phone portrait / folded): `minmax(168px, 1fr)`.
   - 700–1100px (foldable unfolded intermediate width): `minmax(220px, 1fr)`.
-  - >1100px (PC wide): 240px minimum as above.
-- Tile (clickable, hover border turns `--accent`), contents top→bottom:
-  1. **Label chip at top-right** (`position:absolute; top:8px; right:8px`,
-     pill radius 999px, padding `2px 8px`, 11px, white text).
+  - >1100px (PC wide): 260px minimum as above.
+- Card zones, top→bottom in a tile:
+  1. **Header zone** (`.card-head`, flex, space-between, min-height 36px):
+     left = company name first (15px bold, ellipsis) over ticker symbol
+     (12px muted);
+     right = **label chip at top-right** (pill radius 999px,
+     padding `2px 9px`, 11px, white text, never wraps).
      Chip color: Uptrend → green; Watch / Overheated → red;
      Neutral / Oversold → slate `--neutral`.
-  2. Symbol (bold), company name (12px muted, ellipsis).
-  3. Price (18px/600) + day change % inline, green if ≥0 else red,
-     sign always shown.
-  4. Mini chart (sparkline): Canvas, last 90 daily closes, 2× device
+  2. **Price zone** (`.price-row`, baseline-aligned): price
+     (20px/700) + day change % (14px/600, two decimals, sign always
+     shown, green if ≥0 else red).
+  3. **Sparkline** (tiles only): Canvas, last 90 daily closes, 2× device
      pixels, height 70 CSS px (140 backing), line width 3 (backing),
      green if last ≥ first else red, 8px vertical padding.
-  5. Meta line (muted): `RSI {value} · Vol {ratio}x · {category}` (ratio vs
-     20-day average, accent-bold when ≥ 2x, omitted when no volume data)
-     plus ` · {tags}` if set.
+  4. **Metrics grid** (`.metrics`): 4 aligned columns
+     (`repeat(4, 1fr)`, gap `8px 6px`, top border + 10px padding),
+     each cell = small caption over value:
+     `RSI` (one decimal) · `1M` / `1ヶ月` (change vs close 21 trading
+     days ago, signed %, green/red) · `vs 200DMA` / `200日線比`
+     (price ÷ SMA200 − 1, signed %, green/red, `—` until 200 bars) ·
+     `Vol ratio` / `出来高比` (latest volume ÷ prior-20-day mean,
+     e.g. `1.8x`, accent-bold when ≥ 2x, `—` when no volume data).
+     Captions are 10px muted uppercase; values 14px/600 tabular-nums.
+     At ≤420px the grid becomes 2×2.
+  5. **Footer zone** (`.card-foot`, top border, 12px muted, ellipsis):
+     category, plus ` · {tags}` if set. List rows additionally show
+     ` · Volume {compact}` / ` · 出来高 {compact}` here.
+- **List rows** (`.list-card`): CSS grid
+  `minmax(170px,1.1fr) minmax(150px,.8fr) minmax(340px,2fr)`
+  (header / price / metrics), gap `10px 20px`, vertically centered;
+  footer spans the full width. The metrics grid drops its top border
+  in this arrangement. At ≤900px it becomes two columns
+  (header / price) with the metrics grid full-width below
+  (top border restored) — this covers folded phone and unfolded
+  foldable widths; the 2×2 metrics rule at ≤420px still applies.
+- Index tiles use the same header + price zones only (name, price,
+  day change), no chip / sparkline / metrics / footer.
+- Whole card is clickable (hover border turns `--accent`) and opens
+  the full chart (§7).
 
 ## 6. Labels (mechanical states, not advice)
 

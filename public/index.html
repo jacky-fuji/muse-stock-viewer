@@ -13,17 +13,35 @@ button{background:var(--card);color:var(--text);border:1px solid var(--border);b
 button.active{background:var(--accent);color:#fff}button:hover{border-color:var(--accent)}
 .lang{margin-left:auto;display:flex;gap:4px}.lang button.active{background:var(--green);color:#fff}
 main{padding:14px;max-width:1600px;margin:0 auto}h2{font-size:16px;margin:18px 0 8px}
-.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-@media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}}
 @media(min-width:700px) and (max-width:1100px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
-.tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;cursor:pointer;position:relative}
-.tile:hover{border-color:var(--accent)}.tile .sym{font-weight:700}.tile .name{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{position:absolute;top:8px;right:8px;font-size:11px;padding:2px 8px;border-radius:999px;color:#fff}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.tile:hover{border-color:var(--accent)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:36px}
+.card-id{min-width:0}.name{font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sym{color:var(--muted);font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
+.chip{flex:none;font-size:11px;line-height:1.5;padding:2px 9px;border-radius:999px;color:#fff;white-space:nowrap}
 .up{background:var(--green)}.down{background:var(--red)}.neu{background:var(--neutral)}
-.price{font-size:18px;font-weight:600}.vol-hot{color:var(--accent);font-weight:700}.chg-up{color:var(--green)}.chg-down{color:var(--red)}
+.price-row{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.price{font-size:20px;font-weight:700;line-height:1.15}.daychg{font-size:14px;font-weight:600}
+.vol-hot{color:var(--accent);font-weight:700}.chg-up{color:var(--green)}.chg-down{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;border-top:1px solid var(--border);padding-top:10px}
+.metric{min-width:0}
+.metric .cap{display:block;color:var(--muted);font-size:10px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric .val{display:block;font-size:14px;font-weight:600;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card-foot{color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:10px}
+#indices .tile{gap:6px}#indices .card-head{min-height:0}
+.list-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;display:grid;gap:10px 20px;align-items:center;grid-template-columns:minmax(170px,1.1fr) minmax(150px,.8fr) minmax(340px,2fr)}
+.list-card:hover{border-color:var(--accent)}
+.list-card .card-head{min-height:0}
+.list-card .metrics{border-top:none;padding-top:0}
+.list-card .card-foot{grid-column:1/-1}
+@media(max-width:900px){.list-card{grid-template-columns:1fr auto}.list-card .metrics{grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px}}
+@media(max-width:420px){.metrics{grid-template-columns:repeat(2,1fr);gap:10px 6px}}
 canvas{width:100%;display:block}.summary{background:var(--card);border-radius:12px;padding:12px 16px}
 input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:40px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}td:first-child,th:first-child{text-align:left}
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;z-index:20;overflow:auto}
 .modal.open{display:block}.sheet{background:var(--bg);margin:20px auto;max-width:1100px;border-radius:14px;padding:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:var(--muted);font-size:13px}
@@ -36,8 +54,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比"}};
 let lang=localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const GREEN=()=>cssVar("--green"),RED=()=>cssVar("--red"),GRID=()=>cssVar("--grid"),MUTED=()=>cssVar("--muted");
@@ -70,7 +88,9 @@ let label="neutral";if(R>=70)label="overheated";else if(R<=30)label="oversold";e
 const vol=bars.at(-1).v||0;const volHist=bars.slice(-21,-1).map(b=>b.v||0).filter(v=>v>0);
 const volAvg20=volHist.length?volHist.reduce((a,b)=>a+b,0)/volHist.length:0;
 const volRatio=vol>0&&volAvg20>0?vol/volAvg20:null;
-return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio}}
+const c1m=c.length>21?c[c.length-22]:c[0];const chg1m=(price/c1m-1)*100;
+const dev200=s200.at(-1)?(price/s200.at(-1)-1)*100:null;
+return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,chg1m,dev200,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio}}
 function chipClass(l){return l==="uptrend"?"up":l==="overheated"||l==="watch"?"down":"neu"}
 function fmtVol(v){if(!v)return"—";if(lang==="ja"){if(v>=1e8)return(v/1e8).toFixed(2)+"億";if(v>=1e4)return(v/1e4).toFixed(1)+"万";return String(Math.round(v))}
 if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e3)return(v/1e3).toFixed(1)+"K";return String(Math.round(v))}
@@ -88,10 +108,20 @@ function syncThemeBtn(){const th=document.documentElement.dataset.theme;const b=
 document.getElementById("themeBtn").onclick=()=>{const th=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=th;localStorage.setItem("theme",th);syncThemeBtn();render()};
 document.getElementById("lang-en").onclick=()=>{lang="en";localStorage.setItem("lang",lang);render()};
 document.getElementById("lang-ja").onclick=()=>{lang="ja";localStorage.setItem("lang",lang);render()};
-function tileHTML(w){const d=data[w.sym];if(!d)return`<div class="tile"><div class="sym">${w.sym}</div><div class="muted">…</div></div>`;
-return`<div class="tile" data-sym="${w.sym}"><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span><div class="sym">${w.sym}</div><div class="name">${w.name}</div>
-<div class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})} <span class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>
-<canvas data-spark="${w.sym}"></canvas><div class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · Vol "+ratioHTML(d.volRatio):""} · ${w.cat}${tags[w.sym]?" · "+tags[w.sym]:""}</div></div>`}
+const pct=v=>v==null?"—":(v>=0?"+":"")+v.toFixed(1)+"%";
+const pctCls=v=>v==null?"":v>=0?"chg-up":"chg-down";
+function metricsHTML(d){return`<div class="metrics">
+<div class="metric"><span class="cap">RSI</span><span class="val">${d.rsi.toFixed(1)}</span></div>
+<div class="metric"><span class="cap">${t().m1}</span><span class="val ${pctCls(d.chg1m)}">${pct(d.chg1m)}</span></div>
+<div class="metric"><span class="cap">${t().dev200}</span><span class="val ${pctCls(d.dev200)}">${pct(d.dev200)}</span></div>
+<div class="metric"><span class="cap">${t().volCap}</span><span class="val">${ratioHTML(d.volRatio)}</span></div></div>`}
+function headHTML(w,d){return`<div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span></div>`}
+function priceHTML(d){return`<div class="price-row"><span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>`}
+function footHTML(w,d){return`<div class="card-foot">${w.cat}${d?" · "+t().volume+" "+fmtVol(d.volume):""}${tags[w.sym]?" · "+tags[w.sym]:""}</div>`}
+function tileHTML(w){const d=data[w.sym];if(!d)return`<div class="tile"><div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div></div><div class="muted">…</div></div>`;
+return`<div class="tile" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}<canvas data-spark="${w.sym}"></canvas>${metricsHTML(d)}${footHTML(w)}</div>`}
+function listHTML(w){const d=data[w.sym];if(!d)return"";
+return`<div class="list-card" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}${metricsHTML(d)}${footHTML(w,d)}</div>`}
 function render(){renderTabs();const app=document.getElementById("app");const cats=["all",...new Set(watch.map(w=>w.cat))];
 const counts={};watch.forEach(w=>{const d=data[w.sym];if(d)counts[d.label]=(counts[d.label]||0)+1});
 let h=`<div class="summary"><b>${t().summary}</b> · ${Object.entries(counts).map(([k,v])=>`${t()[k]} ${v}`).join(" / ")}<div class="muted">${t().note}</div></div>`;
@@ -101,7 +131,7 @@ h+=`<div class="row"><select id="cat">${cats.map(c=>`<option value="${c}" ${filt
 <select id="presetSel"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select><button id="presetBtn">${t().preset}</button></div>`;
 const list=watch.filter(w=>filterCat==="all"||w.cat===filterCat);
 if(tab==="tiles")h+=`<div class="grid">${list.map(tileHTML).join("")}</div>`;
-else if(tab==="list")h+=`<table><tr><th>Symbol</th><th>${t().price}</th><th>%</th><th>${t().rsi}</th><th>${t().volume}</th><th>${t().volRatio}</th><th>${t().label}</th><th>${t().category}</th></tr>${list.map(w=>{const d=data[w.sym];return d?`<tr data-sym="${w.sym}" style="cursor:pointer"><td>${w.sym}</td><td>${d.price.toFixed(2)}</td><td class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg.toFixed(2)}%</td><td>${d.rsi.toFixed(1)}</td><td>${fmtVol(d.volume)}</td><td>${ratioHTML(d.volRatio)}</td><td>${t()[d.label]}</td><td>${w.cat}</td></tr>`:""}).join("")}</table>`;
+else if(tab==="list")h+=`<div class="list">${list.map(listHTML).join("")}</div>`;
 else if(tab==="screen"){const scored=watch.map(w=>{const d=data[w.sym];if(!d)return null;let s=0;const why=[];
 if(d.s200&&d.price>d.s200&&d.rsi>=40&&d.rsi<=55){s+=3;why.push("dip")}if(d.gc){s+=3;why.push("MACD GC")}if(d.s200&&d.prev<d.s200&&d.price>=d.s200){s+=3;why.push("200DMA recovery")}if(d.rsi>=70)s-=3;
 return{w,d,s,why}}).filter(x=>x&&x.s>0).sort((a,b)=>b.s-a.s);
@@ -119,13 +149,13 @@ document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.s
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym));
 loadIndices()}
 async function loadIndices(){const el=document.getElementById("indices");if(!el)return;
-el.innerHTML=INDICES.map(([s,n])=>`<div class="tile" data-idx="${s}"><div class="sym">${n}</div><div class="muted" id="idx-${CSS.escape(s)}">…</div></div>`).join("");
+el.innerHTML=INDICES.map(([s,n])=>`<div class="tile" data-idx="${s}"><div class="card-head"><div class="card-id"><div class="name">${n}</div></div></div><div class="price-row" id="idx-${CSS.escape(s)}"><span class="muted">…</span></div></div>`).join("");
 for(const[s,n]of INDICES){try{const{bars}=await fetchChart(s);const d=analyze(bars);const c=document.getElementById("idx-"+CSS.escape(s));
-if(c)c.innerHTML=`<span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span> <span class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg.toFixed(2)}%</span>`}catch(e){}}
+if(c)c.innerHTML=`<span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>`}catch(e){}}
 document.querySelectorAll("[data-idx]").forEach(el=>el.onclick=()=>openChart(el.dataset.idx,true))}
 async function openChart(sym,isIndex=false,timeframe="1d"){const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");modal.classList.add("open");
 const{bars}=await fetchChart(sym,timeframe==="1wk"?"10y":"2y",timeframe);const d=analyze(bars);
-sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b><span class="chip ${chipClass(d.label)}" style="position:static">${t()[d.label]}</span>
+sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span>
 <button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
 <span class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span><button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
 <canvas id="mainChart" height="420"></canvas><canvas id="volChart" height="90"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas>
