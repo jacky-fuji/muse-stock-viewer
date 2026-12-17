@@ -29,78 +29,98 @@ please update this spec in the same commit.
   Canvas chart colors are read from the CSS variables at draw time, so
   sparklines/candles/MACD histogram follow the theme; toggling re-renders.
 
+Design language: **high-density minimal financial terminal** (TradingView /
+Koyfin style). Sharp corners (radius 2–4px, cards 3px), 1px hairline
+borders, no drop shadows or hover lift on cards, outline label badges
+instead of filled pills, monospace tabular numbers, neutral charcoal
+dark background, matte green/red. Avoid generic SaaS styling: large
+radius, floating cards, pill chips, saturated gradients, slate-blue
+backgrounds.
+
 ## 2. Color system (exact hex values)
 
 | Token | Hex | Use |
 |---|---|---|
-| `--bg` | `#0f1419` | page background, header, chart sheet |
-| `--card` | `#1a222c` | tiles, buttons, inputs, summary card |
-| `--text` | `#e6edf3` | primary text |
-| `--muted` | `#8b98a5` | secondary text, company name, RSI line |
-| `--green` | `#22c55e` | **up / good** (positive change, Uptrend chip, up candles, sparkline up, active language button) |
-| `--red` | `#ef4444` | **down / danger** (negative change, Watch & Overheated chips, down candles, sparkline down) |
-| `--neutral` | `#64748b` | Neutral / Oversold chip background |
-| `--accent` | `#3b82f6` | active tab, hover border, MACD line, volume-by-price bars (`rgba(59,130,246,.55)`) |
-| `--border` | `#2a3542` | tile/button/input borders, table rules |
-| MA short | `#f59e0b` | MA25 daily / MA13 weekly; MACD signal line |
-| MA mid | `#3b82f6` | MA75 daily / MA26 weekly |
-| MA long | `#a855f7` | MA200 daily / MA52 weekly; RSI line |
-| Bollinger | `#94a3b8` | ±2σ bands |
-| Axis (`--grid`) | `#475569` | MACD zero line, RSI 30/70 lines |
-| `--overlay` | `rgba(0,0,0,.7)` | chart modal backdrop |
+| `--bg` | `#0c0c0e` | page background (neutral charcoal), header, chart sheet |
+| `--card` | `#141416` | tiles, ticker bar, summary, inputs |
+| `--text` | `#e8e8ea` | primary text |
+| `--muted` | `#9a9aa2` | secondary text, captions, inactive tabs |
+| `--green` | `#2ea36b` | **up / good** (matte; positive change, Uptrend badge, up candles, sparkline up) |
+| `--red` | `#da4f4f` | **down / danger** (matte; negative change, Watch & Overheated badges, down candles) |
+| `--neutral` | `#8a8a93` | Neutral / Oversold badge |
+| `--accent` | `#5b8db8` | desaturated steel blue: active-tab underline, focus/active borders, MACD line, volume-by-price (`rgba(91,141,184,.5)`) |
+| `--amber` | `#c98a2d` | volume ratio ≥ 2x highlight, MA short, MACD signal, volume average line |
+| `--border` | `#26262a` | 1px hairlines everywhere |
+| MA short | `#c98a2d` | MA25 daily / MA13 weekly; MACD signal line |
+| MA mid | `#5b8db8` | MA75 daily / MA26 weekly |
+| MA long | `#8a7ca8` | MA200 daily / MA52 weekly; RSI line |
+| Bollinger | `--grid` | ±2σ bands |
+| Axis (`--grid`) | `#3a3a40` | MACD zero line, RSI 30/70 lines |
+| `--overlay` | `rgba(0,0,0,.72)` | chart modal backdrop |
 
 Light theme (`:root[data-theme="light"]`, `color-scheme: light`; dark is
 `color-scheme: dark`):
 
 | Token | Dark | Light |
 |---|---|---|
-| `--bg` | `#0f1419` | `#f6f8fa` |
-| `--card` | `#1a222c` | `#ffffff` |
-| `--text` | `#e6edf3` | `#1f2328` |
-| `--muted` | `#8b98a5` | `#59636e` |
-| `--green` | `#22c55e` | `#16a34a` |
-| `--red` | `#ef4444` | `#dc2626` |
-| `--neutral` | `#64748b` | `#64748b` |
-| `--accent` | `#3b82f6` | `#2563eb` |
-| `--border` | `#2a3542` | `#d1d9e0` |
-| `--grid` | `#475569` | `#b6c2cf` |
-| `--overlay` | `rgba(0,0,0,.7)` | `rgba(31,35,40,.45)` |
+| `--bg` | `#0c0c0e` | `#f4f4f5` |
+| `--card` | `#141416` | `#ffffff` |
+| `--text` | `#e8e8ea` | `#1c1c1f` |
+| `--muted` | `#9a9aa2` | `#5f5f68` |
+| `--green` | `#2ea36b` | `#1e7f4f` |
+| `--red` | `#da4f4f` | `#c23333` |
+| `--neutral` | `#8a8a93` | `#6b6b74` |
+| `--accent` | `#5b8db8` | `#3d6f9e` |
+| `--amber` | `#c98a2d` | `#a66a12` |
+| `--border` | `#26262a` | `#dcdce0` |
+| `--grid` | `#3a3a40` | `#c4c4ca` |
+| `--overlay` | `rgba(0,0,0,.72)` | `rgba(24,24,27,.45)` |
 
-Green/red are slightly deepened in light mode for contrast on white;
-the meaning never changes.
+Green/red are deepened in light mode for contrast on white; the meaning
+never changes. Strong color fills are reserved for true signals:
+heatmap tiles (±3% saturation), the Overheated badge's light red tint,
+and the amber volume-ratio ≥ 2x highlight.
 
 **Color rule (non-negotiable): green = up/good, red = down/danger,
-slate = neutral.** Never invert (e.g. Japanese-market red-up convention is
+grey = neutral.** Never invert (e.g. Japanese-market red-up convention is
 explicitly NOT used).
 
 ## 3. Typography & spacing
 
 - Font stack: `system-ui, -apple-system, "Segoe UI", sans-serif`.
-- H1 (app title) 18px; H2 section headings 16px, margin `18px 0 8px`;
-  company name 15px bold, single line with ellipsis; ticker symbol
-  12px muted below it; price 20px weight 700; day change 14px weight 600;
-  metric caption 10px muted uppercase letter-spacing `.04em`;
-  metric value 14px weight 600; card footer 12px muted; chip 11px;
-  buttons 14px. All card numbers use `font-variant-numeric: tabular-nums`
-  so columns align across cards.
-- Page padding 14px; content max-width 1600px centered.
-- Grid gap 10px. Card (tile / list row) padding 14px, radius 12px, 1px
-  border, internal zone gap 10px. Cards may grow taller for readability;
-  do not cram metrics into one meta line.
-  Summary card padding `12px 16px`, radius 12px.
-  Buttons/inputs radius 8px, padding `8px 12px`, **min-height 40px**
-  (touch target). Chart sheet radius 14px, padding 16px, max-width 1100px,
-  margin 20px auto, over `rgba(0,0,0,.7)` backdrop.
+  Numbers use `--font-mono: ui-monospace, "SF Mono", SFMono-Regular,
+  Menlo, Consolas, "Liberation Mono", monospace` — tickers, prices,
+  day change, metric values, volume, index values, heatmap tile labels,
+  zoom level, canvas pane labels — always with
+  `font-variant-numeric: tabular-nums` so columns never jitter.
+- Hierarchy: price 20px/700 mono > day change 13px/600 mono >
+  metric value 13px/500 mono > caption 10px muted uppercase
+  (letter-spacing `.04em`) / footer 11px muted. Company name 15px bold
+  (first, ellipsis), ticker 11px muted mono below it. H1 15px;
+  H2 section headings 12px/700 uppercase letter-spacing `.08em` muted,
+  margin `14px 0 6px`. Chip 10px/600. Buttons 13px.
+- Page padding `10px 12px`; content max-width 1600px centered.
+- Grid gap 6px (dense card type — cards stay separate boxes, tightly
+  packed; not a 1px table). Card padding `10px 11px`, radius 3px,
+  1px border, internal zone gap 7px. Summary padding `9px 12px`,
+  radius 3px, 1px border. Buttons/inputs radius 3px, min-height 40px
+  (header actions 36px, tabs 44px). Chart sheet radius 3px, padding
+  12px, max-width 1100px, margin 12px auto, 1px border.
+- No card shadows, no hover lift: hover only shifts border color to
+  `--muted`, press to `--accent` (120ms border transition). The only
+  shadow left is the hamburger dropdown (functional overlay).
 
 ## 4. Layout structure (top to bottom)
 
 1. **Sticky header** (`position:sticky; top:0`, bg `--bg`, bottom border,
-   padding `8px 14px`, flex **nowrap**, gap 10px):
+   padding `4px 12px`, flex **nowrap**, gap 10px):
    title left → primary tab nav (`Overview` / `Tiles` / `List` /
    `Heatmap` / `Screening` / `Alerts`, horizontally scrollable, no
    wrapping) → header actions pushed right (theme ☾/☀, EN / 日本語).
-   Active tab = `--accent` background, white text.
-   Active language = `--green` background, white text.
+   Tabs are borderless text buttons, inactive muted; **active tab =
+   bold `--text` with a 2px `--accent` underline** (inset box-shadow),
+   never a filled pill. Other active toggles (language, universe,
+   timeframe) = `--accent` text/border on a 10% accent tint.
    Below 900px (phone + foldable unfolded) the header actions collapse
    into a **hamburger menu** (44px button, dropdown panel) holding
    theme, language, refresh-data, add-symbol, and theme presets;
@@ -112,11 +132,14 @@ explicitly NOT used).
    signals → categories → top movers; Tiles/List carry only the
    watchlist + a compact controls row; Heatmap / Screening / Alerts
    carry only their own content. No tab repeats another tab's blocks.
-   - **Overview (default)**: Market Indices as a horizontally
-     scrolling strip (Nikkei 225 `^N225`, S&P 500 `^GSPC`, NASDAQ
-     `^IXIC`, SOX `^SOX`, VIX `^VIX`, USD/JPY `JPY=X`, US 10Y `^TNX`,
-     US Bonds `AGG`, Bitcoin `BTC-USD`; name, price, day change %
-     green/red, click opens chart) → Summary card (label distribution
+   - **Overview (default)**: Market Indices as a **slim ticker bar**
+     (one row, ~40px, single bordered strip, items separated by 1px
+     vertical dividers, horizontally scrollable on narrow widths;
+     Nikkei 225 `^N225`, S&P 500 `^GSPC`, NASDAQ `^IXIC`, SOX `^SOX`,
+     VIX `^VIX`, USD/JPY `JPY=X`, US 10Y `^TNX`, US Bonds `AGG`,
+     Bitcoin `BTC-USD`; muted uppercase name, mono value, mono day
+     change % green/red with ▲▼, click/Enter opens chart). Indices
+     deliberately do NOT reuse the symbol-tile box design. → Summary card (label distribution
      counts + muted JP/US-only / delayed-data note) → Signals
      (MACD golden/dead cross, RSI ≥70, RSI ≤30 chip groups, click
      opens chart) → Categories (chips with counts, click jumps to
@@ -134,7 +157,7 @@ explicitly NOT used).
      compact (EN K/M/B, JA 万/億), shown small under the volume-ratio
      cell in both tile and list views; volume ratio = latest volume ÷ mean of
      prior 20 trading days (today excluded), shown as e.g. `1.8x`,
-     accent-bold highlight when ≥ 2x; `—` when no volume data.
+     amber-bold highlight when ≥ 2x; `—` when no volume data.
      Row click opens chart. See §5 for the exact grid.
    - **Screening**: muted explanation line + tile grid of candidates only.
    - **Alerts**: stacked summary cards, or muted empty-state text.
@@ -146,49 +169,53 @@ with consistent alignment. The same zones appear in tile view (stacked
 vertically) and list view (laid out horizontally); only the arrangement
 changes. Height may grow — readability wins over compactness.
 
-- Tile grid: `repeat(auto-fill, minmax(260px, 1fr))`, gap 10px.
+- Tile grid: `repeat(auto-fill, minmax(260px, 1fr))`, gap 6px.
   - ≤560px (phone portrait / folded): `minmax(168px, 1fr)`.
   - 700–1100px (foldable unfolded intermediate width): `minmax(220px, 1fr)`.
   - >1100px (PC wide): 260px minimum as above.
 - Card zones, top→bottom in a tile:
-  1. **Header zone** (`.card-head`, flex, space-between, min-height 36px):
+  1. **Header zone** (`.card-head`, flex, space-between, min-height 34px):
      left = company name first (15px bold, ellipsis) over ticker symbol
-     (12px muted);
-     right = **label chip at top-right** (pill radius 999px,
-     padding `2px 9px`, 11px, white text, never wraps, inline-flex).
-     Chip color: Uptrend → green; Watch / Overheated → red;
-     Neutral / Oversold → slate `--neutral`. Each chip carries a
-     12px inline SVG icon (stroke `currentColor`, width 2.2, no emoji):
+     (11px muted mono);
+     right = **label badge at top-right** (outline style: radius 2px,
+     1px border in the label color, text/icon in the label color,
+     background = label color at 8% tint, padding `1px 6px`,
+     10px/600, letter-spacing `.04em`, never wraps, inline-flex).
+     Badge color: Uptrend → green; Watch / Overheated → red;
+     Neutral / Oversold → `--neutral`. **Overheated is the only badge
+     with a stronger fill** (20% red tint, weight 700) so it still
+     pops. Each badge carries an 11px inline SVG icon
+     (stroke `currentColor`, width 2.2, no emoji):
      Uptrend = trending-up arrow, Overheated = flame outline,
      Watch = eye, Oversold = down-arrow in circle, Neutral = minus.
   2. **Price zone** (`.price-row`, baseline-aligned): price
-     (20px/700) + day change % (14px/600, two decimals, sign always
-     shown, green if ≥0 else red) prefixed with a small ▲/▼ arrow
-     (10px, `aria-hidden`) so direction never relies on color alone.
-     Same treatment on index tiles.
+     (20px/700 mono) + day change % (13px/600 mono, two decimals, sign
+     always shown, green if ≥0 else red) prefixed with a small ▲/▼
+     arrow (10px, `aria-hidden`) so direction never relies on color
+     alone. Same mono treatment in the index ticker bar.
   3. **Sparkline** (tiles only): Canvas, last 90 daily closes, 2× device
      pixels, height 70 CSS px (140 backing), line width 3 (backing),
      green if last ≥ first else red, 8px vertical padding. A vertical
-     gradient fill under the line (line color at 32% alpha → transparent)
+     gradient fill under the line (line color at 11% alpha → transparent)
      and an end-point dot (r=6 backing px, line-color fill, 3px
      `--card`-color ring) mark the latest close.
   4. **Metrics grid** (`.metrics`): 4 aligned columns
-     (`repeat(4, 1fr)`, gap `8px 6px`, top border + 10px padding),
+     (`repeat(4, 1fr)`, gap 6px, top border + 7px padding),
      each cell = small caption over value:
      `RSI` (one decimal) · `1M` / `1ヶ月` (change vs close 21 trading
      days ago, signed %, green/red) · `vs 200DMA` / `200日線比`
      (price ÷ SMA200 − 1, signed %, green/red, `—` until 200 bars) ·
      `Vol ratio` / `出来高比` (latest volume ÷ prior-20-day mean,
-     e.g. `1.8x`, accent-bold when ≥ 2x, `—` when no volume data),
+     e.g. `1.8x`, amber-bold when ≥ 2x, `—` when no volume data),
      with the actual latest volume small and muted (11px `.sub`)
      directly under the ratio, compact (EN K/M/B, JA 万/億).
-     Captions are 10px muted uppercase; values 14px/600 tabular-nums.
+     Captions are 10px muted uppercase; values 13px/500 mono tabular-nums.
      At ≤420px the grid becomes 2×2.
-  5. **Footer zone** (`.card-foot`, top border, 12px muted, ellipsis):
+  5. **Footer zone** (`.card-foot`, top border, 11px muted, ellipsis):
      category, plus ` · {tags}` if set.
 - **List rows** (`.list-card`): CSS grid
   `minmax(170px,1.1fr) minmax(150px,.8fr) minmax(340px,2fr)`
-  (header / price / metrics), gap `10px 20px`, top-aligned (`align-items:start`);
+  (header / price / metrics), gap `7px 20px`, top-aligned (`align-items:start`);
   footer spans the full width. The metrics grid drops its top border
   in this arrangement. At ≤900px it becomes two columns
   (header / price) with the metrics grid full-width below
@@ -200,19 +227,17 @@ changes. Height may grow — readability wins over compactness.
   without an extra row (e.g. no signal line) must never center its
   content and leave a blank gap at the top — spare height collects at
   the card bottom, so name/price tops line up across the row.
-- Index tiles use the same header + price zones only (name, price,
-  day change), no chip / sparkline / metrics / footer.
-- Whole card is clickable and opens the full chart (§7). Hover lifts
-  the card (`translateY(-2px)`, soft shadow, border turns `--accent`);
-  press settles it (`scale(.99)`, shadow removed). Transition 150ms
-  ease on transform/shadow/border. Under
-  `prefers-reduced-motion: reduce`, transforms and the skeleton
+- Indices are not cards at all — see the ticker bar in §4.
+- Whole card is clickable and opens the full chart (§7). Hover only
+  shifts the border to `--muted`; press shifts it to `--accent`.
+  No lift, no shadow, no scale. Under
+  `prefers-reduced-motion: reduce`, transitions and the skeleton
   shimmer are disabled.
 - While a symbol's data loads, its tile/list row renders as a
   **skeleton card** (same zones: name/symbol header plus shimmering
-  placeholder bars for chip, price, sparkline, metrics; gradient
-  `--border → --bg → --border`, 1.2s loop, `pointer-events:none`).
-  Index tiles show a skeleton price bar until their quote arrives.
+  placeholder bars for badge, price, sparkline, metrics; gradient
+  `--border → --bg → --border`, 1.2s loop, `pointer-events:none`,
+  radius 2px). Ticker-bar values show `…` until their quote arrives.
 
 ## 6. Labels (mechanical states, not advice)
 
@@ -227,9 +252,9 @@ Label changes vs previous visit append an alert (`{old} → {new}`).
 
 ## 7. Full chart view (modal sheet)
 
-Opened by clicking any tile, list row, or index tile. Backdrop click or
-Close button dismisses. Header row: symbol (bold 18px), label chip
-(static position), `Daily` / `Weekly` toggle buttons (active = accent),
+Opened by clicking any tile, list row, or ticker-bar index. Backdrop click or
+Close button dismisses. Header row: symbol (bold 18px), label badge
+(static position), `Daily` / `Weekly` toggle buttons (active = accent tint),
 `RSI {value} · Volume {compact} ({ratio}x)` muted, Close pushed right.
 
 Four stacked Canvas panes (each full width, 2× backing pixels):
@@ -237,22 +262,22 @@ Four stacked Canvas panes (each full width, 2× backing pixels):
 1. **Main pane** (420 CSS px tall): candlesticks (green up / red down,
    body width 60% of slot, min 2px), moving averages
    (daily 25/75/200, weekly 13/26/52; colors per §2), Bollinger Bands
-   (20-period, ±2σ, `#94a3b8`), and **volume-by-price on the right**:
+   (20-period, ±2σ, `--grid`), and **volume-by-price on the right**:
    24 price buckets over the visible range, bars in a 140px (backing)
-   right gutter, `rgba(59,130,246,.55)`. Visible bars: last 250 daily /
+   right gutter, `rgba(91,141,184,.5)`. Visible bars: last 250 daily /
    last 260 weekly. Price range padded 5% top/bottom.
    Daily fetch: range `2y`, interval `1d`. Weekly: range `10y`, `1wk`.
 2. **Volume pane** (90 CSS px): volume bars aligned with the main pane
    (same visible bars, same 140px right gutter reserved), green on up days
    (close ≥ open) / red on down days at 75% opacity, 20-period average
-   volume line `#f59e0b` (20-day daily / 20-week weekly), label top-left
+   volume line `#c98a2d` (20-day daily / 20-week weekly), label top-left
    `Volume (20d avg)` / `出来高 (20d avg)` muted.
 3. **MACD pane** (120 CSS px): histogram bars green/red by sign of
-   (MACD − signal), MACD line `#3b82f6`, signal `#f59e0b`, zero line
-   `#475569`, `MACD` label top-left in muted 24px (backing) sans.
+   (MACD − signal), MACD line `#5b8db8`, signal `#c98a2d`, zero line
+   `--grid`, `MACD` label top-left in muted 24px (backing) mono.
    EMA 12/26, signal EMA 9. Last 250 bars.
-4. **RSI pane** (120 CSS px): RSI(14) line `#a855f7`, dashed-feel solid
-   guide lines at 30 and 70 (`#475569`), `RSI` label top-left.
+4. **RSI pane** (120 CSS px): RSI(14) line `#8a7ca8`, solid
+   guide lines at 30 and 70 (`--grid`), `RSI` label top-left.
    Y scale fixed 0–100. Last 250 bars.
 
 Below panes: fundamentals line (PER / PBR / ROE / dividend yield,
@@ -326,17 +351,25 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   Map height `clamp(480px, 72vh, 900px)`, full content width; re-layout on
   debounced window resize. Works at phone / foldable / PC widths; small
   tiles simply drop their labels.
-- Color: day change % clamped to ±3%, interpolated from neutral slate
-  `rgb(71,85,105)` toward green `rgb(22,163,74)` / red `rgb(220,38,38)`
-  (k = 0.2 + 0.8·|pct|/3). Tile text always white; 1px gaps in `--bg`.
-  Legend bar −3% … +3% above the map. Same colors in dark and light themes.
+- Color: day change % clamped to ±3%, interpolated from neutral grey
+  `rgb(92,92,100)` toward matte green `rgb(46,163,107)` / matte red
+  `rgb(190,64,64)` (k = 0.2 + 0.8·|pct|/3). Tile text always white,
+  mono; 1px gaps in `--bg`. Legend bar −3% … +3% above the map
+  (8px tall, radius 2px). Same colors in dark and light themes.
+- **Sector chips**: below the legend, one small outline chip per
+  sector (radius 2px, 11px, muted text) in a **wrapping flex row**
+  (`flex-wrap:wrap`) — chips flow onto multiple rows as needed so the
+  row never needs horizontal scrolling, for both Nikkei 225 and
+  S&P 500. Tapping a chip zooms into that sector (same as the sector
+  label strip); tapping the active chip again returns to all sectors.
+  Active chip = accent border + 12% accent tint + bold.
 - Tile labels: ticker (`.T` stripped) + signed % when tile >52×30px;
   company name added when >120×58px (EN UI uses Yahoo longName for Nikkei
   names). `title` tooltip always carries name/ticker/%.
 - Tap: watchlist symbol → full chart modal; otherwise a detail bar above
   the map (name, ticker, sector, day change with ▲▼, price, market cap
   formatted 兆円/億円 in JA, $T/$B in EN).
-- **Sector zoom**: sector label strips are buttons (magnifier icon,
+- **Sector zoom**: sector chips (above) and sector label strips are buttons (magnifier icon,
   keyboard-focusable). Tapping one re-layouts the treemap to that
   sector only (full map area, lower label thresholds so more names
   show) with a breadcrumb row (`← Back · All sectors › <sector>`).
