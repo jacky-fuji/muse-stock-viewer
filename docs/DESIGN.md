@@ -107,7 +107,10 @@ explicitly NOT used).
    add-symbol input (placeholder `e.g. AAPL or 7203.T`), Add button,
    theme-preset `<select>` + "Add preset" button (see §10).
 5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
-   - **List**: table — Symbol / Price / % / RSI / Label / Category,
+   - **List**: table — Symbol / Price / % / RSI / Volume / Vol vs 20d avg /
+     Label / Category. Volume = latest day, compact (EN K/M/B, JA 万/億);
+     ratio = latest volume ÷ mean of prior 20 trading days (today excluded),
+     shown as e.g. `1.8x`, accent-bold highlight when ≥ 2x; `—` when no volume data.
      right-aligned numbers, first column left; row click opens chart.
    - **Screening**: muted explanation line + tile grid of candidates only.
    - **Alerts**: stacked summary cards, or muted empty-state text.
@@ -129,7 +132,9 @@ explicitly NOT used).
   4. Mini chart (sparkline): Canvas, last 90 daily closes, 2× device
      pixels, height 70 CSS px (140 backing), line width 3 (backing),
      green if last ≥ first else red, 8px vertical padding.
-  5. Meta line (muted): `RSI {value} · {category}` plus ` · {tags}` if set.
+  5. Meta line (muted): `RSI {value} · Vol {ratio}x · {category}` (ratio vs
+     20-day average, accent-bold when ≥ 2x, omitted when no volume data)
+     plus ` · {tags}` if set.
 
 ## 6. Labels (mechanical states, not advice)
 
@@ -147,9 +152,9 @@ Label changes vs previous visit append an alert (`{old} → {new}`).
 Opened by clicking any tile, list row, or index tile. Backdrop click or
 Close button dismisses. Header row: symbol (bold 18px), label chip
 (static position), `Daily` / `Weekly` toggle buttons (active = accent),
-`RSI {value}` muted, Close pushed right.
+`RSI {value} · Volume {compact} ({ratio}x)` muted, Close pushed right.
 
-Three stacked Canvas panes (each full width, 2× backing pixels):
+Four stacked Canvas panes (each full width, 2× backing pixels):
 
 1. **Main pane** (420 CSS px tall): candlesticks (green up / red down,
    body width 60% of slot, min 2px), moving averages
@@ -159,11 +164,16 @@ Three stacked Canvas panes (each full width, 2× backing pixels):
    right gutter, `rgba(59,130,246,.55)`. Visible bars: last 250 daily /
    last 260 weekly. Price range padded 5% top/bottom.
    Daily fetch: range `2y`, interval `1d`. Weekly: range `10y`, `1wk`.
-2. **MACD pane** (120 CSS px): histogram bars green/red by sign of
+2. **Volume pane** (90 CSS px): volume bars aligned with the main pane
+   (same visible bars, same 140px right gutter reserved), green on up days
+   (close ≥ open) / red on down days at 75% opacity, 20-period average
+   volume line `#f59e0b` (20-day daily / 20-week weekly), label top-left
+   `Volume (20d avg)` / `出来高 (20d avg)` muted.
+3. **MACD pane** (120 CSS px): histogram bars green/red by sign of
    (MACD − signal), MACD line `#3b82f6`, signal `#f59e0b`, zero line
    `#475569`, `MACD` label top-left in muted 24px (backing) sans.
    EMA 12/26, signal EMA 9. Last 250 bars.
-3. **RSI pane** (120 CSS px): RSI(14) line `#a855f7`, dashed-feel solid
+4. **RSI pane** (120 CSS px): RSI(14) line `#a855f7`, dashed-feel solid
    guide lines at 30 and 70 (`#475569`), `RSI` label top-left.
    Y scale fixed 0–100. Last 250 bars.
 

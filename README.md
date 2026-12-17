@@ -11,8 +11,8 @@ stored locally in your browser. Green = up/good, red = down/danger.
 Responsive for phone portrait, foldable unfolded width, and PC.
 
 ## Features
-- Tile grid (default) with mini charts and label chips (Uptrend / Watch / Overheated / Oversold)
-- Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, MACD, RSI
+- Tile grid (default) with mini charts and label chips (Uptrend / Watch / Overheated / Oversold); tiles show compact volume ratio vs 20-day average, list view shows today's volume + ratio (highlighted at ≥2x)
+- Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI
 - Market indices tiles (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD) with charts
 - Screening tab: uptrend dips, MACD golden crosses, 200DMA recovery (mechanical states)
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
@@ -95,8 +95,8 @@ MIT
 スマホ縦長／折りたたみ展開時の中間幅／PC横長に対応します。
 
 ## 機能
-- タイル表示（デフォルト）：ミニチャート＋ラベルチップ（上昇トレンド／調整済み監視／過熱／売られ過ぎ）
-- 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、MACD、RSI
+- タイル表示（デフォルト）：ミニチャート＋ラベルチップ（上昇トレンド／調整済み監視／過熱／売られ過ぎ）。タイルに出来高の20日平均比、一覧に当日の出来高と平均比（2倍以上を強調）
+- 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI
 - 地合い指数（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ：押し目／MACDゴールデンクロス／200日線回復の機械的抽出
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート

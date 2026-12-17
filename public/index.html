@@ -20,7 +20,7 @@ main{padding:14px;max-width:1600px;margin:0 auto}h2{font-size:16px;margin:18px 0
 .tile:hover{border-color:var(--accent)}.tile .sym{font-weight:700}.tile .name{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{position:absolute;top:8px;right:8px;font-size:11px;padding:2px 8px;border-radius:999px;color:#fff}
 .up{background:var(--green)}.down{background:var(--red)}.neu{background:var(--neutral)}
-.price{font-size:18px;font-weight:600}.chg-up{color:var(--green)}.chg-down{color:var(--red)}
+.price{font-size:18px;font-weight:600}.vol-hot{color:var(--accent);font-weight:700}.chg-up{color:var(--green)}.chg-down{color:var(--red)}
 canvas{width:100%;display:block}.summary{background:var(--card);border-radius:12px;padding:12px 16px}
 input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:40px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}td:first-child,th:first-child{text-align:left}
@@ -36,8 +36,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;b
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均"}};
 let lang=localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
 const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const GREEN=()=>cssVar("--green"),RED=()=>cssVar("--red"),GRID=()=>cssVar("--grid"),MUTED=()=>cssVar("--muted");
@@ -67,8 +67,15 @@ const e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,
 const gc=macd[macd.length-2]<=sig[sig.length-2]&&macd[macd.length-1]>sig[sig.length-1];
 const dc=macd[macd.length-2]>=sig[sig.length-2]&&macd[macd.length-1]<sig[sig.length-1];
 let label="neutral";if(R>=70)label="overheated";else if(R<=30)label="oversold";else if(s200.at(-1)&&price>s200.at(-1)&&s25.at(-1)>s75.at(-1))label="uptrend";else if(s200.at(-1)&&price<s200.at(-1))label="watch";
-return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars}}
+const vol=bars.at(-1).v||0;const volHist=bars.slice(-21,-1).map(b=>b.v||0).filter(v=>v>0);
+const volAvg20=volHist.length?volHist.reduce((a,b)=>a+b,0)/volHist.length:0;
+const volRatio=vol>0&&volAvg20>0?vol/volAvg20:null;
+return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio}}
 function chipClass(l){return l==="uptrend"?"up":l==="overheated"||l==="watch"?"down":"neu"}
+function fmtVol(v){if(!v)return"—";if(lang==="ja"){if(v>=1e8)return(v/1e8).toFixed(2)+"億";if(v>=1e4)return(v/1e4).toFixed(1)+"万";return String(Math.round(v))}
+if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e3)return(v/1e3).toFixed(1)+"K";return String(Math.round(v))}
+const fmtRatio=r=>r==null?"—":r.toFixed(1)+"x";
+const ratioHTML=r=>r==null?"—":`<span class="${r>=2?"vol-hot":""}">${fmtRatio(r)}</span>`;
 function drawSpark(cv,bars){const ctx=cv.getContext("2d");const w=cv.width=cv.clientWidth*2,h=cv.height=140;const c=bars.slice(-90).map(b=>b.c);const mn=Math.min(...c),mx=Math.max(...c);
 ctx.strokeStyle=c.at(-1)>=c[0]?GREEN():RED();ctx.lineWidth=3;ctx.beginPath();
 c.forEach((v,i)=>{const x=i/(c.length-1)*w,y=h-8-(v-mn)/(mx-mn||1)*(h-16);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
@@ -84,7 +91,7 @@ document.getElementById("lang-ja").onclick=()=>{lang="ja";localStorage.setItem("
 function tileHTML(w){const d=data[w.sym];if(!d)return`<div class="tile"><div class="sym">${w.sym}</div><div class="muted">…</div></div>`;
 return`<div class="tile" data-sym="${w.sym}"><span class="chip ${chipClass(d.label)}">${t()[d.label]}</span><div class="sym">${w.sym}</div><div class="name">${w.name}</div>
 <div class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})} <span class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>
-<canvas data-spark="${w.sym}"></canvas><div class="muted">RSI ${d.rsi.toFixed(1)} · ${w.cat}${tags[w.sym]?" · "+tags[w.sym]:""}</div></div>`}
+<canvas data-spark="${w.sym}"></canvas><div class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · Vol "+ratioHTML(d.volRatio):""} · ${w.cat}${tags[w.sym]?" · "+tags[w.sym]:""}</div></div>`}
 function render(){renderTabs();const app=document.getElementById("app");const cats=["all",...new Set(watch.map(w=>w.cat))];
 const counts={};watch.forEach(w=>{const d=data[w.sym];if(d)counts[d.label]=(counts[d.label]||0)+1});
 let h=`<div class="summary"><b>${t().summary}</b> · ${Object.entries(counts).map(([k,v])=>`${t()[k]} ${v}`).join(" / ")}<div class="muted">${t().note}</div></div>`;
@@ -94,7 +101,7 @@ h+=`<div class="row"><select id="cat">${cats.map(c=>`<option value="${c}" ${filt
 <select id="presetSel"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select><button id="presetBtn">${t().preset}</button></div>`;
 const list=watch.filter(w=>filterCat==="all"||w.cat===filterCat);
 if(tab==="tiles")h+=`<div class="grid">${list.map(tileHTML).join("")}</div>`;
-else if(tab==="list")h+=`<table><tr><th>Symbol</th><th>${t().price}</th><th>%</th><th>${t().rsi}</th><th>${t().label}</th><th>${t().category}</th></tr>${list.map(w=>{const d=data[w.sym];return d?`<tr data-sym="${w.sym}" style="cursor:pointer"><td>${w.sym}</td><td>${d.price.toFixed(2)}</td><td class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg.toFixed(2)}%</td><td>${d.rsi.toFixed(1)}</td><td>${t()[d.label]}</td><td>${w.cat}</td></tr>`:""}).join("")}</table>`;
+else if(tab==="list")h+=`<table><tr><th>Symbol</th><th>${t().price}</th><th>%</th><th>${t().rsi}</th><th>${t().volume}</th><th>${t().volRatio}</th><th>${t().label}</th><th>${t().category}</th></tr>${list.map(w=>{const d=data[w.sym];return d?`<tr data-sym="${w.sym}" style="cursor:pointer"><td>${w.sym}</td><td>${d.price.toFixed(2)}</td><td class="${d.chg>=0?"chg-up":"chg-down"}">${d.chg.toFixed(2)}%</td><td>${d.rsi.toFixed(1)}</td><td>${fmtVol(d.volume)}</td><td>${ratioHTML(d.volRatio)}</td><td>${t()[d.label]}</td><td>${w.cat}</td></tr>`:""}).join("")}</table>`;
 else if(tab==="screen"){const scored=watch.map(w=>{const d=data[w.sym];if(!d)return null;let s=0;const why=[];
 if(d.s200&&d.price>d.s200&&d.rsi>=40&&d.rsi<=55){s+=3;why.push("dip")}if(d.gc){s+=3;why.push("MACD GC")}if(d.s200&&d.prev<d.s200&&d.price>=d.s200){s+=3;why.push("200DMA recovery")}if(d.rsi>=70)s-=3;
 return{w,d,s,why}}).filter(x=>x&&x.s>0).sort((a,b)=>b.s-a.s);
@@ -120,12 +127,12 @@ async function openChart(sym,isIndex=false,timeframe="1d"){const modal=document.
 const{bars}=await fetchChart(sym,timeframe==="1wk"?"10y":"2y",timeframe);const d=analyze(bars);
 sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b><span class="chip ${chipClass(d.label)}" style="position:static">${t()[d.label]}</span>
 <button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
-<span class="muted">RSI ${d.rsi.toFixed(1)}</span><button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
-<canvas id="mainChart" height="420"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas>
+<span class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span><button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
+<canvas id="mainChart" height="420"></canvas><canvas id="volChart" height="90"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas>
 <div id="fund" class="muted">${t().fund}: …</div>
 ${isIndex?"":`<div class="row"><textarea id="memo" rows="2" style="flex:1" placeholder="${t().memo}">${memos[sym]||""}</textarea>
 <input id="tagIn" placeholder="${t().tags}" value="${tags[sym]||""}"><button id="saveMemo">${t().save}</button><button id="rmBtn">${t().remove}</button></div>`}`;
-drawMain(document.getElementById("mainChart"),bars,timeframe);drawMACD(document.getElementById("macdChart"),bars);drawRSI(document.getElementById("rsiChart"),bars);
+drawMain(document.getElementById("mainChart"),bars,timeframe);drawVolume(document.getElementById("volChart"),bars,timeframe);drawMACD(document.getElementById("macdChart"),bars);drawRSI(document.getElementById("rsiChart"),bars);
 document.getElementById("closeBtn").onclick=()=>modal.classList.remove("open");
 document.getElementById("tf-d").onclick=()=>openChart(sym,isIndex,"1d");document.getElementById("tf-w").onclick=()=>openChart(sym,isIndex,"1wk");
 if(!isIndex){document.getElementById("saveMemo").onclick=()=>{memos[sym]=document.getElementById("memo").value;tags[sym]=document.getElementById("tagIn").value;save();render()};
@@ -151,6 +158,17 @@ const buckets=24,prof=new Array(buckets).fill(0);
 view.forEach(b=>{const idx=Math.min(buckets-1,Math.max(0,Math.floor((b.c-mn)/(mx-mn)*buckets)));prof[idx]+=b.v});
 const pmax=Math.max(...prof);ctx.fillStyle="rgba(59,130,246,.55)";
 prof.forEach((v,i)=>{const y=H-(i+1)/buckets*H;ctx.fillRect(pw+4,y,(v/pmax)*(profW-10),H/buckets-2)})}
+function drawVolume(cv,bars,tf){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=180;
+const view=bars.slice(tf==="1wk"?-260:-250);const off=bars.length-view.length;
+const vols=bars.map(b=>b.v||0);const avg=sma(vols,20);
+const profW=140,pw=W-profW;const mx=Math.max(...view.map(b=>b.v||0))||1;
+const X=i=>i/(view.length-1)*pw,Y=v=>H-4-(v/mx)*(H-36);
+const bw=Math.max(2,pw/view.length*0.6);
+view.forEach((b,i)=>{ctx.fillStyle=b.c>=b.o?GREEN():RED();ctx.globalAlpha=.75;
+ctx.fillRect(X(i)-bw/2,Y(b.v||0),bw,H-4-Y(b.v||0))});
+ctx.globalAlpha=1;ctx.strokeStyle="#f59e0b";ctx.lineWidth=2;ctx.beginPath();let st=false;
+view.forEach((b,i)=>{const v=avg[off+i];if(v==null)return;st?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));st=true});ctx.stroke();
+ctx.fillStyle=MUTED();ctx.font="24px sans-serif";ctx.fillText(t().volume+(tf==="1wk"?" (20wk avg)":" (20d avg)"),8,28)}
 function drawMACD(cv,bars){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=240;const c=bars.map(b=>b.c);
 const e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);const view=macd.slice(-250),vs=sig.slice(-250);
 const mx=Math.max(...view.map(Math.abs),...vs.map(Math.abs))||1;const X=i=>i/(view.length-1)*W,Y=v=>H/2-v/mx*(H/2-6);
