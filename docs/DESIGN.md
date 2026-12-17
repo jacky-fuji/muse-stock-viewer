@@ -114,8 +114,9 @@ explicitly NOT used).
 5. **Main view** per selected tab (Tiles is the default):   - **Tiles (default)**: responsive tile grid (see §5).
    - **List**: full-width card rows (not a table), same zones as tiles
      laid out horizontally — header zone / price zone / metrics grid —
-     with a footer line (category · volume · tags). Volume = latest day,
-     compact (EN K/M/B, JA 万/億); volume ratio = latest volume ÷ mean of
+     with a footer line (category · tags). Volume = latest day,
+     compact (EN K/M/B, JA 万/億), shown small under the volume-ratio
+     cell in both tile and list views; volume ratio = latest volume ÷ mean of
      prior 20 trading days (today excluded), shown as e.g. `1.8x`,
      accent-bold highlight when ≥ 2x; `—` when no volume data.
      Row click opens chart. See §5 for the exact grid.
@@ -162,20 +163,27 @@ changes. Height may grow — readability wins over compactness.
      days ago, signed %, green/red) · `vs 200DMA` / `200日線比`
      (price ÷ SMA200 − 1, signed %, green/red, `—` until 200 bars) ·
      `Vol ratio` / `出来高比` (latest volume ÷ prior-20-day mean,
-     e.g. `1.8x`, accent-bold when ≥ 2x, `—` when no volume data).
+     e.g. `1.8x`, accent-bold when ≥ 2x, `—` when no volume data),
+     with the actual latest volume small and muted (11px `.sub`)
+     directly under the ratio, compact (EN K/M/B, JA 万/億).
      Captions are 10px muted uppercase; values 14px/600 tabular-nums.
      At ≤420px the grid becomes 2×2.
   5. **Footer zone** (`.card-foot`, top border, 12px muted, ellipsis):
-     category, plus ` · {tags}` if set. List rows additionally show
-     ` · Volume {compact}` / ` · 出来高 {compact}` here.
+     category, plus ` · {tags}` if set.
 - **List rows** (`.list-card`): CSS grid
   `minmax(170px,1.1fr) minmax(150px,.8fr) minmax(340px,2fr)`
-  (header / price / metrics), gap `10px 20px`, vertically centered;
+  (header / price / metrics), gap `10px 20px`, top-aligned (`align-items:start`);
   footer spans the full width. The metrics grid drops its top border
   in this arrangement. At ≤900px it becomes two columns
   (header / price) with the metrics grid full-width below
   (top border restored) — this covers folded phone and unfolded
   foldable widths; the 2×2 metrics rule at ≤420px still applies.
+- **Vertical alignment**: tile grid rows stretch to the tallest card,
+  but card content is always top-aligned (`.tile` is a flex column with
+  `justify-content:flex-start`, grid `align-items:stretch`). A card
+  without an extra row (e.g. no signal line) must never center its
+  content and leave a blank gap at the top — spare height collects at
+  the card bottom, so name/price tops line up across the row.
 - Index tiles use the same header + price zones only (name, price,
   day change), no chip / sparkline / metrics / footer.
 - Whole card is clickable and opens the full chart (§7). Hover lifts
