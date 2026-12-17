@@ -3,7 +3,7 @@
 Serves the static frontend and proxies Yahoo Finance chart/quote APIs
 (unofficial). JP (.T) and US symbols only.
 """
-import http.cookiejar, json, os, re, threading, urllib.request, urllib.error
+import concurrent.futures, html, http.cookiejar, json, os, re, threading, time, urllib.request, urllib.error
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, quote
 
@@ -64,6 +64,121 @@ def fetch_quotes(symbols):
         })
     return out
 
+
+def _raw(v):
+    return v.get("raw") if isinstance(v, dict) else v
+
+def fetch_fundamentals(symbols):
+    """Normalized fundamentals per symbol via quoteSummary (crumb session).
+    Best-effort: symbols that fail come back with null fields."""
+    with _crumb_lock:
+        opener, crumb = (_crumb["opener"], _crumb["value"]) if _crumb["value"] else _new_crumb()
+    mods = "assetProfile,summaryDetail,defaultKeyStatistics,financialData,price"
+    def one(sym, opener=opener, crumb=crumb):
+        url = (f"https://query1.finance.yahoo.com/v10/finance/quoteSummary/{quote(sym)}"
+               f"?modules={mods}&crumb={quote(crumb)}")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            data = json.loads(opener.open(req, timeout=20).read().decode("utf-8"))
+            q = data["quoteSummary"]["result"][0] or {}
+        except Exception:
+            return {"symbol": sym}
+        prof = q.get("assetProfile") or {}
+        sd = q.get("summaryDetail") or {}
+        ks = q.get("defaultKeyStatistics") or {}
+        fd = q.get("financialData") or {}
+        pr = q.get("price") or {}
+        return {
+            "symbol": sym,
+            "name": pr.get("longName") or pr.get("shortName"),
+            "sector": prof.get("sector"),
+            "industry": prof.get("industry"),
+            "forwardPE": _raw(sd.get("forwardPE")),
+            "trailingPE": _raw(sd.get("trailingPE")),
+            "priceToBook": _raw(ks.get("priceToBook")),
+            "roe": _raw(fd.get("returnOnEquity")),
+            "roa": _raw(fd.get("returnOnAssets")),
+            "opMargin": _raw(fd.get("operatingMargins")),
+            "profitMargin": _raw(ks.get("profitMargins")),
+            "revGrowth": _raw(fd.get("revenueGrowth")),
+            "divYield": _raw(sd.get("dividendYield")),
+            "marketCap": _raw(pr.get("marketCap")),
+            "currency": pr.get("currency"),
+        }
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        return list(ex.map(one, symbols))
+
+
+def fetch_spark(symbols):
+    """Batch daily closes via Yahoo spark (<=20 symbols/call; no volume).
+    Returns {symbol: {timestamp, close, volume, name}}; missing on failure."""
+    with _crumb_lock:
+        opener, crumb = (_crumb["opener"], _crumb["value"]) if _crumb["value"] else _new_crumb()
+    for attempt in (1, 2):
+        url = ("https://query1.finance.yahoo.com/v7/finance/spark?symbols="
+               + ",".join(quote(s) for s in symbols)
+               + "&range=2y&interval=1d&crumb=" + quote(crumb))
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            data = json.loads(opener.open(req, timeout=60).read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403) and attempt == 1:
+                with _crumb_lock:
+                    opener, crumb = _new_crumb()
+                continue
+            raise
+    out = {}
+    for item in data.get("spark", {}).get("result", []):
+        try:
+            r = item["response"][0]
+            q = r["indicators"]["quote"][0]
+            meta = r.get("meta") or {}
+            out[item["symbol"]] = {
+                "timestamp": r.get("timestamp") or [],
+                "close": q.get("close") or [],
+                "volume": q.get("volume") or [],
+                "name": meta.get("longName") or meta.get("shortName"),
+            }
+        except Exception:
+            continue
+    return out
+
+# Nasdaq-100 constituents from the Wikipedia table, cached in-process.
+# On fetch/parse failure the endpoint returns an error and the frontend
+# continues screening with the other two markets, saying so explicitly.
+_constituents_cache = {"at": 0, "rows": None}
+_constituents_lock = threading.Lock()
+
+def fetch_nasdaq100():
+    with _constituents_lock:
+        if _constituents_cache["rows"] and time.time() - _constituents_cache["at"] < 12 * 3600:
+            return _constituents_cache["rows"]
+        url = "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+        rows = []
+        for tm in re.finditer(r'<table class="wikitable[^"]*"[^>]*>(.*?)</table>', page, re.S):
+            trs = re.findall(r"<tr[^>]*>(.*?)</tr>", tm.group(1), re.S)
+            if len(trs) < 50:
+                continue
+            def cells(r):
+                return [html.unescape(re.sub(r"<[^>]+>", "", c)).strip()
+                        for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
+            head = cells(trs[0])
+            if not head or head[0] != "Ticker":
+                continue
+            for r in trs[1:]:
+                c = cells(r)
+                if len(c) >= 4 and SYMBOL_RE.match(c[0]):
+                    rows.append([c[0], c[1], c[3]])  # ticker, company, ICB industry
+            if rows:
+                break
+        if len(rows) < 50:
+            raise RuntimeError("constituent table not found")
+        _constituents_cache.update(at=time.time(), rows=rows)
+        return rows
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
@@ -104,12 +219,38 @@ class Handler(SimpleHTTPRequestHandler):
             sym = (q.get("symbol") or [""])[0]
             if not SYMBOL_RE.match(sym):
                 return self.send_json({"error": "bad symbol"}, 400)
-            url = (f"https://query1.finance.yahoo.com/ws/fundamental/v1/financials/{quote(sym)}")
             try:
-                return self.send_json(fetch_json(url))
+                return self.send_json({"fundamentals": fetch_fundamentals([sym])[0]})
             except Exception:
                 # fundamentals are best-effort; empty object is fine
                 return self.send_json({})
+        if u.path == "/api/spark":
+            q = parse_qs(u.query)
+            syms = [s for s in (q.get("symbols") or [""])[0].split(",") if s]
+            if not syms or len(syms) > 20 or not all(SYMBOL_RE.match(s) for s in syms):
+                return self.send_json({"error": "bad symbols"}, 400)
+            try:
+                return self.send_json({"spark": fetch_spark(syms)})
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 502)
+        if u.path == "/api/fundamentals":
+            q = parse_qs(u.query)
+            syms = [s for s in (q.get("symbols") or [""])[0].split(",") if s]
+            if not syms or len(syms) > 80 or not all(SYMBOL_RE.match(s) for s in syms):
+                return self.send_json({"error": "bad symbols"}, 400)
+            try:
+                return self.send_json({"fundamentals": fetch_fundamentals(syms)})
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 502)
+        if u.path == "/api/constituents":
+            q = parse_qs(u.query)
+            if (q.get("index") or [""])[0] != "nasdaq100":
+                return self.send_json({"error": "bad index"}, 400)
+            try:
+                return self.send_json({"constituents": fetch_nasdaq100(),
+                                       "source": "Wikipedia: List of NASDAQ-100 companies"})
+            except Exception as e:
+                return self.send_json({"error": str(e)}, 502)
         return super().do_GET()
 
 if __name__ == "__main__":

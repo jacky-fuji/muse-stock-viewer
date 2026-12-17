@@ -13,12 +13,21 @@ please update this spec in the same commit.
 - Zero-dependency: Python 3.8+ stdlib server (`server.py`, default port
   8765, `PORT` env override) serving one static file `public/index.html`
   (vanilla JS + Canvas, no build step, no CDN).
-- Server proxies Yahoo Finance chart API (**unofficial**):
-  `GET /api/chart?symbol=&range=&interval=` and best-effort
-  `GET /api/quote?symbol=` for fundamentals. Symbol regex
+- Server proxies Yahoo Finance APIs (**unofficial**):
+  `GET /api/chart?symbol=&range=&interval=`, batch quotes
+  `GET /api/quotes?symbols=` (≤200, crumb session), normalized fundamentals
+  `GET /api/fundamentals?symbols=` (≤80, quoteSummary assetProfile /
+  summaryDetail / defaultKeyStatistics / financialData / price, fetched
+  concurrently server-side; per-symbol failures return null fields) and
+  `GET /api/quote?symbol=` (single-symbol fundamentals),
+  `GET /api/spark?symbols=` (≤20, batch daily closes, no volume), plus
+  `GET /api/constituents?index=nasdaq100` (Wikipedia "List of NASDAQ-100
+  companies" table parsed server-side, 12h in-process cache; error JSON on
+  failure so the frontend can continue with the other markets). Symbol regex
   `^[A-Za-z0-9.\-^=]{1,15}$`; ranges `3mo|6mo|1y|2y|5y|10y`;
   intervals `1d|1wk`.
-- User state (watchlist, memos, tags, alerts, previous labels, language, theme)
+- User state (watchlist, memos, tags, alerts, previous labels, language, theme,
+  screening preset/result/entry-tracking, Nasdaq-100 constituent cache)
   lives only in browser `localStorage`. Nothing is sent anywhere else.
 - UI languages: English (default) and Japanese, switcher always visible in
   the header top-right (`EN` / `日本語` buttons).
@@ -133,7 +142,12 @@ explicitly NOT used).
    signals → categories → top movers; Tiles/List carry only the
    watchlist + a compact controls row; Heatmap / Screening / Alerts
    carry only their own content. No tab repeats another tab's blocks.
-   - **Overview (default)**: Market Indices as a **slim ticker bar**
+   - **Overview (default)**: latest alerts first (only when alerts exist),
+     then the **Early-Move Watcher summary** (see §8: counts by market
+     🇯🇵 Nikkei 225 / 🇺🇸 S&P 500 / 🇺🇸 Nasdaq-100, new-entry count, last run
+     time, top-6 candidate cards picked with market balance — up to 2 per
+     market group, then filled by score; one muted line when not run yet or
+     no candidates), a hairline divider, then Market Indices as a **slim ticker bar**
      (~40px per row, single bordered strip, items separated by 1px
      hairlines via `gap:1px` on a `--border` background, **wrapping
      onto multiple rows on narrow widths — never horizontally
@@ -146,14 +160,18 @@ explicitly NOT used).
      deliberately do NOT reuse the symbol-tile box design. → Summary card (label distribution
      counts + muted JP/US-only / delayed-data note) → Signals
      (MACD golden/dead cross, RSI ≥70, RSI ≤30 chip groups, click
-     opens chart) → Categories (chips with counts, click jumps to
-     Tiles filtered) → Top movers (5 largest |day change| rows) →
-     latest alerts (if any) → "View watchlist" button.
+     opens chart) → Categories (chips with counts, flag-prefixed names,
+     click jumps to Tiles filtered) → Top movers (5 largest |day change|
+     rows) → "View watchlist" button.
    - **Controls row** (Tiles/List only): category filter `<select>`
-     (All + categories present), add-symbol input (placeholder
-     `e.g. AAPL or 7203.T`), Add button, theme-preset `<select>` +
-     "Add preset" button (see §10). Below 560px add/preset hide here
-     (they live in the hamburger menu); category filter stays.
+     (All + categories present only — zero-item categories never appear on
+     display surfaces; flag-prefixed labels), add-symbol input (placeholder
+     `e.g. AAPL or 7203.T`), suggested-category `<select>` (see §12;
+     suggestion refreshes from a fundamentals lookup when the symbol input
+     changes, user can override, country mismatch shows an amber warning),
+     Add button, theme-preset `<select>` + "Add preset" button (see §10).
+     Below 560px add/preset hide here (they live in the hamburger menu,
+     which carries the same add + category controls); category filter stays.
 3. **Main view** per selected tab (Overview is the default):   - **Tiles**: responsive tile grid (see §5).
    - **List**: full-width card rows (not a table), same zones as tiles
      laid out horizontally — header zone / price zone / metrics grid —
@@ -163,7 +181,8 @@ explicitly NOT used).
      prior 20 trading days (today excluded), shown as e.g. `1.8x`,
      amber-bold highlight when ≥ 2x; `—` when no volume data.
      Row click opens chart. See §5 for the exact grid.
-   - **Screening**: muted explanation line + tile grid of candidates only.
+   - **Screening**: preset toggle (Early-Move Watcher / Dips-turns watchlist),
+     run button + progress, funnel lines, candidate card grid (see §8).
    - **Alerts**: stacked summary cards, or muted empty-state text.
 
 ## 5. Card grid & card anatomy (tiles and list rows)
@@ -256,10 +275,17 @@ Label changes vs previous visit append an alert (`{old} → {new}`).
 
 ## 7. Full chart view (modal sheet)
 
-Opened by clicking any tile, list row, or ticker-bar index. Backdrop click or
-Close button dismisses. Header row: symbol (bold 18px), label badge
-(static position), `Daily` / `Weekly` toggle buttons (active = accent tint),
-`RSI {value} · Volume {compact} ({ratio}x)` muted, Close pushed right.
+Opened by clicking any tile, list row, ticker-bar index, or screening
+candidate card (preview before adding, see §8). Backdrop click or
+Close button dismisses. Header row: company name (bold 18px, ellipsis)
+with the **state label badge immediately after the name** (tile/list badges
+stay top-right), symbol muted mono, `Not in watchlist · Screening
+candidate` badge for previews, prev/next buttons when opened from a
+candidate list, `Daily` / `Weekly` toggle buttons (active = accent tint),
+Close pushed right. Second row: price + day change ▲▼, `RSI {value} ·
+Volume {compact} ({ratio}x)` muted, and Bollinger position
+`BB %B {v}` plus band-walk text when active (see below); candidate
+previews add a lane-badge / score / reasons row.
 
 Chart controls row (above the panes): range preset buttons
 (daily `1M` 21 / `3M` 63 / `6M` 126 / `1Y` 250 bars; weekly `6M` 26 /
@@ -312,17 +338,86 @@ Four stacked Canvas panes (each full width, 2× backing pixels):
    guide lines at 30 and 70 (`--grid`), `RSI` label top-left.
    Y scale fixed 0–100. Same zoom window as the main pane.
 
-Below panes: fundamentals line (PER / PBR / ROE / dividend yield,
-best-effort, `—` when unavailable). For watchlist symbols (not indices):
-memo textarea (flex-1) + tags input + Save + Remove buttons in one row.
+Below panes: band-walk definition note (muted), fundamentals line
+(PER / forward PER / PBR / ROE / ROA / net & operating margin / revenue
+growth / dividend yield / sector / industry, best-effort, `—` when
+unavailable). For watchlist symbols: category move `<select>` (grouped,
+flag-prefixed; changing moves immediately with a toast) + memo textarea
+(flex-1) + tags input + Save + Remove buttons. For unregistered symbols
+(candidate preview): suggested-category `<select>` + "Add to watchlist"
+button; after adding, the sheet re-renders in place as the normal
+watchlist view without closing. Previewing alone creates no
+watchlist/memo/tag/alert records.
+
+**Band-walk days.** Consecutive closes (counting back from the latest)
+with Bollinger %B ≥ 0.95. %B ≥ 1.0 = upper-band breakout, 0.95–1.0 =
+along the upper band. Displayed as `BB %B 1.19 (band walk day 2 ·
+upper-band breakout)` / `BB %B 1.19（バンドウォーク2日目・上限突破）` in the
+chart header (definition note below the panes) and appended to the
+tile/list footer line when ≥1 day. Not shown when %B < 0.95.
 
 ## 8. Screening (mechanical)
 
-Over the current watchlist: +3 uptrend dip (price > SMA200 and
-40 ≤ RSI ≤ 55), +3 MACD golden cross (today), +3 200DMA recovery
-(prev close < SMA200 ≤ price), −3 if RSI ≥ 70. Show score > 0 sorted
-descending as tiles, with a muted note that score is a mechanical state,
-not a recommendation.
+Two presets, toggle at the top of the Screening tab (persisted
+`screenPreset`):
+
+**Early-Move Watcher （初動ウォッチャー）** — the main preset. Universe:
+Nikkei 225 + S&P 500 (bundled `heatmap-data.js`) + Nasdaq-100 (Wikipedia
+constituents via `/api/constituents`, browser-cached last-good copy ≤7
+days; on failure screen the other two markets and show an explicit note).
+Dual S&P 500 / Nasdaq-100 members are evaluated once and labeled
+`S&P 500 / Nasdaq-100`. A run fetches 2y daily closes for the whole
+universe (~740 symbols) via Yahoo spark batches (`GET /api/spark`,
+20 symbols/call, concurrency 6, progress `done/total` shown; spark has
+no volume; expect a few minutes and possible Yahoo rate limiting),
+applies price technical gates first, then fetches full charts with
+volume, market cap, and fundamentals **only for technical passers**
+(funnel technical-pass counts are from the spark stage). Results, funnel, and entry tracking persist in localStorage
+(`shodoResult`, `shodoState`).
+
+Lanes (a symbol can pass both; shown once with both badges):
+
+- *Uptrend lane* hard gates: price > SMA25 > SMA75 > SMA200; SMA25 and
+  SMA75 higher than 5 sessions earlier; price ≤ +10% above SMA25;
+  RSI14 45–62.
+- *Reversal lane* hard gates: price > SMA25 with deviation 0 to +12%;
+  SMA7 > SMA25 and SMA7 higher than 5 sessions earlier; MACD golden cross
+  within the last 10 sessions; RSI14 45–65; Bollinger %B ≤ 0.95;
+  200DMA deviation ≥ −25% (above SMA75/SMA200 not required); volume
+  pickup (max 5-day volume ratio ≥ 1.15 vs prior-20-day base, or 5-day
+  average / prior-20-day average ≥ 1.05).
+- Both lanes: market cap ≥ ¥100B (JP) / $5B (US) and 20-day average
+  turnover ≥ ¥300M (JP) / $20M (US). Missing market cap/turnover excludes
+  the symbol and counts as data-missing in the funnel; missing
+  fundamentals alone never excludes — the card shows a "Check data"
+  （要確認） flag (also flagged: forward PER > 40). Forecast net margin /
+  non-GAAP forward PER are proxied by trailing net & operating margins
+  and forward PER; the definition difference is noted in the UI.
+
+100-point mechanical score per lane (quality subscores renormalized over
+available fundamental fields): Uptrend = trend alignment 30 / entry
+timing 30 / quality 25 / valuation+liquidity 15. Reversal = freshness of
+the turn 30 / momentum 30 / recovery room 20 / quality+valuation 20.
+Card score = max lane score. Candidate cards show score, lane badges with
+lane scores, entry badge, market, sector, price, RSI, 25DMA/200DMA
+deviation, 1M/6M change, market cap, 20-day average turnover, ROE, ROA,
+net margin, forward PER, revenue growth, reason chips, flags, and an
+add row (suggested-category select + add button; hidden when already
+watchlisted). Watchlisted symbols are hidden by default (toggle to show).
+Entry tracking compares each run's candidate set with the previous run
+(once per calendar day): `New` （新規参入） / `{n} runs in a row` （継続n回） /
+`First run` （初回）, with first-seen date retained while continuous.
+Per-market funnel lines report evaluated / technical pass → candidates /
+data-missing / size-liquidity excluded / volume excluded. Clicking a card
+opens the chart preview (§7) with prev/next inside the visible candidate
+list; the add button/select never trigger the card click; cards are
+keyboard-focusable (Enter opens).
+
+**Dips / turns (watchlist)** — the original preset, unchanged: over the
+current watchlist, +3 uptrend dip (price > SMA200 and 40 ≤ RSI ≤ 55),
++3 MACD golden cross (today), +3 200DMA recovery (prev close < SMA200 ≤
+price), −3 if RSI ≥ 70. Show score > 0 sorted descending as tiles, with a
+muted note that score is a mechanical state, not a recommendation.
 
 ## 9. Default watchlist (popular names only)
 
@@ -335,9 +430,11 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 ## 10. Interactions summary
 
 - Tab switch re-renders main view; category filter applies to Tiles/List.
-- Add symbol: uppercase, dedupe, validate by fetching chart; category
-  auto-guessed (`.T` → JP Large Cap, else US Mega Tech); failure alerts
-  `not found: {sym}`.
+- Add symbol: uppercase, dedupe, validate by fetching chart; suggested
+  category shown in a select before adding (see §12) and changeable;
+  completion is a pale-yellow toast naming the destination category,
+  failure a pale-red toast `Not found: {sym}`. No blocking `alert()`
+  anywhere; preset add/remove/memo-save also toast.
 - Theme presets: six generic presets (Semiconductors / Defense & Space /
   Cybersecurity / AI & Cloud / Dividend & Value / Japan Large Cap), each
   ~10 representative JP/US symbols including a sector ETF (SMH / ITA /
@@ -351,8 +448,8 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   to return data from the Yahoo chart API before shipping.
 - Language switch re-renders everything and persists in localStorage.
 - Hamburger menu (≤899px): theme / language / refresh-data /
-  add-symbol / presets, same handlers as the header/toolbar controls;
-  add and preset jump to the Tiles tab on success.
+  add-symbol (+ suggested-category select) / presets, same handlers as the
+  header/toolbar controls; add and preset jump to the Tiles tab on success.
 - All data loads in parallel on start; tiles/list rows show skeleton
   cards until loaded; index tiles load after main render.
 
@@ -416,6 +513,59 @@ No personal watchlists, memos, or holdings ever ship in this repo.
 - Note under the map (bilingual): area = market cap, color = day change
   saturating at ±3%, sector grouping, once-daily cached update, delayed
   data not real-time.
+
+## 12. Categories, suggestion, toast
+
+Stored category names are Japanese strings (legacy English defaults /
+preset names stay as stored). Display replaces the country marker with a
+flag emoji — `🇯🇵 防衛・重工`, `🇺🇸 宇宙・防衛`, `🇺🇸 セキュリティ` — in both UI
+languages (EN uses translated names from `CAT_EN`); country-less
+categories (AI & Semiconductors, Observability, Infrastructure &
+Telecom, Mega Tech, Observation, ETFs, presets) get no flag. Stored names
+never change for display.
+
+Taxonomy prepared up front so suggestions land somewhere sensible:
+theme categories （防衛・重工（日）/ 宇宙（日）/ セキュリティ（日）/
+ロボット・FA（日）/ 宇宙・防衛（米）/ 米セキュリティ / AI・半導体 /
+オブザーバビリティ / インフラ・通信 / メガテック / 観察枠）, JP sector
+categories ×12 （素材・化学 / 機械・電機 / 自動車・モビリティ / 金融 /
+消費・小売 / 食品・ヘルスケア / 不動産・建設 / 運輸・物流 /
+エネルギー・電力 / メディア・エンタメ / IT・サービス / その他， all （日）),
+US sector categories ×10 （米素材・工業 / 米金融 / 米消費・小売 /
+米ヘルスケア / 米エネルギー / 米不動産・REIT / 米運輸・物流 /
+米メディア・エンタメ / 米IT・サービス / その他（米）). **Zero-item
+categories never appear on display surfaces** (overview category chips,
+Tiles/List filter, heatmap); they appear only in add/move selectors,
+grouped `🇯🇵 Japan / Common / 🇺🇸 US` with the symbol's country first
+(legacy categories present on the watchlist join the Common group).
+
+Suggestion logic (`suggestCategory(sym, name, sector, industry)`):
+explicit ticker theme map first (e.g. MSI → 宇宙・防衛（米）, GEN →
+米セキュリティ, CPRT → 米消費・小売）, then theme keyword rules
+(semiconductors → AI・半導体， observability, security, aerospace &
+defense, JP robotics/space/heavy industry — all country-aware), then
+Yahoo industry rules (media/entertainment, transport, healthcare,
+financials, REIT/real estate, energy/utilities, software/IT
+services/consulting, telecom → Infrastructure & Telecom only for actual
+telecoms, consumer/retail, JP materials), then sector rules (Nikkei
+Japanese sectors / GICS / ICB), finally その他（日）/ その他（米）. There is
+**no unconditional fallback** to Infrastructure & Telecom or Mega Tech
+(Mega Tech only for an explicit mega-cap ticker set). Reference checks:
+東宝・ネクソン → 🇯🇵 メディア・エンタメ, 住友不動産 → 🇯🇵 不動産・建設,
+京成電鉄・ヤマト → 🇯🇵 運輸・物流, 明治 → 🇯🇵 食品・ヘルスケア,
+ベイカレント・野村総研 → 🇯🇵 IT・サービス, セコム → 🇯🇵 セキュリティ,
+BSX → 🇺🇸 ヘルスケア, GEN → 🇺🇸 セキュリティ, CPRT → 🇺🇸 消費・小売,
+MSI → 🇺🇸 宇宙・防衛. Choosing a category whose country differs from the
+symbol's shows an amber warning (`⚠ Adding a 🇺🇸 US stock to a 🇯🇵 Japan
+category`) but remains allowed.
+
+**Toast.** Operation feedback (add / preset add / category move / remove /
+memo save) is a fixed bottom-center overlay that never pushes layout:
+pale yellow background (`#fdf3c4` dark / `#fff7d1` light, text `#4a3d05`,
+border `#d9bd55`), radius 3px, `role=status`, auto-dismiss ~3.5s, tap to
+dismiss, message names the destination category with flag. Errors are
+pale red (`#fbdcdc` / `#fde3e3`, text `#6b1111`, border `#d98a8a`),
+`role=alert`, ~7s.
 
 ## Data freshness
 Data is delayed and daily-bar based, **not real-time**, and not for day

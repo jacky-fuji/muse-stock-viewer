@@ -116,6 +116,31 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 .chart-wrap canvas{border-top:1px solid var(--border)}
 .chart-wrap canvas:first-child{border-top:none}
 .heat-crumb b{font-size:15px}
+
+.toast-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(560px,calc(100vw - 24px));pointer-events:none}
+.toast{pointer-events:auto;cursor:pointer;background:#fdf3c4;color:#4a3d05;border:1px solid #d9bd55;border-radius:3px;padding:9px 14px;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:100%}
+:root[data-theme="light"] .toast{background:#fff7d1;color:#4a3d05;border-color:#d9bd55}
+.toast.err{background:#fbdcdc;color:#6b1111;border-color:#d98a8a}
+:root[data-theme="light"] .toast.err{background:#fde3e3;color:#6b1111;border-color:#d98a8a}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0 2px}
+.lane-badge{flex:none;display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1.5;padding:1px 6px;border-radius:2px;border:1px solid currentColor;white-space:nowrap}
+.lane-trend{color:var(--green);background:color-mix(in srgb,var(--green) 8%,transparent)}
+.lane-turn{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.lane-new{color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.cand-meta{color:var(--muted);font-size:11px;line-height:1.5}
+.cand-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid var(--border);padding-top:7px}
+@media(max-width:420px){.cand-metrics{grid-template-columns:repeat(2,1fr);gap:10px 6px}}
+.score-big{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;line-height:1.15}
+.add-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--border);padding-top:8px}
+.add-row select{flex:1 1 150px;min-width:0;min-height:40px}
+.add-row button{min-height:40px}
+.cat-warn{color:var(--amber);font-size:12px;line-height:1.45;flex:1 1 100%}
+.funnel{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);line-height:1.7}
+.shodo-head{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.shodo-head .counts{font-size:13px}
+.chart-title{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.chart-title .nm{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(46vw,420px)}
+.bb-line{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs" aria-label="Primary"></nav>
@@ -128,8 +153,8 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 <script src="heatmap-data.js"></script>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート"}};
 const QP=new URLSearchParams(location.search);
 if(QP.get("theme")){document.documentElement.dataset.theme=QP.get("theme");localStorage.setItem("theme",QP.get("theme"))}
 let lang=QP.get("lang")||localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
@@ -152,7 +177,184 @@ let memos=JSON.parse(localStorage.getItem("memos")||"{}"), tags=JSON.parse(local
 let alerts=JSON.parse(localStorage.getItem("alerts")||"[]"), prevLabels=JSON.parse(localStorage.getItem("prevLabels")||"{}");
 let data={}, tab=["overview","tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"overview", filterCat="all";
 const save=()=>{localStorage.setItem("watch",JSON.stringify(watch));localStorage.setItem("memos",JSON.stringify(memos));localStorage.setItem("tags",JSON.stringify(tags));localStorage.setItem("alerts",JSON.stringify(alerts));localStorage.setItem("prevLabels",JSON.stringify(prevLabels))};
-async function fetchChart(sym,range="2y",interval="1d"){const r=await fetch(`/api/chart?symbol=${encodeURIComponent(sym)}&range=${range}&interval=${interval}`);const j=await r.json();const res=j.chart&&j.chart.result&&j.chart.result[0];if(!res)throw new Error(sym);const q=res.indicators.quote[0];const bars=[];res.timestamp.forEach((ts,i)=>{if(q.close[i]!=null)bars.push({ts,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:q.volume[i]||0})});return{bars,meta:res.meta}}
+// ---- Category taxonomy -------------------------------------------------
+// Stored names are Japanese (legacy English defaults/presets stay as-is).
+// Display replaces （日）/（米）/米 with 🇯🇵/🇺🇸 flags; stored names never change.
+// Zero-item categories are hidden on display surfaces and only appear in
+// the add/move selectors.
+const CATS_JP=["防衛・重工（日）","宇宙（日）","セキュリティ（日）","ロボット・FA（日）",
+"素材・化学（日）","機械・電機（日）","自動車・モビリティ（日）","金融（日）","消費・小売（日）",
+"食品・ヘルスケア（日）","不動産・建設（日）","運輸・物流（日）","エネルギー・電力（日）",
+"メディア・エンタメ（日）","IT・サービス（日）","その他（日）"];
+const CATS_US=["宇宙・防衛（米）","米セキュリティ","米素材・工業","米金融","米消費・小売",
+"米ヘルスケア","米エネルギー","米不動産・REIT","米運輸・物流","米メディア・エンタメ",
+"米IT・サービス","その他（米）"];
+const CATS_COMMON=["AI・半導体","オブザーバビリティ","インフラ・通信","メガテック","観察枠"];
+const CAT_EN={"防衛・重工（日）":"Defense & Heavy Industry","宇宙（日）":"Space","セキュリティ（日）":"Security",
+"ロボット・FA（日）":"Robotics & FA","素材・化学（日）":"Materials & Chemicals","機械・電機（日）":"Machinery & Electricals",
+"自動車・モビリティ（日）":"Autos & Mobility","金融（日）":"Financials","消費・小売（日）":"Consumer & Retail",
+"食品・ヘルスケア（日）":"Food & Healthcare","不動産・建設（日）":"Real Estate & Construction",
+"運輸・物流（日）":"Transport & Logistics","エネルギー・電力（日）":"Energy & Power",
+"メディア・エンタメ（日）":"Media & Entertainment","IT・サービス（日）":"IT & Services","その他（日）":"Other",
+"宇宙・防衛（米）":"Space & Defense","米セキュリティ":"Security","米素材・工業":"Materials & Industrials",
+"米金融":"Financials","米消費・小売":"Consumer & Retail","米ヘルスケア":"Healthcare","米エネルギー":"Energy",
+"米不動産・REIT":"Real Estate & REITs","米運輸・物流":"Transport & Logistics",
+"米メディア・エンタメ":"Media & Entertainment","米IT・サービス":"IT & Services","その他（米）":"Other",
+"AI・半導体":"AI & Semiconductors","オブザーバビリティ":"Observability","インフラ・通信":"Infrastructure & Telecom",
+"メガテック":"Mega Tech","観察枠":"Observation"};
+function catCountry(cat){
+  if(CATS_JP.includes(cat)||cat==="JP Large Cap")return"JP";
+  if(CATS_US.includes(cat)||cat==="US Mega Tech")return"US";
+  return null}
+function catDisplay(cat){
+  const c=catCountry(cat);
+  let name=(lang==="en"&&CAT_EN[cat])?CAT_EN[cat]:cat.replace(/（日）$|（米）$/,"").replace(/^米(?=.)/,"");
+  return(c==="JP"?"🇯🇵 ":c==="US"?"🇺🇸 ":"")+name}
+const isJP=sym=>/\.T$/i.test(sym||"");
+function catOptionsHTML(sym,selected){
+  const jp=isJP(sym);
+  const legacy=[...new Set(watch.map(w=>w.cat))].filter(c=>!CATS_JP.includes(c)&&!CATS_US.includes(c)&&!CATS_COMMON.includes(c));
+  const groups=jp?[[t().catJP,CATS_JP],[t().catCommon,[...CATS_COMMON,...legacy]],[t().catUS,CATS_US]]
+                  :[[t().catUS,CATS_US],[t().catCommon,[...CATS_COMMON,...legacy]],[t().catJP,CATS_JP]];
+  return groups.map(([label,cats])=>`<optgroup label="${esc(label)}">${cats.map(c=>
+    `<option value="${esc(c)}" ${c===selected?"selected":""}>${esc(catDisplay(c))}</option>`).join("")}</optgroup>`).join("")}
+function catWarnHTML(sym,cat){
+  const c=catCountry(cat);if(!c)return"";
+  if((c==="JP")===isJP(sym))return"";
+  return`<span class="cat-warn">${t().catMismatch.replace("{a}",isJP(sym)?t().jpStock:t().usStock).replace("{b}",c==="JP"?t().catJP:t().catUS)}</span>`}
+// Category suggestion: theme rules (country-aware) -> industry rules -> Other.
+// Never falls back unconditionally to Infrastructure & Telecom / Mega Tech.
+const TICKER_THEME={
+  "MSI":"宇宙・防衛（米）","LMT":"宇宙・防衛（米）","RTX":"宇宙・防衛（米）","NOC":"宇宙・防衛（米）",
+  "GD":"宇宙・防衛（米）","KTOS":"宇宙・防衛（米）","LDOS":"宇宙・防衛（米）","HWM":"宇宙・防衛（米）",
+  "CRWD":"米セキュリティ","PANW":"米セキュリティ","ZS":"米セキュリティ","FTNT":"米セキュリティ",
+  "S":"米セキュリティ","GEN":"米セキュリティ","CHKP":"米セキュリティ","QLYS":"米セキュリティ","TENB":"米セキュリティ",
+  "CPRT":"米消費・小売",
+  "AAPL":"メガテック","MSFT":"メガテック","GOOGL":"メガテック","GOOG":"メガテック","META":"メガテック","AMZN":"メガテック",
+  "DDOG":"オブザーバビリティ","DT":"オブザーバビリティ","ESTC":"オブザーバビリティ","SPLK":"オブザーバビリティ",
+  "7011.T":"防衛・重工（日）","7012.T":"防衛・重工（日）","7013.T":"防衛・重工（日）",
+  "9735.T":"セキュリティ（日）","2331.T":"セキュリティ（日）","4704.T":"セキュリティ（日）","3692.T":"セキュリティ（日）",
+  "6954.T":"ロボット・FA（日）","6324.T":"ロボット・FA（日）","6481.T":"ロボット・FA（日）","6268.T":"ロボット・FA（日）","6506.T":"ロボット・FA（日）"};
+function suggestCategory(sym,name,sector,industry){
+  const jp=isJP(sym),S=(sector||"")+"",I=(industry||"")+"",N=(name||"")+"";
+  const has=(re,str)=>re.test(str);
+  if(TICKER_THEME[sym])return TICKER_THEME[sym];
+  // Theme rules
+  if(has(/semiconductor|半導体/i,I+" "+N))return"AI・半導体";
+  if(has(/observability/i,I+" "+N))return"オブザーバビリティ";
+  if(has(/security & protection|cybersecurity|セキュリティ|警備/i,I+" "+N))return jp?"セキュリティ（日）":"米セキュリティ";
+  if(has(/aerospace & defense/i,I))return jp?"防衛・重工（日）":"宇宙・防衛（米）";
+  if(jp&&has(/ロボット|robotics/i,I+" "+N))return"ロボット・FA（日）";
+  if(jp&&has(/宇宙|ロケット|衛星/i,N))return"宇宙（日）";
+  if(jp&&has(/重工|防衛/i,N))return"防衛・重工（日）";
+  // Industry rules (Yahoo industry first)
+  const media=has(/entertainment|broadcasting|publishing|electronic gaming|multimedia|映画|放送|出版|音楽|ゲーム|東宝|ネクソン|カプコン|任天堂|コナミ|バンダイ/i,I+" "+N);
+  if(media)return jp?"メディア・エンタメ（日）":"米メディア・エンタメ";
+  if(has(/airlines|railroads|trucking|freight & logistics|marine shipping|airport/i,I))
+    return jp?"運輸・物流（日）":"米運輸・物流";
+  if(has(/drug manufacturers|medical|health care|biotechnology|diagnostics|pharmaceutical/i,I))
+    return jp?"食品・ヘルスケア（日）":"米ヘルスケア";
+  if(has(/banks|insurance|asset management|capital markets|credit services|financial/i,I))
+    return jp?"金融（日）":"米金融";
+  if(has(/reit|real estate/i,I))return jp?"不動産・建設（日）":"米不動産・REIT";
+  if(has(/oil & gas|utilities|uranium|solar|coal/i,I))return jp?"エネルギー・電力（日）":"米エネルギー";
+  if(has(/software|information technology services|consulting|computer hardware|electronic components|communication equipment/i,I)){
+    if(jp&&has(/通信|電信|NTT|KDDI|ソフトバンク/i,N))return"インフラ・通信";
+    return jp?"IT・サービス（日）":"米IT・サービス"}
+  if(has(/telecom|telecommunication/i,I))return jp?"インフラ・通信":"インフラ・通信";
+  if(has(/restaurants|retail|apparel|auto|consumer electronics|home improvement|grocery|department stores|discount stores|household|furnishings|appliances|leisure|lodging|travel services|specialty business services.*auction|auction/i,I))
+    return jp?"消費・小売（日）":"米消費・小売";
+  if(has(/textile|chemicals|steel|metals|paper|packaging|building materials|conglomerates/i,I)&&jp)
+    return"素材・化学（日）";
+  // Sector rules (Nikkei Japanese sectors / GICS / ICB)
+  if(jp){
+    const JP_SEC={"水産":"食品・ヘルスケア（日）","食品":"食品・ヘルスケア（日）","医薬品":"食品・ヘルスケア（日）",
+      "鉱業":"エネルギー・電力（日）","石油":"エネルギー・電力（日）","電力":"エネルギー・電力（日）","ガス":"エネルギー・電力（日）",
+      "建設":"不動産・建設（日）","不動産":"不動産・建設（日）",
+      "繊維":"素材・化学（日）","パルプ・紙":"素材・化学（日）","化学":"素材・化学（日）","ゴム":"素材・化学（日）",
+      "窯業":"素材・化学（日）","鉄鋼":"素材・化学（日）","非鉄金属製品":"素材・化学（日）",
+      "機械":"機械・電機（日）","電気機器":"機械・電機（日）","精密機器":"機械・電機（日）",
+      "その他製造":"機械・電機（日）","造船":"機械・電機（日）","自動車":"自動車・モビリティ（日）",
+      "商社":"消費・小売（日）","小売業":"消費・小売（日）",
+      "銀行":"金融（日）","証券":"金融（日）","保険":"金融（日）","その他金融":"金融（日）",
+      "鉄道・バス":"運輸・物流（日）","陸運":"運輸・物流（日）","海運":"運輸・物流（日）","空運":"運輸・物流（日）"};
+    if(JP_SEC[S])return JP_SEC[S];
+    if(S==="情報・通信"){
+      if(has(/NTT|KDDI|ソフトバンク|通信|電信/i,N))return"インフラ・通信";
+      return"IT・サービス（日）"}
+    if(S==="サービス")return"IT・サービス（日）";
+    // Yahoo English sectors for JP symbols
+    if(has(/consumer cyclical/i,S)&&has(/textile|apparel manufacturing/i,I))return"素材・化学（日）";
+    if(has(/healthcare|consumer defensive/i,S))return"食品・ヘルスケア（日）";
+    if(has(/financial/i,S))return"金融（日）";
+    if(has(/real estate/i,S))return"不動産・建設（日）";
+    if(has(/energy|utilities/i,S))return"エネルギー・電力（日）";
+    if(has(/basic materials/i,S))return"素材・化学（日）";
+    if(has(/industrials/i,S))return"機械・電機（日）";
+    if(has(/technology|communication/i,S))return"IT・サービス（日）";
+    if(has(/consumer/i,S))return"消費・小売（日）";
+    return"その他（日）"}
+  const US_SEC={"Health Care":"米ヘルスケア","Healthcare":"米ヘルスケア","Financials":"米金融",
+    "Energy":"米エネルギー","Real Estate":"米不動産・REIT","Materials":"米素材・工業",
+    "Industrials":"米素材・工業","Consumer Discretionary":"米消費・小売","Consumer Staples":"米消費・小売",
+    "Communication Services":"米メディア・エンタメ","Information Technology":"米IT・サービス",
+    "Technology":"米IT・サービス","Utilities":"米エネルギー"};
+  if(US_SEC[S])return US_SEC[S];
+  return"その他（米）"}
+// ---- Toast ---------------------------------------------------------------
+function toast(msg,isErr=false){
+  let wrap=document.getElementById("toastWrap");
+  if(!wrap){wrap=document.createElement("div");wrap.id="toastWrap";wrap.className="toast-wrap";document.body.appendChild(wrap)}
+  const el=document.createElement("div");
+  el.className="toast"+(isErr?" err":"");
+  el.setAttribute("role",isErr?"alert":"status");
+  el.textContent=msg;
+  const kill=()=>{el.remove()};
+  el.onclick=kill;
+  wrap.appendChild(el);
+  setTimeout(kill,isErr?7000:3500)}
+async function fetchFundamentals(syms){
+  const out={};
+  for(let i=0;i<syms.length;i+=80){
+    const chunk=syms.slice(i,i+80);
+    try{const r=await fetch(`/api/fundamentals?symbols=${encodeURIComponent(chunk.join(","))}`);
+      const j=await r.json();
+      (j.fundamentals||[]).forEach(f=>out[f.symbol]=f)}catch(e){}}
+  return out}
+
+// Wire a symbol input + category select: suggestion follows the typed symbol
+// (fundamentals lookup on change), user can override before adding.
+function wireAddControls(symId,catId,warnId){
+  const symEl=document.getElementById(symId),catEl=document.getElementById(catId);
+  if(!symEl||!catEl)return;
+  const warn=()=>{const w=warnId&&document.getElementById(warnId);
+    if(w)w.innerHTML=catWarnHTML(symEl.value.trim().toUpperCase()||"AAPL",catEl.value)};
+  const refresh=async()=>{
+    const sym=symEl.value.trim().toUpperCase();
+    let sugg=sym?(isJP(sym)?"その他（日）":"その他（米）"):"その他（米）";
+    catEl.innerHTML=catOptionsHTML(sym||"AAPL",sugg);warn();
+    if(sym){const f=(await fetchFundamentals([sym]))[sym]||{};
+      if(symEl.value.trim().toUpperCase()!==sym)return;
+      sugg=suggestCategory(sym,f.name||sym,f.sector,f.industry);
+      catEl.innerHTML=catOptionsHTML(sym,sugg);warn()}};
+  symEl.addEventListener("change",refresh);
+  catEl.addEventListener("change",warn);
+  refresh()}
+const bbWalkText=d=>{if(!d||d.bbPctB==null||d.bandWalkDays<1)return"";
+  return`BB %B ${d.bbPctB.toFixed(2)}（${t().bbWalk.replace("{n}",d.bandWalkDays)}・${d.bbPctB>=1?t().bbBreak:t().bbAlong}）`};
+const chartCache=new Map();
+async function fetchChart(sym,range="2y",interval="1d"){
+const key=sym+"|"+range+"|"+interval;
+if(chartCache.has(key))return chartCache.get(key);
+const r=await fetch(`/api/chart?symbol=${encodeURIComponent(sym)}&range=${range}&interval=${interval}`);const j=await r.json();const res=j.chart&&j.chart.result&&j.chart.result[0];if(!res)throw new Error(sym);const q=res.indicators.quote[0];const bars=[];res.timestamp.forEach((ts,i)=>{if(q.close[i]!=null)bars.push({ts,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i],v:q.volume[i]||0})});
+// Yahoo daily bars sometimes lag a session behind meta.regularMarketPrice;
+// append the latest price as a bar when it is clearly a newer session.
+const meta=res.meta||{};
+if(interval==="1d"&&bars.length&&meta.regularMarketPrice!=null&&meta.regularMarketTime
+  &&meta.regularMarketTime-bars[bars.length-1].ts>20*3600){
+  const p=meta.regularMarketPrice;
+  bars.push({ts:meta.regularMarketTime,o:p,h:p,l:p,c:p,v:meta.regularMarketVolume||0})}
+const out={bars,meta};chartCache.set(key,out);return out}
 const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n);
 function rsi(c,n=14){let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(x=>e=x*k+e*(1-k))}
@@ -165,8 +367,16 @@ const vol=bars.at(-1).v||0;const volHist=bars.slice(-21,-1).map(b=>b.v||0).filte
 const volAvg20=volHist.length?volHist.reduce((a,b)=>a+b,0)/volHist.length:0;
 const volRatio=vol>0&&volAvg20>0?vol/volAvg20:null;
 const c1m=c.length>21?c[c.length-22]:c[0];const chg1m=(price/c1m-1)*100;
+const c6m=c.length>126?c[c.length-127]:c[0];const chg6m=(price/c6m-1)*100;
 const dev200=s200.at(-1)?(price/s200.at(-1)-1)*100:null;
-return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,chg1m,dev200,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio}}
+const dev25=s25.at(-1)?(price/s25.at(-1)-1)*100:null;
+const bbMid=sma(c,20);const bbPctBArr=c.map((v,i)=>{if(i<19)return null;
+const sd=Math.sqrt(c.slice(i-19,i+1).reduce((a,x)=>a+(x-bbMid[i])**2,0)/20);
+return sd>0?(v-(bbMid[i]-2*sd))/(4*sd):null});
+const bbPctB=bbPctBArr.at(-1);
+let bandWalkDays=0;for(let i=bbPctBArr.length-1;i>=0;i--){if(bbPctBArr[i]!=null&&bbPctBArr[i]>=0.95)bandWalkDays++;else break}
+return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,chg1m,chg6m,dev200,dev25,rsi:R,
+s7:sma(c,7).at(-1),s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars,volume:vol,volAvg20,volRatio,bbPctB,bandWalkDays}}
 function chipClass(l){return l==="uptrend"?"up":l==="overheated"||l==="watch"?"down":"neu"}
 const ICONS={
 uptrend:'<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
@@ -189,7 +399,7 @@ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.li
 ctx.strokeStyle=col;ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();
 pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
 const[lx,ly]=pts.at(-1);ctx.beginPath();ctx.arc(Math.min(lx,w-7),ly,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=cssVar("--card");ctx.stroke()}
-async function loadAll(){await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
+async function loadAll(force=false){if(force)chartCache.clear();await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
 watch.forEach(w=>{const d=data[w.sym];if(!d)return;if(prevLabels[w.sym]&&prevLabels[w.sym]!==d.label)alerts.unshift({ts:Date.now(),sym:w.sym,msg:`${prevLabels[w.sym]} → ${d.label}`});prevLabels[w.sym]=d.label});save();render()}
 function renderTabs(){document.getElementById("tabs").innerHTML=["overview","tiles","list","heatmap","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
@@ -201,12 +411,19 @@ function setLang(l){lang=l;localStorage.setItem("lang",lang);buildMenu();render(
 document.getElementById("themeBtn").onclick=toggleTheme;
 document.getElementById("lang-en").onclick=()=>setLang("en");
 document.getElementById("lang-ja").onclick=()=>setLang("ja");
-async function addSymbol(sym){sym=(sym||"").trim().toUpperCase();if(!sym||watch.some(w=>w.sym===sym))return false;
-try{const{bars,meta}=await fetchChart(sym);watch.push({sym,name:meta.longName||meta.shortName||sym,cat:sym.endsWith(".T")?"JP Large Cap":"US Mega Tech"});data[sym]=analyze(bars);save();return true}catch(e){alert("not found: "+sym);return false}}
+async function addSymbol(sym,cat,nameHint){sym=(sym||"").trim().toUpperCase();if(!sym)return false;
+if(watch.some(w=>w.sym===sym)){toast(t().alreadyIn);return false}
+try{const{bars,meta}=await fetchChart(sym);
+const name=nameHint||meta.longName||meta.shortName||sym;
+if(!cat){const f=(await fetchFundamentals([sym]))[sym]||{};
+cat=suggestCategory(sym,name,f.sector,f.industry)}
+watch.push({sym,name,cat});data[sym]=analyze(bars);save();
+toast(t().addedTo.replace("{name}",name+" ("+sym+")").replace("{cat}",catDisplay(cat)));
+return true}catch(e){toast(t().notFound.replace("{sym}",sym),true);return false}}
 async function addPresetById(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;
 const cat=lang==="ja"?p.ja:p.en;let added=0,skipped=0;
 for(const[sym,name]of p.items){if(watch.some(w=>w.sym===sym)){skipped++;continue}watch.push({sym,name,cat});added++}
-save();filterCat=cat;tab="tiles";render();alert(`${cat}: ${added} ${t().presetAdded}, ${skipped} ${t().presetSkipped}`);loadAll()}
+save();filterCat=cat;tab="tiles";render();toast(t().presetDone.replace("{cat}",catDisplay(cat)).replace("{a}",added).replace("{s}",skipped));loadAll()}
 function closeMenu(){const panel=document.getElementById("menuPanel");panel.hidden=true;document.getElementById("menuBtn").setAttribute("aria-expanded","false")}
 function buildMenu(){const panel=document.getElementById("menuPanel");const th=document.documentElement.dataset.theme;
 panel.innerHTML=`
@@ -216,15 +433,20 @@ panel.innerHTML=`
 <button id="menuLangJa" class="${lang==="ja"?"active":""}">日本語</button></div></div>
 <div class="menu-sec"><div class="menu-row"><button id="menuRefresh">↻ ${t().refreshData}</button></div></div>
 <div class="menu-sec"><span class="cap">${t().add}</span><div class="menu-row">
-<input id="menuAddSym" placeholder="${t().addPh}"><button id="menuAddBtn">${t().add}</button></div></div>
+<input id="menuAddSym" placeholder="${t().addPh}"><button id="menuAddBtn">${t().add}</button></div>
+<div class="menu-row" style="margin-top:6px"><select id="menuAddCat" aria-label="${t().suggestedCat}"></select></div>
+<div id="menuAddWarn"></div></div>
 <div class="menu-sec"><span class="cap">${t().preset}</span><div class="menu-row">
 <select id="menuPresetSel"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select>
 <button id="menuPresetBtn">${t().preset}</button></div></div>`;
 document.getElementById("menuTheme").onclick=toggleTheme;
 document.getElementById("menuLangEn").onclick=()=>setLang("en");
 document.getElementById("menuLangJa").onclick=()=>setLang("ja");
-document.getElementById("menuRefresh").onclick=()=>{closeMenu();loadAll();if(tab==="heatmap")loadHeatmap(true)};
-document.getElementById("menuAddBtn").onclick=async()=>{if(await addSymbol(document.getElementById("menuAddSym").value)){closeMenu();tab="tiles";render()}};
+document.getElementById("menuRefresh").onclick=()=>{closeMenu();loadAll(true);if(tab==="heatmap")loadHeatmap(true)};
+wireAddControls("menuAddSym","menuAddCat","menuAddWarn");
+document.getElementById("menuAddBtn").onclick=async()=>{const sym=document.getElementById("menuAddSym").value;
+const cat=document.getElementById("menuAddCat").value;
+if(await addSymbol(sym,cat)){closeMenu();tab="tiles";render()}};
 document.getElementById("menuPresetBtn").onclick=()=>{const id=document.getElementById("menuPresetSel").value;closeMenu();addPresetById(id)}}
 document.getElementById("menuBtn").onclick=e=>{e.stopPropagation();const panel=document.getElementById("menuPanel");
 if(panel.hidden){buildMenu();panel.hidden=false;e.currentTarget.setAttribute("aria-expanded","true")}else closeMenu()};
@@ -240,7 +462,8 @@ function metricsHTML(d){return`<div class="metrics">
 <div class="metric"><span class="cap">${t().volCap}</span><span class="val">${ratioHTML(d.volRatio)}</span><span class="sub">${fmtVol(d.volume)}</span></div></div>`}
 function headHTML(w,d){return`<div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div>${chipHTML(d)}</div>`}
 function priceHTML(d){return`<div class="price-row"><span class="price">${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span><span class="daychg ${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>`}
-function footHTML(w){return`<div class="card-foot">${w.cat}${tags[w.sym]?" · "+tags[w.sym]:""}</div>`}
+function footHTML(w){const d=data[w.sym];const bw=d?bbWalkText(d):"";
+return`<div class="card-foot">${esc(catDisplay(w.cat))}${tags[w.sym]?" · "+esc(tags[w.sym]):""}${bw?" · "+bw:""}</div>`}
 const skelHTML=w=>`<div class="tile skel" aria-hidden="true"><div class="card-head"><div class="card-id"><div class="name">${w.name}</div><div class="sym">${w.sym}</div></div><div class="sk-line" style="width:64px;height:20px;border-radius:2px"></div></div><div class="sk-line" style="width:55%;height:24px"></div><div class="sk-line" style="height:70px"></div><div class="sk-line" style="height:38px"></div></div>`;
 function tileHTML(w){const d=data[w.sym];if(!d)return skelHTML(w);
 return`<div class="tile" data-sym="${w.sym}">${headHTML(w,d)}${priceHTML(d)}<canvas data-spark="${w.sym}"></canvas>${metricsHTML(d)}${footHTML(w)}</div>`}
@@ -252,20 +475,24 @@ const sigGroups=[[t().macdGc,watch.filter(w=>data[w.sym]?.gc)],[t().macdDc,watch
 [t().rsiHigh,watch.filter(w=>data[w.sym]&&data[w.sym].rsi>=70)],[t().rsiLow,watch.filter(w=>data[w.sym]&&data[w.sym].rsi<=30)]]
 .filter(([,items])=>items.length);
 const movers=watch.filter(w=>data[w.sym]).sort((a,b)=>Math.abs(data[b.sym].chg)-Math.abs(data[a.sym].chg)).slice(0,5);
-let h=`<h2 style="margin-top:4px">${t().indices}</h2><div class="indices-strip" id="indices"></div>`;
+let h="";
+if(alerts.length)h+=`<h2 style="margin-top:4px">${t().latestAlerts}</h2>`+alerts.slice(0,3).map(a=>`<div class="summary" style="margin:6px 0">${new Date(a.ts).toLocaleString()} · <b>${esc(a.sym)}</b> ${esc(a.msg)}</div>`).join("");
+h+=shodoSummaryHTML();
+h+=`<hr class="divider"><h2>${t().indices}</h2><div class="indices-strip" id="indices"></div>`;
 h+=`<div class="summary" style="margin-top:14px"><b>${t().summary}</b> · ${Object.entries(counts).map(([k,v])=>`${t()[k]} ${v}`).join(" / ")||t().loading}<div class="muted">${t().note}</div></div>`;
 h+=`<h2 class="ov-sec">${t().signals}</h2>`;
 h+=sigGroups.length?sigGroups.map(([label,items])=>`<div class="row" style="align-items:flex-start"><span class="muted" style="flex:0 0 150px;padding-top:8px">${label}</span><span class="chip-row">${items.map(w=>`<button class="sig-chip" data-sym="${w.sym}">${w.name} <span class="${pctCls(data[w.sym].chg)}">${arrowHTML(data[w.sym].chg)}${data[w.sym].chg>=0?"+":""}${data[w.sym].chg.toFixed(1)}%</span></button>`).join("")}</span></div>`).join("")
 :`<p class="muted">${Object.keys(data).length?t().noSignals:t().loading}</p>`;
-h+=`<h2 class="ov-sec">${t().categories}</h2><div class="chip-row">${cats.map(c=>`<button class="cat-chip" data-catgo="${c}">${c} (${watch.filter(w=>w.cat===c).length})</button>`).join("")}</div>`;
+h+=`<h2 class="ov-sec">${t().categories}</h2><div class="chip-row">${cats.map(c=>`<button class="cat-chip" data-catgo="${esc(c)}">${esc(catDisplay(c))} (${watch.filter(w=>w.cat===c).length})</button>`).join("")}</div>`;
 h+=`<h2 class="ov-sec">${t().topMovers}</h2><div class="list">${movers.map(w=>{const d=data[w.sym];
 return`<div class="mover-row" data-sym="${w.sym}"><span><b>${w.name}</b> <span class="muted">${w.sym}</span></span><span class="mv ${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span></div>`}).join("")||`<p class="muted">${t().loading}</p>`}</div>`;
-if(alerts.length)h+=`<h2 class="ov-sec">${t().latestAlerts}</h2>`+alerts.slice(0,3).map(a=>`<div class="summary" style="margin:6px 0">${new Date(a.ts).toLocaleString()} · <b>${a.sym}</b> ${a.msg}</div>`).join("");
 h+=`<div class="row" style="margin-top:16px"><button id="goTiles">${t().viewWatchlist} →</button></div>`;
 app.innerHTML=h;
 document.getElementById("goTiles").onclick=()=>{filterCat="all";tab="tiles";render()};
 document.querySelectorAll("[data-catgo]").forEach(b=>b.onclick=()=>{filterCat=b.dataset.catgo;tab="tiles";render()});
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym));
+const topEl=document.getElementById("shodoTop");
+if(topEl)wireCandidateCards(topEl,shodoVisibleCandidates());
 loadIndices()}
 function render(){renderTabs();const app=document.getElementById("app");
 if(tab==="heatmap"){renderHeatmapView(app);return}
@@ -273,24 +500,352 @@ if(tab==="overview"){renderOverview(app);return}
 const cats=["all",...new Set(watch.map(w=>w.cat))];
 let h="";
 if(tab==="tiles"||tab==="list"){
-h+=`<div class="row" style="margin-top:2px"><select id="cat" aria-label="${t().category}">${cats.map(c=>`<option value="${c}" ${filterCat===c?"selected":""}>${c==="all"?t().all:c}</option>`).join("")}</select>
-<input id="addSym" class="hide-narrow" placeholder="${t().addPh}"><button id="addBtn" class="hide-narrow">${t().add}</button>
+h+=`<div class="row" style="margin-top:2px"><select id="cat" aria-label="${t().category}">${cats.map(c=>`<option value="${esc(c)}" ${filterCat===c?"selected":""}>${c==="all"?t().all:esc(catDisplay(c))}</option>`).join("")}</select>
+<input id="addSym" class="hide-narrow" placeholder="${t().addPh}"><select id="addCat" class="hide-narrow" aria-label="${t().suggestedCat}"></select><button id="addBtn" class="hide-narrow">${t().add}</button><span id="addWarn"></span>
 <select id="presetSel" class="hide-narrow"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select><button id="presetBtn" class="hide-narrow">${t().preset}</button></div>`;
 const list=watch.filter(w=>filterCat==="all"||w.cat===filterCat);
 h+=tab==="tiles"?`<div class="grid">${list.map(tileHTML).join("")}</div>`:`<div class="list">${list.map(listHTML).join("")}</div>`;
 h+=`<p class="muted">${t().note}</p>`}
-else if(tab==="screen"){const scored=watch.map(w=>{const d=data[w.sym];if(!d)return null;let sc=0;const why=[];
-if(d.s200&&d.price>d.s200&&d.rsi>=40&&d.rsi<=55){sc+=3;why.push("dip")}if(d.gc){sc+=3;why.push("MACD GC")}if(d.s200&&d.prev<d.s200&&d.price>=d.s200){sc+=3;why.push("200DMA recovery")}if(d.rsi>=70)sc-=3;
+else if(tab==="screen"){
+h+=`<div class="row" style="margin-top:2px">
+<button data-preset="shodo" class="${screenPreset==="shodo"?"active":""}">${t().shodo}</button>
+<button data-preset="dip" class="${screenPreset==="dip"?"active":""}">${t().dipPreset}</button></div>`;
+if(screenPreset==="dip"){
+const scored=watch.map(w=>{const d=data[w.sym];if(!d)return null;let sc=0;const why=[];
+if(d.s200&&d.price>d.s200&&d.rsi>=40&&d.rsi<=55){sc+=3;why.push("dip")}if(d.gc){sc+=3;why.push("macdGc")}if(d.s200&&d.prev<d.s200&&d.price>=d.s200){sc+=3;why.push("rec200")}if(d.rsi>=70)sc-=3;
 return{w,d,s:sc,why}}).filter(x=>x&&x.s>0).sort((a,b)=>b.s-a.s);
 h+=`<p class="muted" style="margin-top:2px">${t().screenNote}</p><div class="grid">${scored.map(x=>tileHTML(x.w)).join("")||"<p>—</p>"}</div>`}
+else{
+h+=`<div class="row"><button id="runShodo" ${shodoRunning?"disabled":""}>${shodoRunning?t().running:t().runScreen}</button>
+<button id="toggleWatched">${showWatched?t().hideWatched:t().showWatched}</button>
+${shodoProgress?`<span class="muted">${t().progress.replace("{done}",shodoProgress.done).replace("{total}",shodoProgress.total)}</span>`:""}
+${shodoResult?`<span class="muted">${t().lastRun}: ${new Date(shodoResult.fetchedAt).toLocaleString()}</span>`:""}</div>`;
+h+=`<p class="muted">${t().screeningNote2}</p><p class="muted">${t().proxyNote}</p>`;
+if(shodoResult){
+if(shodoResult.nasdaqFailed)h+=`<p class="muted">${t().nasdaqFailed}</p>`;
+else if(shodoResult.nasdaqCached)h+=`<p class="muted">${t().nasdaqCached}</p>`;
+h+=funnelHTML();
+const visible=shodoVisibleCandidates();
+h+=visible.length?`<div class="grid" id="shodoGrid" style="margin-top:8px">${visible.map(candidateCardHTML).join("")}</div>`
+:`<p class="muted">${t().noCandidates}</p>`}
+else if(!shodoRunning)h+=`<p class="muted">${t().notRunYet}</p>`}}
 else if(tab==="alerts")h+=alerts.length?alerts.map(a=>`<div class="summary" style="margin:6px 0">${new Date(a.ts).toLocaleString()} · <b>${a.sym}</b> ${a.msg}</div>`).join(""):`<p class="muted">${t().noAlerts}</p>`;
 app.innerHTML=h;
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{screenPreset=b.dataset.preset;localStorage.setItem("screenPreset",screenPreset);render()});
+const runBtn=document.getElementById("runShodo");if(runBtn)runBtn.onclick=()=>runShodo();
+const twBtn=document.getElementById("toggleWatched");if(twBtn)twBtn.onclick=()=>{showWatched=!showWatched;localStorage.setItem("showWatched",showWatched?"1":"0");render()};
+const gridEl=document.getElementById("shodoGrid");if(gridEl)wireCandidateCards(gridEl,shodoVisibleCandidates());
 const catEl=document.getElementById("cat");if(catEl)catEl.onchange=e=>{filterCat=e.target.value;render()};
-const addBtn=document.getElementById("addBtn");if(addBtn)addBtn.onclick=async()=>{if(await addSymbol(document.getElementById("addSym").value))render()};
+wireAddControls("addSym","addCat","addWarn");
+const addBtn=document.getElementById("addBtn");if(addBtn)addBtn.onclick=async()=>{if(await addSymbol(document.getElementById("addSym").value,document.getElementById("addCat").value))render()};
 const presetBtn=document.getElementById("presetBtn");if(presetBtn)presetBtn.onclick=()=>addPresetById(document.getElementById("presetSel").value);
 document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.spark];if(d)drawSpark(cv,d.bars)});
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym))}
 
+// ---- Early-Move Watcher screening ---------------------------------------
+// Universe: Nikkei 225 / S&P 500 (heatmap-data.js) + Nasdaq-100 (Wikipedia
+// constituents via /api/constituents). Dual S&P/Nasdaq members appear once.
+// Two lanes: uptrend (established trend, not overheated) and reversal
+// (fresh turn below/near the 200DMA). Technical gates first; market cap /
+// liquidity / fundamentals are fetched only for technical passers.
+let screenPreset=localStorage.getItem("screenPreset")||"shodo";
+let showWatched=localStorage.getItem("showWatched")==="1";
+let shodoResult=JSON.parse(localStorage.getItem("shodoResult")||"null");
+let shodoRunning=false, shodoProgress=null;
+const REASON_TXT={
+  trendAlign:{en:"MA alignment",ja:"移動平均の並び"},smaSlope:{en:"MA rising",ja:"移動平均上向き"},
+  rsiZone:{en:"RSI in zone",ja:"RSI適正圏"},macdGc:{en:"MACD GC ≤10d",ja:"MACDゴールデンクロス10日以内"},
+  volUp:{en:"Volume up",ja:"出来高増"},dev25Small:{en:"Near 25DMA",ja:"25日線近辺"},
+  quality:{en:"Quality",ja:"収益性"},cheap:{en:"Reasonable fwd PER",ja:"予想PER割安"},
+  room200:{en:"Room to 200DMA",ja:"200日線まで余地"},growth:{en:"Revenue growth",ja:"売上成長"},
+  dip:{en:"Dip",ja:"押し目"},macdTurn:{en:"MACD turn",ja:"MACD転換"},rec200:{en:"200DMA recovery",ja:"200日線回復"}};
+const reasonTxt=c=>(REASON_TXT[c]||{})[lang]||c;
+const FLAG_TXT={needCheck:{en:"Check data",ja:"要確認"},highFwdPE:{en:"High fwd PER",ja:"予想PER高"}};
+function techEval(bars){
+  const c=bars.map(b=>b.c),n=c.length;
+  if(n<210)return null;
+  const s7=sma(c,7),s25=sma(c,25),s75=sma(c,75),s200=sma(c,200);
+  const price=c[n-1],R=rsi(c);
+  const dev25=(price/s25[n-1]-1)*100,dev200=(price/s200[n-1]-1)*100;
+  const e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);
+  const hist=macd.map((v,i)=>v-sig[i]);
+  let gcDaysAgo=null;
+  for(let i=n-1;i>=Math.max(1,n-10);i--){if(macd[i-1]<=sig[i-1]&&macd[i]>sig[i]){gcDaysAgo=n-1-i;break}}
+  const bbMid=sma(c,20);
+  const sd=Math.sqrt(c.slice(n-20,n).reduce((a,x)=>a+(x-bbMid[n-1])**2,0)/20);
+  const bbPctB=sd>0?(price-(bbMid[n-1]-2*sd))/(4*sd):null;
+  const vols=bars.map(b=>b.v||0);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const volAvg20=avg(vols.slice(n-20,n));
+  const volBase=avg(vols.slice(n-25,n-5));
+  const maxVolRatio5=volBase>0?Math.max(...vols.slice(n-5))/volBase:0;
+  const volAvg5Ratio=volBase>0?avg(vols.slice(n-5))/volBase:0;
+  const turnover20=avg(bars.slice(n-20).map(b=>b.c*(b.v||0)));
+  const chg1m=(price/c[n-22]-1)*100,chg6m=(price/c[n-127]-1)*100;
+  const trendPass=price>s25[n-1]&&s25[n-1]>s75[n-1]&&s75[n-1]>s200[n-1]
+    &&s25[n-1]>s25[n-6]&&s75[n-1]>s75[n-6]&&dev25<=10&&R>=45&&R<=62;
+  const turnTechPass=price>s25[n-1]&&dev25<=12&&s7[n-1]>s25[n-1]&&s7[n-1]>s7[n-6]
+    &&gcDaysAgo!=null&&R>=45&&R<=65&&(bbPctB==null||bbPctB<=0.95)&&dev200>=-25;
+  const turnVolPass=maxVolRatio5>=1.15||volAvg5Ratio>=1.05;
+  return{price,rsi:R,dev25,dev200,chg1m,chg6m,bbPctB,gcDaysAgo,turnover20,
+    s7:s7[n-1],s25:s25[n-1],s75:s75[n-1],s200:s200[n-1],
+    s25Prev5:s25[n-6],s75Prev5:s75[n-6],s7Prev5:s7[n-6],
+    hist:hist[n-1],histPrev:hist[n-2],maxVolRatio5,volAvg5Ratio,
+    trendPass,turnTechPass,turnVolPass}}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function qualityScore(f,maxPts){
+  // Renormalized over available fields; missing fundamentals flag "check".
+  const parts=[[f.roe,0.20,8],[f.roa,0.10,6],[f.netMargin,0.20,6],[f.revGrowth,0.30,5]];
+  let got=0,avail=0;
+  for(const[v,full,pts]of parts){if(v==null)continue;avail+=pts;
+    got+=pts*(v===f.revGrowth?clamp01((v+0.10)/0.40):clamp01(v/full))}
+  return avail?got/avail*maxPts:0}
+function fwdPeScore(pe,maxPts){
+  if(pe==null||pe<=0)return 0;
+  return maxPts*clamp01((50-pe)/40)}
+function scoreTrend(m,f,turnoverFloor){
+  const align=12*clamp01(1-Math.abs(m.dev25-4)/12);
+  const gap2575=(m.s25/m.s75-1)*100,gap75200=(m.s75/m.s200-1)*100;
+  const trend=align+Math.min(9,Math.max(0,gap2575)*1.5)+Math.min(9,Math.max(0,gap75200)*0.9);
+  const entry=14*clamp01(1-Math.abs(m.rsi-52)/17)+8*clamp01(1-m.dev25/10)
+    +(m.hist>m.histPrev?8:m.hist>0?5:2);
+  const quality=qualityScore(f,25);
+  const liq=6*clamp01(Math.log10(Math.max(1,m.turnover20/turnoverFloor))/2);
+  const value=fwdPeScore(f.forwardPE,9)+liq;
+  return{total:trend+entry+quality+value,trend,entry,quality,value}}
+function scoreTurn(m,f){
+  const fresh=(m.gcDaysAgo==null?0:18-1.2*m.gcDaysAgo)
+    +6*clamp01(((m.s7/m.s7Prev5-1)*100)/3)+6*clamp01(1-Math.abs(m.dev25-4)/12);
+  const momentum=12*clamp01(1-Math.abs(m.rsi-55)/18)
+    +(m.hist>0&&m.hist>m.histPrev?8:m.hist>m.histPrev?5:2)
+    +10*clamp01((Math.max(m.maxVolRatio5,m.volAvg5Ratio)-1)/0.8);
+  const room=20*clamp01(1-Math.abs(m.dev200+6)/22);
+  const quality=qualityScore(f,12)+fwdPeScore(f.forwardPE,8);
+  return{total:fresh+momentum+room+quality,fresh,momentum,room,quality}}
+async function fetchNasdaqConstituents(){
+  try{
+    const r=await fetch("/api/constituents?index=nasdaq100");
+    const j=await r.json();
+    if(!j.constituents||j.constituents.length<50)throw new Error(j.error||"constituents");
+    try{localStorage.setItem("ndxConstituents",JSON.stringify({at:Date.now(),rows:j.constituents}))}catch(e){}
+    return{rows:j.constituents,failed:false,cached:false}
+  }catch(e){
+    try{const c=JSON.parse(localStorage.getItem("ndxConstituents")||"null");
+      if(c&&c.rows&&c.rows.length>=50&&Date.now()-c.at<7*864e5)
+        return{rows:c.rows,failed:false,cached:true}}catch(e2){}
+    return{rows:[],failed:true,cached:false}}}
+async function runShodo(){
+  if(shodoRunning)return;shodoRunning=true;shodoProgress={done:0,total:0};render();
+  try{
+    const ndx=await fetchNasdaqConstituents();
+    const uni=new Map();
+    const add=(sym,name,sector,market)=>{const u=uni.get(sym)||{sym,name,sector,markets:new Set()};
+      u.markets.add(market);if(!u.sector)u.sector=sector;uni.set(sym,u)};
+    HEATMAP_UNIVERSES.nikkei.forEach(([s,n,sec])=>add(s,n,sec,"nikkei"));
+    HEATMAP_UNIVERSES.sp500.forEach(([s,n,sec])=>add(s,n,sec,"sp500"));
+    ndx.rows.forEach(([s,n,sec])=>add(s,n,sec,"nasdaq100"));
+    const entries=[...uni.values()];
+    shodoProgress={done:0,total:entries.length};render();
+    const funnel={};
+    for(const mk of["nikkei","sp500","nasdaq100"])
+      funnel[mk]={evaluated:0,trend:{techPass:0,candidates:0,dataMissing:0,sizeLiqExcl:0},
+                  turn:{techPass:0,candidates:0,dataMissing:0,sizeLiqExcl:0,volumeExcl:0},recheckExcl:0,
+                  candidateSymbols:0};
+    const passers=[];
+    // Stage 1: batch closes via Yahoo spark (20 symbols/call, no volume).
+    // Stage 2 (below): full chart only for technical passers, for
+    // volume/turnover gates.
+    const chunks=[];
+    for(let i=0;i<entries.length;i+=20)chunks.push(entries.slice(i,i+20));
+    let cidx=0;
+    const sparkWorker=async()=>{while(cidx<chunks.length){const chunk=chunks[cidx++];
+      let spark={};
+      try{const r=await fetch(`/api/spark?symbols=${encodeURIComponent(chunk.map(u=>u.sym).join(","))}`);
+        const j=await r.json();spark=j.spark||{}}catch(e){}
+      for(const u of chunk){
+        const sp=spark[u.sym];
+        if(sp&&sp.close&&sp.close.length){
+          const bars=[];
+          sp.timestamp.forEach((ts,i)=>{if(sp.close[i]!=null)bars.push({ts,o:sp.close[i],h:sp.close[i],l:sp.close[i],c:sp.close[i],v:0})});
+          const m=techEval(bars);
+          if(m){u.m=m;u.metaName=sp.name;
+            for(const mk of u.markets){funnel[mk].evaluated++;
+              if(m.trendPass)funnel[mk].trend.techPass++;
+              if(m.turnTechPass)funnel[mk].turn.techPass++}
+            if(m.trendPass||m.turnTechPass){u.sparkTrend=m.trendPass;u.sparkTurn=m.turnTechPass;passers.push(u)}}}
+        shodoProgress.done++}
+      render()}};
+    await Promise.all(Array.from({length:6},sparkWorker));
+    // Stage 2: full bars (with volume) for passers only; re-evaluate so
+    // volume/turnover gates use real volume. Funnel techPass counts stay
+    // from stage 1.
+    let pidx=0;
+    const fullWorker=async()=>{while(pidx<passers.length){const u=passers[pidx++];
+      try{const{bars,meta}=await fetchChart(u.sym,"2y","1d");
+        const m=techEval(bars);
+        if(m){u.m=m;u.metaName=meta.longName||meta.shortName||u.metaName}}catch(e){}}};
+    await Promise.all(Array.from({length:8},fullWorker));
+    // Size / liquidity / fundamentals only for technical passers.
+    const quotes={};
+    const psyms=passers.map(u=>u.sym);
+    for(let i=0;i<psyms.length;i+=100){
+      try{const r=await fetch(`/api/quotes?symbols=${encodeURIComponent(psyms.slice(i,i+100).join(","))}`);
+        const j=await r.json();(j.quotes||[]).forEach(q=>quotes[q.symbol]=q)}catch(e){}}
+    const funds=await fetchFundamentals(psyms);
+    const candidates=[];
+    for(const u of passers){
+      const m=u.m,jp=isJP(u.sym),f=funds[u.sym]||{},q=quotes[u.sym]||{};
+      const marketCap=q.marketCap??f.marketCap??null;
+      const capFloor=jp?1e11:5e9,turnFloor=jp?3e8:2e7;
+      const lanes=[];
+      const bump=(lane,field)=>{for(const mk of u.markets)funnel[mk][lane][field]++};
+      const sizeOk=marketCap!=null&&m.turnover20>0;
+      const sizePass=sizeOk&&marketCap>=capFloor&&m.turnover20>=turnFloor;
+      if(u.sparkTrend&&!m.trendPass)for(const mk of u.markets)funnel[mk].recheckExcl++;
+      if(u.sparkTurn&&!m.turnTechPass)for(const mk of u.markets)funnel[mk].recheckExcl++;
+      if(m.trendPass){
+        if(!sizeOk)bump("trend","dataMissing");
+        else if(!sizePass)bump("trend","sizeLiqExcl");
+        else{lanes.push("trend");bump("trend","candidates")}}
+      if(m.turnTechPass){
+        if(!m.turnVolPass)bump("turn","volumeExcl");
+        else if(!sizeOk)bump("turn","dataMissing");
+        else if(!sizePass)bump("turn","sizeLiqExcl");
+        else{lanes.push("turn");bump("turn","candidates")}}
+      if(!lanes.length)continue;
+      for(const mk of u.markets)funnel[mk].candidateSymbols++;
+      const fd={roe:f.roe??null,roa:f.roa??null,netMargin:f.profitMargin??null,
+        opMargin:f.opMargin??null,forwardPE:f.forwardPE??null,revGrowth:f.revGrowth??null};
+      const laneScores={};
+      if(lanes.includes("trend"))laneScores.trend=Math.round(scoreTrend(m,fd,turnFloor).total*10)/10;
+      if(lanes.includes("turn"))laneScores.turn=Math.round(scoreTurn(m,fd).total*10)/10;
+      const reasons=[];
+      if(lanes.includes("trend"))reasons.push("trendAlign","smaSlope");
+      if(lanes.includes("turn"))reasons.push("macdGc","volUp");
+      if(m.rsi>=48&&m.rsi<=60)reasons.push("rsiZone");
+      if(m.dev25<=6)reasons.push("dev25Small");
+      if((fd.roe??0)>=0.10&&(fd.netMargin??0)>=0.10)reasons.push("quality");
+      if(fd.forwardPE!=null&&fd.forwardPE>0&&fd.forwardPE<=20)reasons.push("cheap");
+      if((fd.revGrowth??0)>=0.10)reasons.push("growth");
+      if(lanes.includes("turn")&&m.dev200<0)reasons.push("room200");
+      const flags=[];
+      if(fd.roe==null||fd.roa==null||fd.netMargin==null||fd.forwardPE==null||fd.revGrowth==null)flags.push("needCheck");
+      if(fd.forwardPE!=null&&fd.forwardPE>40)flags.push("highFwdPE");
+      const marketLabel=u.markets.has("nikkei")?"Nikkei 225"
+        :(u.markets.has("sp500")&&u.markets.has("nasdaq100"))?"S&P 500 / Nasdaq-100"
+        :u.markets.has("nasdaq100")?"Nasdaq-100":"S&P 500";
+      candidates.push({sym:u.sym,name:u.metaName||f.name||u.name,market:marketLabel,
+        markets:[...u.markets],sector:f.sector||u.sector,industry:f.industry||null,
+        price:m.price,rsi:m.rsi,dev25:m.dev25,dev200:m.dev200,chg1m:m.chg1m,chg6m:m.chg6m,
+        bbPctB:m.bbPctB,marketCap,turnover20:m.turnover20,...fd,
+        score:Math.max(...Object.values(laneScores)),lanes,laneScores,
+        reasons:[...new Set(reasons)],flags,
+        suggestedCategory:suggestCategory(u.sym,u.metaName||f.name||u.name,f.sector||u.sector,f.industry)})}
+    candidates.sort((a,b)=>b.score-a.score);
+    // Entry tracking (new / streak / first run), once per calendar day.
+    const today=new Date().toLocaleDateString("sv");
+    let st=JSON.parse(localStorage.getItem("shodoState")||"null")
+      ||{prev:{},firstSeen:{},streak:{},lastRunDate:null,everRun:false};
+    const firstRun=!st.everRun;
+    if(st.lastRunDate!==today){
+      const prev=st.prev,newPrev={},newFirst={},newStreak={};
+      for(const c of candidates){
+        newPrev[c.sym]=c.lanes;
+        if(prev[c.sym]){newStreak[c.sym]=(st.streak[c.sym]||1)+1;newFirst[c.sym]=st.firstSeen[c.sym]||today}
+        else{newStreak[c.sym]=1;newFirst[c.sym]=today}}
+      st={prev:newPrev,firstSeen:newFirst,streak:newStreak,lastRunDate:today,everRun:true};
+      localStorage.setItem("shodoState",JSON.stringify(st));
+      for(const c of candidates){c.streak=st.streak[c.sym];c.firstSeen=st.firstSeen[c.sym];
+        c.entryKind=firstRun?"first":(prev[c.sym]?"streak":"new")}}
+    else for(const c of candidates){c.streak=st.streak[c.sym]||1;c.firstSeen=st.firstSeen[c.sym]||today;
+      c.entryKind=c.streak>1?"streak":"new"}
+    shodoResult={fetchedAt:Date.now(),candidates,funnel,scanned:entries.length,
+      nasdaqFailed:ndx.failed,nasdaqCached:ndx.cached,firstRun};
+    try{localStorage.setItem("shodoResult",JSON.stringify(shodoResult))}catch(e){}
+  }finally{shodoRunning=false;shodoProgress=null;render()}}
+function shodoVisibleCandidates(){
+  if(!shodoResult)return[];
+  return shodoResult.candidates.filter(c=>showWatched||!watch.some(w=>w.sym===c.sym))}
+function entryBadge(c){
+  if(!c.entryKind)return"";
+  if(c.entryKind==="first")return`<span class="lane-badge lane-new">${t().firstRun}</span>`;
+  if(c.entryKind==="new")return`<span class="lane-badge lane-new">${t().newEntry}</span>`;
+  return`<span class="lane-badge lane-new">${t().streakN.replace("{n}",c.streak||1)}</span>`}
+function laneBadges(c){
+  return c.lanes.map(l=>`<span class="lane-badge lane-${l}">${l==="trend"?t().laneTrend:t().laneTurn}${c.laneScores&&c.laneScores[l]!=null?" "+c.laneScores[l].toFixed(1):""}</span>`).join(" ")}
+const fmtPctVal=v=>v==null?"—":(v*100).toFixed(1)+"%";
+function candidateCardHTML(c){
+  const inWatch=watch.some(w=>w.sym===c.sym);
+  const cur=c.sym.endsWith(".T")?"JPY":"USD";
+  const metric=(cap,val,cls="")=>`<div class="metric"><span class="cap">${cap}</span><span class="val ${cls}">${val}</span></div>`;
+  return`<div class="tile" data-cand="${esc(c.sym)}" tabindex="0" role="button">
+  <div class="card-head"><div class="card-id"><div class="name">${esc(c.name)}</div>
+  <div class="sym">${esc(c.sym)} · ${esc(c.market)}</div></div>
+  <div style="text-align:right"><div class="score-big">${c.score.toFixed(1)}</div><div class="cand-meta">${t().score}</div></div></div>
+  <div class="chip-row">${laneBadges(c)} ${entryBadge(c)}${inWatch?`<span class="lane-badge">${t().alreadyIn}</span>`:""}</div>
+  <div class="price-row"><span class="price">${c.price.toLocaleString(undefined,{maximumFractionDigits:2})}</span>
+  <span class="cand-meta">RSI ${c.rsi.toFixed(1)} · ${t().dev25} ${pct(c.dev25)} · ${t().dev200} ${pct(c.dev200)}</span></div>
+  <div class="cand-metrics">
+  ${metric(t().m1,pct(c.chg1m),pctCls(c.chg1m))}${metric(t().m6,pct(c.chg6m),pctCls(c.chg6m))}
+  ${metric(t().marketCap,fmtCap(c.marketCap,cur))}${metric(t().turnover20,fmtCap(c.turnover20,cur))}
+  ${metric("ROE",fmtPctVal(c.roe))}${metric(t().roa,fmtPctVal(c.roa))}
+  ${metric(t().netMargin,fmtPctVal(c.netMargin))}${metric(t().fwdPer,c.forwardPE==null?"—":c.forwardPE.toFixed(1))}
+  </div>
+  <div class="cand-meta">${esc(sectorName(c.sector||""))} · ${t().revGrowth} ${fmtPctVal(c.revGrowth)}${c.flags.length?" · "+c.flags.map(f=>FLAG_TXT[f][lang]).join(" / "):""}</div>
+  <div class="chip-row">${c.reasons.map(r=>`<span class="lane-badge">${esc(reasonTxt(r))}</span>`).join("")}</div>
+  ${inWatch?"":`<div class="add-row"><select data-candcat="${esc(c.sym)}" aria-label="${t().suggestedCat}">${catOptionsHTML(c.sym,c.suggestedCategory)}</select>
+  <button data-candadd="${esc(c.sym)}">${t().addToWatch}</button><span data-candwarn="${esc(c.sym)}">${catWarnHTML(c.sym,c.suggestedCategory)}</span></div>`}
+  </div>`}
+function wireCandidateCards(root,list){
+  root.querySelectorAll("[data-cand]").forEach(el=>{
+    const open=()=>{const c=list.find(x=>x.sym===el.dataset.cand);if(c)openCandidate(c,list)};
+    el.onclick=e=>{if(e.target.closest("select,button"))return;open()};
+    el.onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest("select,button"))open()}});
+  root.querySelectorAll("[data-candcat]").forEach(sel=>{
+    sel.onclick=e=>e.stopPropagation();
+    sel.onchange=()=>{const w=root.querySelector(`[data-candwarn="${CSS.escape(sel.dataset.candcat)}"]`);
+      if(w)w.innerHTML=catWarnHTML(sel.dataset.candcat,sel.value)}});
+  root.querySelectorAll("[data-candadd]").forEach(btn=>{
+    btn.onclick=async e=>{e.stopPropagation();
+      const sym=btn.dataset.candadd;
+      const sel=root.querySelector(`[data-candcat="${CSS.escape(sym)}"]`);
+      const c=list.find(x=>x.sym===sym);
+      if(await addSymbol(sym,sel?sel.value:undefined,c?c.name:undefined))render()}})}
+function funnelHTML(){
+  if(!shodoResult)return"";
+  const f=shodoResult.funnel;
+  const line=(label,mk)=>{const x=f[mk];if(!x)return"";
+    return`${label}: ${t().evaluated} ${x.evaluated} · ${t().laneTrend} ${t().techPass} ${x.trend.techPass} → ${t().candidates} ${x.trend.candidates}`
+    +` · ${t().laneTurn} ${t().techPass} ${x.turn.techPass} → ${t().candidates} ${x.turn.candidates}`
+    +` (${t().dataMissing} ${x.trend.dataMissing+x.turn.dataMissing} / ${t().sizeLiqExcl} ${x.trend.sizeLiqExcl+x.turn.sizeLiqExcl} / ${t().volumeExcl} ${x.turn.volumeExcl}${x.recheckExcl?` / recheck ${x.recheckExcl}`:""})`};
+  return`<div class="funnel">${line(t().nikkei,"nikkei")}<br>${line(t().sp500,"sp500")}<br>${line("Nasdaq-100","nasdaq100")}</div>`}
+function shodoSummaryHTML(){
+  let h=`<h2 class="ov-sec" style="margin-top:4px">${t().shodo}</h2>`;
+  if(!shodoResult){
+    h+=`<p class="muted">${t().notRunYet}</p>`;
+    return h}
+  const cands=shodoResult.candidates;
+  const jp=cands.filter(c=>c.markets.includes("nikkei")).length;
+  const us=cands.filter(c=>c.markets.includes("sp500")).length;
+  const nd=cands.filter(c=>c.markets.includes("nasdaq100")).length;
+  const newCount=cands.filter(c=>c.entryKind==="new").length;
+  h+=`<div class="shodo-head"><span class="counts">🇯🇵 ${t().nikkei} <b>${jp}</b> · 🇺🇸 ${t().sp500} <b>${us}</b> · 🇺🇸 Nasdaq-100 <b>${nd}</b>`
+    +(newCount?` · ${t().newEntry} <b>${newCount}</b>`:"")
+    +`</span><span class="muted">${t().lastRun}: ${new Date(shodoResult.fetchedAt).toLocaleString()}</span></div>`;
+  if(shodoResult.nasdaqFailed)h+=`<p class="muted">${t().nasdaqFailed}</p>`;
+  else if(shodoResult.nasdaqCached)h+=`<p class="muted">${t().nasdaqCached}</p>`;
+  const visible=shodoVisibleCandidates();
+  if(!visible.length){h+=`<p class="muted">${t().noCandidates}</p>`;return h}
+  // Top 6 with market balance: up to 2 per market group, then fill by score.
+  const groups=[visible.filter(c=>c.markets.includes("nikkei")),
+    visible.filter(c=>c.markets.includes("sp500")),
+    visible.filter(c=>c.markets.includes("nasdaq100")&&!c.markets.includes("sp500"))];
+  const picked=[];
+  for(const g of groups)for(const c of g.slice(0,2))if(!picked.includes(c))picked.push(c);
+  for(const c of visible){if(picked.length>=6)break;if(!picked.includes(c))picked.push(c)}
+  const top=picked.slice(0,6).sort((a,b)=>b.score-a.score);
+  h+=`<div class="grid" id="shodoTop" style="margin-top:6px">${top.map(candidateCardHTML).join("")}</div>`;
+  return h}
 const SECTOR_EN={"水産":"Fisheries","鉱業":"Mining","建設":"Construction","食品":"Foods","繊維":"Textiles","パルプ・紙":"Pulp & Paper","化学":"Chemicals","医薬品":"Pharmaceuticals","石油":"Oil","ゴム":"Rubber","窯業":"Ceramics","鉄鋼":"Steel","非鉄金属製品":"Nonferrous Metals","機械":"Machinery","電気機器":"Electric Appliances","造船":"Shipbuilding","自動車":"Automobiles","精密機器":"Precision Instruments","その他製造":"Other Manufacturing","商社":"Trading Companies","小売業":"Retail","銀行":"Banks","証券":"Securities","保険":"Insurance","その他金融":"Other Financials","不動産":"Real Estate","鉄道・バス":"Railways & Buses","陸運":"Land Transport","海運":"Marine Transport","空運":"Air Transport","情報・通信":"Information & Communication","電力":"Electric Power","ガス":"Gas","サービス":"Services"};
 const SECTOR_JA={"Information Technology":"情報技術","Health Care":"ヘルスケア","Financials":"金融","Consumer Discretionary":"一般消費財","Communication Services":"コミュニケーション","Industrials":"資本財","Consumer Staples":"生活必需品","Energy":"エネルギー","Utilities":"公益事業","Real Estate":"不動産","Materials":"素材"};
 const sectorName=s=>lang==="ja"?(SECTOR_JA[s]||s):(SECTOR_EN[s]||s);
@@ -495,32 +1050,86 @@ else lastTap={t:now,x:e.clientX,y:e.clientY}}
 drag=null}};
 wrap.addEventListener("pointerup",onUp);wrap.addEventListener("pointercancel",onUp)}
 window.addEventListener("resize",()=>{if(chartState&&document.getElementById("modal").classList.contains("open"))drawChartPanes()});
-async function openChart(sym,isIndex=false,timeframe="1d"){const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");modal.classList.add("open");
-const{bars}=await fetchChart(sym,timeframe==="1wk"?"10y":"2y",timeframe);const d=analyze(bars);
-const span=Math.min(chartDefaultSpan(timeframe),bars.length);
-chartState={sym,tf:timeframe,bars,series:chartSeries(bars,timeframe),start:bars.length-span,end:bars.length};
-sheet.innerHTML=`<div class="row"><b style="font-size:18px">${sym}</b>${chipHTML(d)}
-<button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
-<span class="muted">RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span><button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
-<div class="chart-controls">${CHART_PRESETS[timeframe].map(([label,n])=>`<button data-range="${n}">${label}</button>`).join("")}<button data-range="0">${t().rangeAll}</button>
-<button id="chartZoomOut" aria-label="${t().zoomOut}" title="${t().zoomOut}">−</button><button id="chartZoomIn" aria-label="${t().zoomIn}" title="${t().zoomIn}">+</button><button id="chartZoomReset" aria-label="${t().zoomReset}" title="${t().zoomReset}">⤢</button>
-<span class="chart-range" id="chartRange"></span><span class="chart-hint hide-narrow">${t().chartHint}</span></div>
-<div class="chart-wrap" id="chartWrap"><canvas id="mainChart" height="420"></canvas><canvas id="volChart" height="90"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas></div>
-<div id="fund" class="muted">${t().fund}: …</div>
-${isIndex?"":`<div class="row"><textarea id="memo" rows="2" style="flex:1" placeholder="${t().memo}">${memos[sym]||""}</textarea>
-<input id="tagIn" placeholder="${t().tags}" value="${tags[sym]||""}"><button id="saveMemo">${t().save}</button><button id="rmBtn">${t().remove}</button></div>`}`;
-drawChartPanes();setupChartGestures(document.getElementById("chartWrap"));
-document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>setChartRange(+b.dataset.range));
-document.getElementById("chartZoomIn").onclick=()=>zoomChartAt(1,1/1.5);
-document.getElementById("chartZoomOut").onclick=()=>zoomChartAt(1,1.5);
-document.getElementById("chartZoomReset").onclick=()=>resetChartWindow();
-document.getElementById("closeBtn").onclick=()=>modal.classList.remove("open");
-document.getElementById("tf-d").onclick=()=>openChart(sym,isIndex,"1d");document.getElementById("tf-w").onclick=()=>openChart(sym,isIndex,"1wk");
-if(!isIndex){document.getElementById("saveMemo").onclick=()=>{memos[sym]=document.getElementById("memo").value;tags[sym]=document.getElementById("tagIn").value;save();render()};
-document.getElementById("rmBtn").onclick=()=>{watch=watch.filter(w=>w.sym!==sym);save();modal.classList.remove("open");render()}}
-try{const f=await(await fetch(`/api/quote?symbol=${encodeURIComponent(sym)}`)).json();const el=document.getElementById("fund");
-const g=(o,k)=>o&&o[k]!=null?Number(o[k]).toFixed(2):"—";const q=f.quoteSummary&&f.quoteSummary.result&&f.quoteSummary.result[0];
-el.textContent=q?`${t().fund}: ${t().per} ${g(q.summaryDetail,"trailingPE")} · ${t().pbr} ${g(q.defaultKeyStatistics,"priceToBook")} · ${t().roe} ${g(q.financialData,"returnOnEquity")} · ${t().div} ${g(q.summaryDetail,"dividendYield")}`:`${t().fund}: —`}catch(e){}}
+function openCandidate(c,list){openChart(c.sym,{candidate:c,list})}
+async function openChart(sym,opts={},timeframe="1d"){
+  if(typeof opts==="boolean")opts={isIndex:opts};
+  const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");
+  modal.classList.add("open");
+  let bars,meta;
+  try{({bars,meta}=await fetchChart(sym,timeframe==="1wk"?"10y":"2y",timeframe))}
+  catch(e){sheet.innerHTML=`<div class="row"><b>${esc(sym)}</b><button id="closeBtn" style="margin-left:auto">${t().close}</button></div><p class="muted">${esc(t().notFound.replace("{sym}",sym))}</p>`;
+    document.getElementById("closeBtn").onclick=()=>modal.classList.remove("open");return}
+  const d=analyze(bars);
+  const span=Math.min(chartDefaultSpan(timeframe),bars.length);
+  chartState={sym,tf:timeframe,bars,series:chartSeries(bars,timeframe),start:bars.length-span,end:bars.length};
+  const wItem=watch.find(w=>w.sym===sym);
+  const cand=opts.candidate||null;
+  const name=(wItem&&wItem.name)||(cand&&cand.name)||meta.longName||meta.shortName||sym;
+  const list=opts.list||null;
+  const li=list?list.findIndex(c=>c.sym===sym):-1;
+  const bbLine=d.bbPctB==null?"":`BB %B ${d.bbPctB.toFixed(2)}${d.bandWalkDays>=1?`（${t().bbWalk.replace("{n}",d.bandWalkDays)}・${d.bbPctB>=1?t().bbBreak:t().bbAlong}）`:""}`;
+  sheet.innerHTML=`<div class="row" style="align-items:center">
+  <span class="chart-title"><span class="nm" title="${esc(name)}">${esc(name)}</span>${chipHTML(d)}
+  <span class="sym">${esc(sym)}</span>${!wItem&&!opts.isIndex?`<span class="lane-badge lane-new">${t().notRegistered} · ${t().screenCandidate}</span>`:""}</span>
+  ${list&&li>=0?`<button id="candPrev" ${li===0?"disabled":""}>← ${t().prev}</button><button id="candNext" ${li>=list.length-1?"disabled":""}>${t().next} →</button>`:""}
+  <button id="tf-d" class="${timeframe==="1d"?"active":""}">${t().daily}</button><button id="tf-w" class="${timeframe==="1wk"?"active":""}">${t().weekly}</button>
+  <button id="closeBtn" style="margin-left:auto">${t().close}</button></div>
+  <div class="row" style="margin:2px 0"><span class="muted">${t().price} ${d.price.toLocaleString(undefined,{maximumFractionDigits:2})}
+  <span class="${pctCls(d.chg)}">${arrowHTML(d.chg)}${d.chg>=0?"+":""}${d.chg.toFixed(2)}%</span>
+  · RSI ${d.rsi.toFixed(1)}${d.volRatio!=null?" · "+t().volume+" "+fmtVol(d.volume)+" ("+ratioHTML(d.volRatio)+")":""}</span>
+  ${bbLine?`<span class="bb-line" title="${esc(t().bbDef)}">${bbLine}</span>`:""}</div>
+  ${cand?`<div class="row" style="margin:2px 0"><span class="chip-row">${laneBadges(cand)} ${entryBadge(cand)}</span>
+  <span class="muted">${t().score} ${cand.score.toFixed(1)} · ${esc(cand.market)} · ${t().reasons}: ${cand.reasons.map(reasonTxt).join(" / ")}</span></div>`:""}
+  <div class="chart-controls">${CHART_PRESETS[timeframe].map(([label,n])=>`<button data-range="${n}">${label}</button>`).join("")}<button data-range="0">${t().rangeAll}</button>
+  <button id="chartZoomOut" aria-label="${t().zoomOut}" title="${t().zoomOut}">−</button><button id="chartZoomIn" aria-label="${t().zoomIn}" title="${t().zoomIn}">+</button><button id="chartZoomReset" aria-label="${t().zoomReset}" title="${t().zoomReset}">⤢</button>
+  <span class="chart-range" id="chartRange"></span><span class="chart-hint hide-narrow">${t().chartHint}</span></div>
+  <div class="chart-wrap" id="chartWrap"><canvas id="mainChart" height="420"></canvas><canvas id="volChart" height="90"></canvas><canvas id="macdChart" height="120"></canvas><canvas id="rsiChart" height="120"></canvas></div>
+  <p class="muted" style="margin:6px 0 0">${t().bbDef}</p>
+  <div id="fund" class="muted">${t().fund}: …</div>
+  ${opts.isIndex?"":wItem?`<div class="add-row"><label class="muted">${t().category}</label>
+  <select id="chartCat" aria-label="${t().category}">${catOptionsHTML(sym,wItem.cat)}</select><span id="chartCatWarn"></span></div>
+  <div class="row"><textarea id="memo" rows="2" style="flex:1" placeholder="${t().memo}">${esc(memos[sym]||"")}</textarea>
+  <input id="tagIn" placeholder="${t().tags}" value="${esc(tags[sym]||"")}"><button id="saveMemo">${t().save}</button><button id="rmBtn">${t().remove}</button></div>`
+  :`<div class="add-row"><label class="muted">${t().suggestedCat}</label>
+  <select id="chartCat" aria-label="${t().suggestedCat}">${catOptionsHTML(sym,cand?cand.suggestedCategory:suggestCategory(sym,name,cand?cand.sector:null,cand?cand.industry:null))}</select>
+  <button id="chartAdd">${t().addToWatch}</button><span id="chartCatWarn"></span></div>`}`;
+  drawChartPanes();setupChartGestures(document.getElementById("chartWrap"));
+  document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>setChartRange(+b.dataset.range));
+  document.getElementById("chartZoomIn").onclick=()=>zoomChartAt(1,1/1.5);
+  document.getElementById("chartZoomOut").onclick=()=>zoomChartAt(1,1.5);
+  document.getElementById("chartZoomReset").onclick=()=>resetChartWindow();
+  document.getElementById("closeBtn").onclick=()=>modal.classList.remove("open");
+  document.getElementById("tf-d").onclick=()=>openChart(sym,opts,"1d");
+  document.getElementById("tf-w").onclick=()=>openChart(sym,opts,"1wk");
+  if(list&&li>=0){
+    const pv=document.getElementById("candPrev"),nx=document.getElementById("candNext");
+    if(pv)pv.onclick=()=>{if(li>0)openCandidate(list[li-1],list)};
+    if(nx)nx.onclick=()=>{if(li<list.length-1)openCandidate(list[li+1],list)}}
+  const catSel=document.getElementById("chartCat");
+  if(catSel){
+    const warnEl=document.getElementById("chartCatWarn");
+    const showWarn=()=>{if(warnEl)warnEl.innerHTML=catWarnHTML(sym,catSel.value)};
+    showWarn();
+    catSel.onchange=()=>{
+      showWarn();
+      const wi=watch.find(w=>w.sym===sym);
+      if(wi&&wi.cat!==catSel.value){wi.cat=catSel.value;save();render();
+        toast(t().addedTo.replace("{name}",name+" ("+sym+")").replace("{cat}",catDisplay(catSel.value)))}}}
+  const addBtn2=document.getElementById("chartAdd");
+  if(addBtn2)addBtn2.onclick=async()=>{
+    if(await addSymbol(sym,catSel?catSel.value:undefined,name)){
+      render();openChart(sym,opts,timeframe)}};
+  if(wItem){
+    document.getElementById("saveMemo").onclick=()=>{memos[sym]=document.getElementById("memo").value;
+      tags[sym]=document.getElementById("tagIn").value;save();render();toast(t().saved)};
+    document.getElementById("rmBtn").onclick=()=>{watch=watch.filter(w=>w.sym!==sym);save();
+      modal.classList.remove("open");render();toast(t().removed.replace("{name}",name+" ("+sym+")"))}}
+  try{const f=(await fetchFundamentals([sym]))[sym]||{};
+    const el=document.getElementById("fund");if(!el)return;
+    const num=(v,dec=2)=>v==null?"—":Number(v).toFixed(dec);
+    el.textContent=f.sector||f.forwardPE!=null
+      ?`${t().fund}: ${t().per} ${num(f.trailingPE)} · ${t().fwdPer} ${num(f.forwardPE)} · ${t().pbr} ${num(f.priceToBook)} · ${t().roe} ${fmtPctVal(f.roe)} · ${t().roa} ${fmtPctVal(f.roa)} · ${t().netMargin} ${fmtPctVal(f.profitMargin)} · ${t().opMargin} ${fmtPctVal(f.opMargin)} · ${t().revGrowth} ${fmtPctVal(f.revGrowth)} · ${t().div} ${fmtPctVal(f.divYield)}${f.sector?" · "+sectorName(f.sector):""}${f.industry?" / "+f.industry:""}`
+      :`${t().fund}: —`}catch(e){}}
 function drawMain(cv,st,start,end){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=840;
 const view=st.bars.slice(start,end),off=start,S=st.series;
 const profW=140,pw=W-profW;let mn=Math.min(...view.map(b=>b.l)),mx=Math.max(...view.map(b=>b.h));const pad=(mx-mn)*0.05||1;mn-=pad;mx+=pad;
