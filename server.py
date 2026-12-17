@@ -88,6 +88,8 @@ def fetch_fundamentals(symbols):
         ks = q.get("defaultKeyStatistics") or {}
         fd = q.get("financialData") or {}
         pr = q.get("price") or {}
+        market_cap = _raw(pr.get("marketCap"))
+        fcf = _raw(fd.get("freeCashflow"))
         return {
             "symbol": sym,
             "name": pr.get("longName") or pr.get("shortName"),
@@ -96,13 +98,20 @@ def fetch_fundamentals(symbols):
             "forwardPE": _raw(sd.get("forwardPE")),
             "trailingPE": _raw(sd.get("trailingPE")),
             "priceToBook": _raw(ks.get("priceToBook")),
+            "psr": _raw(sd.get("priceToSalesTrailing12Months")),
+            "evEbitda": _raw(ks.get("enterpriseToEbitda")),
+            # FCF yield = free cash flow / market cap (either may be missing)
+            "fcfYield": (fcf / market_cap) if (fcf is not None and market_cap) else None,
             "roe": _raw(fd.get("returnOnEquity")),
             "roa": _raw(fd.get("returnOnAssets")),
             "opMargin": _raw(fd.get("operatingMargins")),
             "profitMargin": _raw(ks.get("profitMargins")),
             "revGrowth": _raw(fd.get("revenueGrowth")),
             "divYield": _raw(sd.get("dividendYield")),
-            "marketCap": _raw(pr.get("marketCap")),
+            "targetPrice": _raw(fd.get("targetMeanPrice")),
+            "analystCount": _raw(fd.get("numberOfAnalystOpinions")),
+            "recommendation": fd.get("recommendationKey"),
+            "marketCap": market_cap,
             "currency": pr.get("currency"),
         }
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
