@@ -18,6 +18,7 @@ Responsive for phone portrait, foldable unfolded width, and PC.
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - Theme presets (Semiconductors, Defense & Space, Cybersecurity, AI & Cloud, Dividend & Value, Japan Large Cap): one click adds ~10 representative JP/US symbols incl. a sector ETF into a category named after the preset; duplicates are skipped and everything stays freely editable
 - English / Japanese UI, switcher in the header (default English)
+- Dark / light mode toggle in the header (☾/☀): follows `prefers-color-scheme` initially, choice persists in localStorage; green = up/good and red = down/danger in both themes
 
 ## Screenshots
 
@@ -101,6 +102,7 @@ MIT
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - テーマプリセット（半導体／防衛・宇宙／セキュリティ／AI・クラウド／配当・バリュー／日本大型株）：代表銘柄約10（セクターETF含む）をワンクリックでプリセット名のカテゴリへ追加。重複はスキップし、追加後は自由に編集・削除可能
 - 英語／日本語UI（ヘッダーで切替、デフォルト英語）
+- ダーク／ライトモード切替（ヘッダーの☾/☀）：初期値はOS設定（prefers-color-scheme）に従い、選択はlocalStorageに保存。どちらのテーマでも上昇・良い＝緑、下落・危険＝赤
 
 ## スクリーンショット
 

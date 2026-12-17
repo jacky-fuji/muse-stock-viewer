@@ -2,8 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muse Stock Viewer</title>
+<script>(function(){var th=localStorage.getItem("theme");if(!th)th=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=th})()</script>
 <style>
-:root{--bg:#0f1419;--card:#1a222c;--text:#e6edf3;--muted:#8b98a5;--green:#22c55e;--red:#ef4444;--neutral:#64748b;--accent:#3b82f6;--border:#2a3542}
+:root{--bg:#0f1419;--card:#1a222c;--text:#e6edf3;--muted:#8b98a5;--green:#22c55e;--red:#ef4444;--neutral:#64748b;--accent:#3b82f6;--border:#2a3542;--grid:#475569;--overlay:rgba(0,0,0,.7);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f8fa;--card:#ffffff;--text:#1f2328;--muted:#59636e;--green:#16a34a;--red:#dc2626;--neutral:#64748b;--accent:#2563eb;--border:#d1d9e0;--grid:#b6c2cf;--overlay:rgba(31,35,40,.45);color-scheme:light}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
 header{position:sticky;top:0;background:var(--bg);z-index:10;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h1{font-size:18px;margin:0 12px 0 0}nav{display:flex;gap:6px;flex-wrap:wrap}
@@ -22,21 +24,23 @@ main{padding:14px;max-width:1600px;margin:0 auto}h2{font-size:16px;margin:18px 0
 canvas{width:100%;display:block}.summary{background:var(--card);border-radius:12px;padding:12px 16px}
 input,select,textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:40px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}td:first-child,th:first-child{text-align:left}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:20;overflow:auto}
+.modal{position:fixed;inset:0;background:var(--overlay);display:none;z-index:20;overflow:auto}
 .modal.open{display:block}.sheet{background:var(--bg);margin:20px auto;max-width:1100px;border-radius:14px;padding:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.muted{color:var(--muted);font-size:13px}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs"></nav>
-<div class="lang"><button id="lang-en">EN</button><button id="lang-ja">日本語</button></div></header>
+<div class="lang"><button id="themeBtn" aria-label="Toggle dark / light mode">☾</button><button id="lang-en">EN</button><button id="lang-ja">日本語</button></div></header>
 <main id="app"></main>
 <footer style="padding:14px;text-align:center" class="muted">Muse Stock Viewer · <a href="https://buymeacoffee.com/jackyfuji" target="_blank" rel="noopener" style="color:var(--muted)">If this helped, coffee is appreciated ☕</a></footer>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ"}};
 let lang=localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
+const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const GREEN=()=>cssVar("--green"),RED=()=>cssVar("--red"),GRID=()=>cssVar("--grid"),MUTED=()=>cssVar("--muted");
 const DEFAULTS=[
 ["AAPL","Apple","US Mega Tech"],["MSFT","Microsoft","US Mega Tech"],["NVDA","NVIDIA","US Mega Tech"],["AMZN","Amazon","US Mega Tech"],["GOOGL","Alphabet","US Mega Tech"],["META","Meta Platforms","US Mega Tech"],["TSLA","Tesla","US Mega Tech"],
 ["7203.T","Toyota Motor","JP Large Cap"],["6758.T","Sony Group","JP Large Cap"],["9984.T","SoftBank Group","JP Large Cap"],["8306.T","MUFG","JP Large Cap"],["6861.T","Keyence","JP Large Cap"],["7974.T","Nintendo","JP Large Cap"],
@@ -66,13 +70,15 @@ let label="neutral";if(R>=70)label="overheated";else if(R<=30)label="oversold";e
 return{price,prev:c[c.length-2],chg:(price/c[c.length-2]-1)*100,rsi:R,s25:s25.at(-1),s75:s75.at(-1),s200:s200.at(-1),label,gc,dc,bars}}
 function chipClass(l){return l==="uptrend"?"up":l==="overheated"||l==="watch"?"down":"neu"}
 function drawSpark(cv,bars){const ctx=cv.getContext("2d");const w=cv.width=cv.clientWidth*2,h=cv.height=140;const c=bars.slice(-90).map(b=>b.c);const mn=Math.min(...c),mx=Math.max(...c);
-ctx.strokeStyle=c.at(-1)>=c[0]?"#22c55e":"#ef4444";ctx.lineWidth=3;ctx.beginPath();
+ctx.strokeStyle=c.at(-1)>=c[0]?GREEN():RED();ctx.lineWidth=3;ctx.beginPath();
 c.forEach((v,i)=>{const x=i/(c.length-1)*w,y=h-8-(v-mn)/(mx-mn||1)*(h-16);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
 async function loadAll(){await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
 watch.forEach(w=>{const d=data[w.sym];if(!d)return;if(prevLabels[w.sym]&&prevLabels[w.sym]!==d.label)alerts.unshift({ts:Date.now(),sym:w.sym,msg:`${prevLabels[w.sym]} → ${d.label}`});prevLabels[w.sym]=d.label});save();render()}
 function renderTabs(){document.getElementById("tabs").innerHTML=["tiles","list","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
-document.getElementById("lang-en").className=lang==="en"?"active":"";document.getElementById("lang-ja").className=lang==="ja"?"active":"";document.documentElement.lang=lang}
+document.getElementById("lang-en").className=lang==="en"?"active":"";document.getElementById("lang-ja").className=lang==="ja"?"active":"";document.documentElement.lang=lang;syncThemeBtn()}
+function syncThemeBtn(){const th=document.documentElement.dataset.theme;const b=document.getElementById("themeBtn");b.textContent=th==="light"?"☀":"☾";b.title=t().theme+" ("+th+")"}
+document.getElementById("themeBtn").onclick=()=>{const th=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=th;localStorage.setItem("theme",th);syncThemeBtn();render()};
 document.getElementById("lang-en").onclick=()=>{lang="en";localStorage.setItem("lang",lang);render()};
 document.getElementById("lang-ja").onclick=()=>{lang="ja";localStorage.setItem("lang",lang);render()};
 function tileHTML(w){const d=data[w.sym];if(!d)return`<div class="tile"><div class="sym">${w.sym}</div><div class="muted">…</div></div>`;
@@ -134,7 +140,7 @@ const bb=sma(c,20),sd=c.map((_,i)=>i<19?null:Math.sqrt(c.slice(i-19,i+1).reduce(
 const profW=140,pw=W-profW;let mn=Math.min(...view.map(b=>b.l)),mx=Math.max(...view.map(b=>b.h));const pad=(mx-mn)*0.05;mn-=pad;mx+=pad;
 const X=i=>i/(view.length-1)*pw,Y=v=>H-(v-mn)/(mx-mn)*H;
 const bw=Math.max(2,pw/view.length*0.6);
-view.forEach((b,i)=>{ctx.strokeStyle=ctx.fillStyle=b.c>=b.o?"#22c55e":"#ef4444";ctx.beginPath();ctx.moveTo(X(i),Y(b.h));ctx.lineTo(X(i),Y(b.l));ctx.stroke();
+view.forEach((b,i)=>{ctx.strokeStyle=ctx.fillStyle=b.c>=b.o?GREEN():RED();ctx.beginPath();ctx.moveTo(X(i),Y(b.h));ctx.lineTo(X(i),Y(b.l));ctx.stroke();
 ctx.fillRect(X(i)-bw/2,Y(Math.max(b.o,b.c)),bw,Math.max(2,Math.abs(Y(b.o)-Y(b.c))))});
 const line=(arr,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();let started=false;
 view.forEach((b,i)=>{const v=arr[off+i];if(v==null)return;started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});ctx.stroke()};
@@ -148,17 +154,17 @@ prof.forEach((v,i)=>{const y=H-(i+1)/buckets*H;ctx.fillRect(pw+4,y,(v/pmax)*(pro
 function drawMACD(cv,bars){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=240;const c=bars.map(b=>b.c);
 const e12=ema(c,12),e26=ema(c,26),macd=c.map((_,i)=>e12[i]-e26[i]),sig=ema(macd,9);const view=macd.slice(-250),vs=sig.slice(-250);
 const mx=Math.max(...view.map(Math.abs),...vs.map(Math.abs))||1;const X=i=>i/(view.length-1)*W,Y=v=>H/2-v/mx*(H/2-6);
-ctx.strokeStyle="#475569";ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
-view.forEach((v,i)=>{ctx.fillStyle=v-vs[i]>=0?"#22c55e":"#ef4444";ctx.fillRect(X(i)-2,Y(Math.max(0,v-vs[i])),4,Math.abs(Y(v-vs[i])-H/2))});
+ctx.strokeStyle=GRID();ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+view.forEach((v,i)=>{ctx.fillStyle=v-vs[i]>=0?GREEN():RED();ctx.fillRect(X(i)-2,Y(Math.max(0,v-vs[i])),4,Math.abs(Y(v-vs[i])-H/2))});
 const line=(arr,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke()};
-line(view,"#3b82f6");line(vs,"#f59e0b");ctx.fillStyle="#8b98a5";ctx.font="24px sans-serif";ctx.fillText("MACD",8,28)}
+line(view,"#3b82f6");line(vs,"#f59e0b");ctx.fillStyle=MUTED();ctx.font="24px sans-serif";ctx.fillText("MACD",8,28)}
 function drawRSI(cv,bars){const ctx=cv.getContext("2d");const W=cv.width=cv.clientWidth*2,H=cv.height=240;const c=bars.map(b=>b.c);
 const arr=c.map((_,i)=>i<15?null:rsi(c.slice(0,i+1)));const view=arr.slice(-250);
 const X=i=>i/(view.length-1)*W,Y=v=>H-v/100*H;
-ctx.strokeStyle="#475569";[30,70].forEach(v=>{ctx.beginPath();ctx.moveTo(0,Y(v));ctx.lineTo(W,Y(v));ctx.stroke()});
+ctx.strokeStyle=GRID();[30,70].forEach(v=>{ctx.beginPath();ctx.moveTo(0,Y(v));ctx.lineTo(W,Y(v));ctx.stroke()});
 ctx.strokeStyle="#a855f7";ctx.lineWidth=2;ctx.beginPath();let st=false;
 view.forEach((v,i)=>{if(v==null)return;st?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));st=true});ctx.stroke();
-ctx.fillStyle="#8b98a5";ctx.font="24px sans-serif";ctx.fillText("RSI",8,28)}
+ctx.fillStyle=MUTED();ctx.font="24px sans-serif";ctx.fillText("RSI",8,28)}
 document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("open")};
 render();loadAll();
 </script></body></html>

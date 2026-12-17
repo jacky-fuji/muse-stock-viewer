@@ -8,7 +8,7 @@ please update this spec in the same commit.
 
 ## 1. Product shape
 
-- Single-page, dark-theme stock watch dashboard. **Japanese (.T) and US
+- Single-page stock watch dashboard with dark / light themes. **Japanese (.T) and US
   symbols only.**
 - Zero-dependency: Python 3.8+ stdlib server (`server.py`, default port
   8765, `PORT` env override) serving one static file `public/index.html`
@@ -18,10 +18,16 @@ please update this spec in the same commit.
   `GET /api/quote?symbol=` for fundamentals. Symbol regex
   `^[A-Za-z0-9.\-^=]{1,15}$`; ranges `3mo|6mo|1y|2y|5y|10y`;
   intervals `1d|1wk`.
-- User state (watchlist, memos, tags, alerts, previous labels, language)
+- User state (watchlist, memos, tags, alerts, previous labels, language, theme)
   lives only in browser `localStorage`. Nothing is sent anywhere else.
 - UI languages: English (default) and Japanese, switcher always visible in
   the header top-right (`EN` / `日本語` buttons).
+- Theme: dark / light toggle button (☾ in dark, ☀ in light) in the header,
+  immediately left of the language switcher. Initial theme follows
+  `prefers-color-scheme`; toggling persists `theme` in localStorage.
+  Applied as `data-theme` on `<html>` by an inline head script (no flash).
+  Canvas chart colors are read from the CSS variables at draw time, so
+  sparklines/candles/MACD histogram follow the theme; toggling re-renders.
 
 ## 2. Color system (exact hex values)
 
@@ -40,7 +46,28 @@ please update this spec in the same commit.
 | MA mid | `#3b82f6` | MA75 daily / MA26 weekly |
 | MA long | `#a855f7` | MA200 daily / MA52 weekly; RSI line |
 | Bollinger | `#94a3b8` | ±2σ bands |
-| Axis | `#475569` | MACD zero line, RSI 30/70 lines |
+| Axis (`--grid`) | `#475569` | MACD zero line, RSI 30/70 lines |
+| `--overlay` | `rgba(0,0,0,.7)` | chart modal backdrop |
+
+Light theme (`:root[data-theme="light"]`, `color-scheme: light`; dark is
+`color-scheme: dark`):
+
+| Token | Dark | Light |
+|---|---|---|
+| `--bg` | `#0f1419` | `#f6f8fa` |
+| `--card` | `#1a222c` | `#ffffff` |
+| `--text` | `#e6edf3` | `#1f2328` |
+| `--muted` | `#8b98a5` | `#59636e` |
+| `--green` | `#22c55e` | `#16a34a` |
+| `--red` | `#ef4444` | `#dc2626` |
+| `--neutral` | `#64748b` | `#64748b` |
+| `--accent` | `#3b82f6` | `#2563eb` |
+| `--border` | `#2a3542` | `#d1d9e0` |
+| `--grid` | `#475569` | `#b6c2cf` |
+| `--overlay` | `rgba(0,0,0,.7)` | `rgba(31,35,40,.45)` |
+
+Green/red are slightly deepened in light mode for contrast on white;
+the meaning never changes.
 
 **Color rule (non-negotiable): green = up/good, red = down/danger,
 slate = neutral.** Never invert (e.g. Japanese-market red-up convention is
