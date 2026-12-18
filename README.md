@@ -14,7 +14,7 @@ borders, outline label badges, monospace tabular numbers, neutral charcoal
 dark theme with matte green/red.
 
 ## Features
-- Overview tab (default): latest alerts (when any) → Early-Move Watcher summary (candidate counts by market, new entries, last run, top 6 candidates with market balance) → divider → wrapping market-indices grid (no horizontal scrolling) → label summary → signals (MACD crosses / RSI extremes) → categories → top movers — the watchlist itself lives in Tiles/List so each page stays short
+- Overview tab (default): latest alerts (when any) → Early-Move Watcher summary (candidate counts by market, new entries, last run, top 6 candidates with market balance) → divider → wrapping market-indices grid (no horizontal scrolling) → label summary → signals (10-session events: MACD crosses, SMA25/SMA200 reclaim, RSI extremes) → categories → top movers — the watchlist itself lives in Tiles/List so each page stays short
 - Morning Paper tab （朝刊）: a newspaper-style daily edition (serif masthead
   in one line with the date, e.g. "Morning Paper Fri, Dec 18, 2026", hairline rules, 3 columns on PC / 1 column
   on phones, cream paper in light mode and ink-dark paper in dark mode, green
@@ -33,7 +33,8 @@ dark theme with matte green/red.
   e.g. "Write today's Morning Paper edition JSON for Muse Stock Viewer:
   headline, lead, indices, label distribution, signals, watcher new entries,
   categories, and linked news. Mechanical states only, not advice."
-- Tile grid (6px gap) with mini charts and outline label badges at the top-right (Uptrend / Watch / Overheated / Oversold; only Overheated keeps a light red fill); tiles and list show today's volume + ratio vs 20-day average (amber highlight at ≥2x)
+- Two-layer labels: crosses are events, labels are states. A turn signal (MACD golden cross / SMA25 reclaim / SMA200 recovery) enters **Confirming turn** (yellow-green outline, day count shown); **Uptrend** requires 5 sessions of holding (above SMA200, SMA25 > SMA75 and rising, ≥4 of last 5 closes above SMA25, MACD histogram > 0), false signals fall back to Watch/Neutral, and demotion needs 3 consecutive closes below SMA25 (hysteresis). Overheated (RSI ≥ 70) / Oversold (RSI ≤ 30) are display overrides with the underlying state shown in the chart detail. Events from the last 10 sessions appear as small signal badges with age (e.g. "MACD golden cross today", "200DMA recovered 1d ago", max 3) on tiles, list, chart detail, and candidate preview; Overview Signals use the same event definition. Footer notes are a short 4-item bullet list
+- Tile grid (6px gap) with mini charts and outline label badges at the top-right (Uptrend / Confirming turn / Watch / Overheated / Oversold / Neutral; only Overheated keeps a light red fill); tiles and list show today's volume + ratio vs 20-day average (amber highlight at ≥2x)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI. Time-axis zoom: mouse wheel / pinch to zoom, drag to pan, double-click/tap or ⤢ to reset, range presets (1M/3M/6M/1Y/All daily, 6M/1Y/3Y/5Y/All weekly); all panes stay in sync
 - Market indices grid (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD), hairline cells wrapping onto multiple rows (no horizontal scrolling), tap for chart
 - Screening tab, two presets:
@@ -210,9 +211,10 @@ MIT
 スマホ縦長／折りたたみ展開時の中間幅／PC横長に対応します。
 
 ## 機能
-- 概要タブ（デフォルト）：最新アラート（ある時）→初動ウォッチャー要約（市場別件数・新規参入数・最終実行・市場バランスを考慮した上位6候補）→区切り→地合い指数グリッド（折り返し表示、横スクロールなし）→ラベルまとめ→シグナル（MACDクロス／RSI過熱・売られ過ぎ）→カテゴリ→値動き上位。ウォッチリスト本体はタイル／一覧タブに分離
+- 概要タブ（デフォルト）：最新アラート（ある時）→初動ウォッチャー要約（市場別件数・新規参入数・最終実行・市場バランスを考慮した上位6候補）→区切り→地合い指数グリッド（折り返し表示、横スクロールなし）→ラベルまとめ→シグナル（直近10営業日のイベント：MACDクロス、25日線／200日線奪取、RSI過熱・売られ過ぎ）→カテゴリ→値動き上位。ウォッチリスト本体はタイル／一覧タブに分離
 - 朝刊タブ：新聞風の日次紙面（題字は日付と1行、例「マーケット朝刊　2026年12月18日（金）」。明朝見出し・罫線、PC3段組み／スマホ1段組み、ライトは生成り紙面・ダークは墨色紙面、上昇グリーン／下落・過熱レッド）。1号に一面見出し・リード・指数帯・ラベル分布バー・シグナル・初動ウォッチャー件数と候補・カテゴリ別市況・リンク付きニュースを掲載。紙面の銘柄名タップでアプリ内の個別チャートへ遷移（ウォッチ銘柄は通常詳細、未登録候補は候補プレビュー、↗はYahoo Finance／株探）、ニュース見出しは外部リンク、日付チップ＋前号/次号で過去号へ移動。紙面はlocalStorageに保存（直近30号、同日上書き）し、紙面JSONの取り込み（貼り付け／ファイル、書き出しも可）で追加。同梱の**サンプル**号はレイアウト確認用で数値は実在の市況ではありません。毎朝の運用: あなたのMuseに紙面JSON（スキーマはdocs/DESIGN.md §13）を作ってもらって取り込みます。依頼文例:「今日のマーケット朝刊の紙面JSONを作って。見出し、リード、指数、ラベル分布、シグナル、初動ウォッチャー新規参入、カテゴリ、リンク付きニュース。機械的な状態表示で投資助言にしないこと」
-- タイル表示（gap 6px）：ミニチャート＋右上の枠線ラベルバッジ（上昇トレンド／調整済み監視／過熱／売られ過ぎ、過熱のみ薄い赤塗り）。タイル・一覧とも当日の出来高と20日平均比（2倍以上はアンバー強調）
+- 2層ラベル：クロスはイベント、ラベルは状態。転換サイン（MACDゴールデンクロス／25日線奪取／200日線回復）で**転換確認中**（黄緑アウトライン、日数表示）に入り、**上昇トレンド**は5営業日の維持確認（200日線上、25日線>75日線で上向き、直近5日中4日終値>25日線、MACDヒストグラム>0）後に昇格。だましは調整済み監視／中立へ戻り、降格は25日線3日連続割れ等のヒステリシス。過熱（RSI 70以上）／売られ過ぎ（RSI 30以下）は表示優先で、裏の状態をチャート詳細に併記。直近10営業日のイベントは発生日付きシグナルバッジ（例「MACDゴールデンクロス 本日」「200日線回復 1日前」、最大3個）としてタイル・一覧・チャート詳細・候補プレビューに表示し、概要のシグナルも同じ定義。フッタ注意書きは短い箇条書き4点
+- タイル表示（gap 6px）：ミニチャート＋右上の枠線ラベルバッジ（上昇トレンド／転換確認中／調整済み監視／過熱／売られ過ぎ／中立、過熱のみ薄い赤塗り）。タイル・一覧とも当日の出来高と20日平均比（2倍以上はアンバー強調）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI。時間軸ズーム：ホイール／ピンチで拡大縮小、ドラッグで移動、ダブルクリック／ダブルタップ／⤢でリセット、期間プリセット（日足1M/3M/6M/1Y/全期間、週足6M/1Y/3Y/5Y/全期間）、全ペイン同期
 - 地合い指数グリッド（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
 - スクリーニングタブ（プリセット2種）：

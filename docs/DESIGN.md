@@ -264,14 +264,46 @@ changes. Height may grow — readability wins over compactness.
 
 ## 6. Labels (mechanical states, not advice)
 
-Computed from daily bars (2y range):
-- `Overheated`: RSI(14) ≥ 70.
-- `Oversold`: RSI(14) ≤ 30.
-- `Uptrend`: price > SMA200 and SMA25 > SMA75.
-- `Watch`: price < SMA200.
-- `Neutral`: otherwise.
-Priority: Overheated → Oversold → Uptrend → Watch → Neutral.
-Label changes vs previous visit append an alert (`{old} → {new}`).
+Two layers: **crosses are events, labels are states**. A golden cross is a
+signal, not a trend; the state label requires persistence.
+
+State label (one per symbol), computed deterministically by walking the
+last ~60 daily bars (2y range) as a state machine — no persisted state:
+- Turn trigger (MACD golden cross, close reclaiming SMA25, or close
+  recovering SMA200) enters `Confirming turn` （転換確認中， yellow-green
+  outline, shown with day count, e.g. `転換確認中 3日目`).
+- Promotion to `Uptrend` （上昇トレンド） only after ≥5 sessions from the
+  trigger **and** price > SMA200, SMA25 > SMA75, SMA25 rising vs 5
+  sessions ago, ≥4 of the last 5 closes above their SMA25, and MACD
+  histogram > 0. A symbol already satisfying structure + persistence at
+  the start of the walk starts as `Uptrend`.
+- `Confirming turn` continues while close > SMA25 and MACD histogram > 0.
+  False-signal failure — (close < SMA25 and histogram < 0) or 3
+  consecutive closes below SMA25 — returns to `Watch` （調整済み監視，
+  price < SMA200) or `Neutral` （中立）.
+- Demotion hysteresis: `Uptrend` drops only on 3 consecutive closes below
+  SMA25, SMA25 < SMA75, or 3 consecutive closes below SMA200. One down
+  day never demotes.
+- `Overheated` （過熱， RSI(14) ≥ 70) and `Oversold` （売られ過ぎ，
+  RSI(14) ≤ 30) are display overrides; the underlying state machine keeps
+  running and the chart detail shows the underlying state. Distribution
+  counts use the display label.
+
+Signal badges (event layer): events from the last 10 sessions — MACD
+golden/dead cross, SMA25 reclaim/break, SMA200 recovery/break — shown as
+small outline chips with age (`MACDゴールデンクロス 本日`,
+`200日線回復 1日前`; EN `MACD golden cross today`), max 3, on tiles,
+list rows, chart detail, and candidate preview. Overview Signals groups
+use the same 10-session event definition. The one-line label definition
+note sits under the Overview summary; footer notes are a short 4-item
+bullet list (data source/delay, mechanical states not advice, valuation
+badge/target definitions, screening universe).
+
+Alerts fire on state-label changes only. A label-definition version in
+localStorage (`labelDefVer`) makes the first load after a definition
+change a baseline reset, so redefinition does not flood alerts.
+Early-Move Watcher lane判定 (screening) is a separate definition and is
+unchanged.
 
 ## 7. Full chart view (modal sheet)
 
