@@ -15,6 +15,24 @@ dark theme with matte green/red.
 
 ## Features
 - Overview tab (default): latest alerts (when any) → Early-Move Watcher summary (candidate counts by market, new entries, last run, top 6 candidates with market balance) → divider → wrapping market-indices grid (no horizontal scrolling) → label summary → signals (MACD crosses / RSI extremes) → categories → top movers — the watchlist itself lives in Tiles/List so each page stays short
+- Morning Paper tab （朝刊）: a newspaper-style daily edition (serif masthead
+  in one line with the date, e.g. "Morning Paper Fri, Dec 18, 2026", hairline rules, 3 columns on PC / 1 column
+  on phones, cream paper in light mode and ink-dark paper in dark mode, green
+  for up / red for down & overheated). One edition carries a headline, lead,
+  index strip, label distribution bar, signals, Early-Move Watcher counts and
+  candidates, category conditions, and linked news. Symbol names in the paper
+  tap through to the in-app chart (watchlist detail, or candidate preview for
+  unregistered watcher candidates; ↗ opens Yahoo Finance / Kabutan), news
+  headlines are external links, and date chips + prev/next move between
+  editions. Editions are stored in localStorage (latest 30, same date
+  overwrites) and added by importing edition JSON (paste or file; export is
+  supported too). A clearly-marked **Sample** edition with invented round
+  numbers is bundled for layout only — it is not real market data. Daily
+  operation: ask your Muse each morning to write the edition JSON (schema in
+  docs/DESIGN.md §13) from your watchlist/screening state and import it here;
+  e.g. "Write today's Morning Paper edition JSON for Muse Stock Viewer:
+  headline, lead, indices, label distribution, signals, watcher new entries,
+  categories, and linked news. Mechanical states only, not advice."
 - Tile grid (6px gap) with mini charts and outline label badges at the top-right (Uptrend / Watch / Overheated / Oversold; only Overheated keeps a light red fill); tiles and list show today's volume + ratio vs 20-day average (amber highlight at ≥2x)
 - Full chart per symbol: daily/weekly toggle, MA 25/75/200 (13/26/52 weekly), Bollinger Bands, volume-by-price, volume bars pane (green/red by up/down day, 20-period average line), MACD, RSI. Time-axis zoom: mouse wheel / pinch to zoom, drag to pan, double-click/tap or ⤢ to reset, range presets (1M/3M/6M/1Y/All daily, 6M/1Y/3Y/5Y/All weekly); all panes stay in sync
 - Market indices grid (Nikkei 225, S&P 500, NASDAQ, SOX, VIX, USD/JPY, US 10Y, US Bonds AGG, Bitcoin BTC-USD), hairline cells wrapping onto multiple rows (no horizontal scrolling), tap for chart
@@ -104,6 +122,11 @@ volume-by-price on the right, volume bars, MACD, RSI, fundamentals, memo/tags:
 
 ![Individual symbol chart with volume, MACD and RSI panes](docs/screenshot-chart.svg)
 
+Morning Paper tab — newspaper-style daily edition (sample edition shown;
+symbol names tap through to charts, news headlines are external links):
+
+![Morning Paper tab with sample edition](docs/screenshot-paper.svg)
+
 Mobile width — Overview with the wrapping indices grid and hamburger menu:
 
 <img src="docs/screenshot-mobile.svg" alt="Mobile-width Overview with market indices grid, summary, and signals" width="320">
@@ -188,6 +211,7 @@ MIT
 
 ## 機能
 - 概要タブ（デフォルト）：最新アラート（ある時）→初動ウォッチャー要約（市場別件数・新規参入数・最終実行・市場バランスを考慮した上位6候補）→区切り→地合い指数グリッド（折り返し表示、横スクロールなし）→ラベルまとめ→シグナル（MACDクロス／RSI過熱・売られ過ぎ）→カテゴリ→値動き上位。ウォッチリスト本体はタイル／一覧タブに分離
+- 朝刊タブ：新聞風の日次紙面（題字は日付と1行、例「マーケット朝刊　2026年12月18日（金）」。明朝見出し・罫線、PC3段組み／スマホ1段組み、ライトは生成り紙面・ダークは墨色紙面、上昇グリーン／下落・過熱レッド）。1号に一面見出し・リード・指数帯・ラベル分布バー・シグナル・初動ウォッチャー件数と候補・カテゴリ別市況・リンク付きニュースを掲載。紙面の銘柄名タップでアプリ内の個別チャートへ遷移（ウォッチ銘柄は通常詳細、未登録候補は候補プレビュー、↗はYahoo Finance／株探）、ニュース見出しは外部リンク、日付チップ＋前号/次号で過去号へ移動。紙面はlocalStorageに保存（直近30号、同日上書き）し、紙面JSONの取り込み（貼り付け／ファイル、書き出しも可）で追加。同梱の**サンプル**号はレイアウト確認用で数値は実在の市況ではありません。毎朝の運用: あなたのMuseに紙面JSON（スキーマはdocs/DESIGN.md §13）を作ってもらって取り込みます。依頼文例:「今日のマーケット朝刊の紙面JSONを作って。見出し、リード、指数、ラベル分布、シグナル、初動ウォッチャー新規参入、カテゴリ、リンク付きニュース。機械的な状態表示で投資助言にしないこと」
 - タイル表示（gap 6px）：ミニチャート＋右上の枠線ラベルバッジ（上昇トレンド／調整済み監視／過熱／売られ過ぎ、過熱のみ薄い赤塗り）。タイル・一覧とも当日の出来高と20日平均比（2倍以上はアンバー強調）
 - 全画面チャート：日足／週足切替、移動平均25/75/200（週足13/26/52）、ボリンジャーバンド、価格帯別出来高、出来高バー（上昇日緑／下落日赤、20期間平均線付き）、MACD、RSI。時間軸ズーム：ホイール／ピンチで拡大縮小、ドラッグで移動、ダブルクリック／ダブルタップ／⤢でリセット、期間プリセット（日足1M/3M/6M/1Y/全期間、週足6M/1Y/3Y/5Y/全期間）、全ペイン同期
 - 地合い指数グリッド（日経平均・S&P 500・NASDAQ・SOX・VIX・ドル円・米10年金利・米債券AGG・ビットコインBTC-USD）もチャート表示
@@ -228,6 +252,7 @@ MIT
 - スクリーニング：押し目／MACD転換／200日線回復の機械的候補
 - 個別銘柄チャート：日足／週足、移動平均、ボリンジャーバンド、
   価格帯別出来高、出来高バー、MACD、RSI、ファンダメンタル、メモ／タグ
+- 朝刊タブ：新聞風の日次紙面（サンプル号、銘柄タップでチャートへ、ニュースは外部リンク）
 - スマホ幅：地合い指数グリッドとハンバーガーメニュー
 
 ## Muse / AIエージェントへ — まず確認してください
