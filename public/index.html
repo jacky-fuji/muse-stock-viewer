@@ -164,6 +164,58 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 .vbadge.expensive,.vbadge.low{color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
 .vbadge.mid{color:var(--neutral);background:color-mix(in srgb,var(--neutral) 9%,transparent)}
 .fund-note{color:var(--muted);font-size:11px;line-height:1.55;margin-top:8px}
+
+/* Morning Paper (newspaper) */
+.paper{--paper-bg:#f7f3e8;--paper-ink:#1c1a15;--paper-muted:#6b6557;--paper-rule:#1c1a15;--paper-soft:#d8d0bd;background:var(--paper-bg);color:var(--paper-ink);border:1px solid var(--paper-soft);border-radius:3px;padding:22px 26px 18px;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+:root[data-theme="dark"] .paper{--paper-bg:#171512;--paper-ink:#ece5d3;--paper-muted:#a79d87;--paper-rule:#ece5d3;--paper-soft:#3a352a}
+.paper-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.paper-tools .spacer{flex:1}
+.paper-datechip{min-height:36px;padding:4px 10px;border-radius:2px;font-family:var(--font-mono);font-size:12px}
+.paper-datechip.active{border-color:var(--accent);color:var(--accent);font-weight:700}
+.paper-mast{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:4px double var(--paper-rule);padding-bottom:10px}
+.paper-mast h2{font-size:30px;letter-spacing:.04em;color:var(--paper-ink);text-transform:none;margin:0;font-weight:800;line-height:1.1}
+.paper-mast .paper-date{font-size:17px;font-weight:600;color:var(--paper-muted);letter-spacing:0;white-space:nowrap}
+@media(max-width:700px){.paper-mast h2{font-size:24px}.paper-mast .paper-date{font-size:14px;white-space:normal}}
+.paper-sample{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:2px;padding:0 7px;font-size:12px;font-weight:700;letter-spacing:.06em;vertical-align:middle}
+.paper-headline{font-size:34px;line-height:1.3;font-weight:800;margin:18px 0 8px}
+.paper-lead{font-size:17px;line-height:1.75;margin:0 0 14px}
+.paper-indices{display:flex;flex-wrap:wrap;border-top:2px solid var(--paper-rule);border-bottom:1px solid var(--paper-rule)}
+.paper-idx{flex:1 1 140px;padding:8px 12px;border-right:1px solid var(--paper-soft);min-width:0}
+.paper-idx:last-child{border-right:none}
+.paper-idx .nm{display:block;color:var(--paper-muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paper-idx .vl{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700}
+.paper-idx .ch{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;margin-left:6px}
+.paper-dist{display:flex;height:12px;border:1px solid var(--paper-soft);margin:12px 0 6px;overflow:hidden}
+.paper-dist i{display:block;height:100%}
+.paper-dist-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--paper-muted);font-size:13px;margin-bottom:6px}
+.paper-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px;margin-top:8px}
+.paper-sec{min-width:0}
+.paper-sec h3{font-size:19px;margin:16px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--paper-rule)}
+.paper-sec h3 .accent{color:var(--green)}
+.paper-sec h3 .accent-r{color:var(--red)}
+.paper-sec ul{list-style:none;margin:0;padding:0}
+.paper-sec li{font-size:15.5px;line-height:1.6;padding:7px 0;border-bottom:1px dotted var(--paper-soft);overflow-wrap:anywhere}
+.paper-sym{background:none;border:none;border-bottom:1px solid var(--paper-muted);border-radius:0;min-height:0;padding:0 1px;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.paper-sym:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.paper-ext{color:var(--paper-muted);text-decoration:none;font-size:13px;margin-left:4px}
+.paper-ext:hover{color:var(--accent)}
+.paper-badge{display:inline-block;border:1px solid currentColor;border-radius:2px;padding:0 6px;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}
+.paper-badge.hot{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.paper-badge.gc,.paper-badge.newb{color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.paper-badge.dc{color:var(--red)}
+.paper-badge.neu{color:var(--paper-muted)}
+.paper-score{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:700}
+.paper table{width:100%;border-collapse:collapse;font-size:15px}
+.paper td,.paper th{padding:7px 4px;border-bottom:1px dotted var(--paper-soft);text-align:right;font-variant-numeric:tabular-nums}
+.paper td:first-child,.paper th:first-child{text-align:left}
+.paper th{color:var(--paper-muted);font-size:13px;font-weight:600}
+.paper-news a{color:inherit;text-decoration:none;border-bottom:1px solid var(--paper-muted)}
+.paper-news a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.paper-foot{border-top:1px solid var(--paper-rule);margin-top:18px;padding-top:8px;color:var(--paper-muted);font-size:13px;line-height:1.6}
+.paper-import{margin-top:14px;border:1px solid var(--border);border-radius:3px;padding:12px;background:var(--card)}
+.paper-import textarea{width:100%;min-height:90px;font-family:var(--font-mono);font-size:12px}
+@media(max-width:1100px){.paper-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.paper{padding:16px 15px 14px}.paper-cols{grid-template-columns:minmax(0,1fr)}.paper-headline{font-size:26px}.paper-dateline{text-align:left}}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs" aria-label="Primary"></nav>
@@ -176,8 +228,8 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 <script src="heatmap-data.js"></script>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts",valuation:"Valuation",profitGrowth:"Profitability & growth",consensus:"Consensus",cheap:"Cheap",midVal:"Neutral",expensive:"Expensive",high:"High",mid:"Mid",low:"Low",somewhatCheap:"Somewhat cheap",somewhatExpensive:"Somewhat expensive",somewhatHigh:"Somewhat high",somewhatLow:"Somewhat low",perT:"PER (trailing)",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF yield",sectorMedian:"{sector} median {v} (n={n})",absoluteBasis:"absolute basis",targetPrice:"Target price (mean)",targetGap:"vs target",analysts:"Analysts",rating:"Rating",fundSummary:"Valuation: {v} ({c} cheap / {m} neutral / {e} expensive of {n}) · Profitability & growth: {p}",fundNote:"Mechanical tally, not investment advice. Badges compare each metric with the same-market, same-sector median of saved screening candidates + cached watchlist fundamentals (sector-level, not industry); ratio <0.8x cheap, 0.8–1.25x neutral, >1.25x expensive (FCF/dividend yield inverted). Metrics with n<5 use the absolute basis shown. Dividend-yield median covers dividend payers only. A small/negative target gap means expectations are already priced in.",sma25:"SMA 25",sma75:"SMA 75",sma200:"SMA 200",bbPctB:"BB %B",dayChange:"Day change"},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート",valuation:"バリュエーション",profitGrowth:"収益性・成長",consensus:"コンセンサス",cheap:"割安",midVal:"中立",expensive:"割高",high:"高",mid:"中",low:"低",somewhatCheap:"やや割安",somewhatExpensive:"やや割高",somewhatHigh:"やや高",somewhatLow:"やや低",perT:"PER（実績）",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF利回り",sectorMedian:"{sector}中央値 {v}（n={n}）",absoluteBasis:"絶対基準",targetPrice:"目標株価（平均）",targetGap:"目標株価との乖離",analysts:"アナリスト数",rating:"レーティング",fundSummary:"バリュエーション: {v}（{n}指標中 割安{c}・中立{m}・割高{e}）／収益性・成長: {p}",fundNote:"機械的集計で投資助言ではありません。バッジは保存済みスクリーニング候補＋キャッシュ済みウォッチ銘柄ファンダから計算した同市場・同セクター中央値（業界単位ではなくセクター単位）との比で判定（0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは逆転）。n<5の指標は表示の絶対基準。配当利回り中央値は配当あり銘柄のみ。目標株価との乖離が小さい・マイナスほど期待が織り込まれた状態です。",sma25:"25日線",sma75:"75日線",sma200:"200日線",bbPctB:"BB %B",dayChange:"前日比"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts",valuation:"Valuation",profitGrowth:"Profitability & growth",consensus:"Consensus",cheap:"Cheap",midVal:"Neutral",expensive:"Expensive",high:"High",mid:"Mid",low:"Low",somewhatCheap:"Somewhat cheap",somewhatExpensive:"Somewhat expensive",somewhatHigh:"Somewhat high",somewhatLow:"Somewhat low",perT:"PER (trailing)",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF yield",sectorMedian:"{sector} median {v} (n={n})",absoluteBasis:"absolute basis",targetPrice:"Target price (mean)",targetGap:"vs target",analysts:"Analysts",rating:"Rating",fundSummary:"Valuation: {v} ({c} cheap / {m} neutral / {e} expensive of {n}) · Profitability & growth: {p}",fundNote:"Mechanical tally, not investment advice. Badges compare each metric with the same-market, same-sector median of saved screening candidates + cached watchlist fundamentals (sector-level, not industry); ratio <0.8x cheap, 0.8–1.25x neutral, >1.25x expensive (FCF/dividend yield inverted). Metrics with n<5 use the absolute basis shown. Dividend-yield median covers dividend payers only. A small/negative target gap means expectations are already priced in.",sma25:"SMA 25",sma75:"SMA 75",sma200:"SMA 200",bbPctB:"BB %B",dayChange:"Day change",paper:"Morning Paper",paperTitle:"Morning Paper",paperSample:"SAMPLE",paperImport:"Import edition JSON",paperImportPh:"Paste edition JSON (one object or an array)…",paperImportBtn:"Import",paperExport:"Export JSON",paperFile:"Import from file",paperImported:"{n} edition(s) imported",paperImportErr:"Import failed: {msg}",paperEmpty:"No editions yet. Import an edition JSON below.",paperSignals:"Signals",paperWatcher:"Early-Move Watcher",paperCategories:"Categories (avg RSI / above 200DMA)",paperNews:"Notable news",paperNewCount:"{n} new",paperBothLane:"both lanes",paperPrevEdition:"← Prev edition",paperNextEdition:"Next edition →",paperNote:"Editions are stored in this browser (latest 30, same date overwrites). Ask your Muse to write each morning\u2019s edition as JSON and import it here."},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート",valuation:"バリュエーション",profitGrowth:"収益性・成長",consensus:"コンセンサス",cheap:"割安",midVal:"中立",expensive:"割高",high:"高",mid:"中",low:"低",somewhatCheap:"やや割安",somewhatExpensive:"やや割高",somewhatHigh:"やや高",somewhatLow:"やや低",perT:"PER（実績）",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF利回り",sectorMedian:"{sector}中央値 {v}（n={n}）",absoluteBasis:"絶対基準",targetPrice:"目標株価（平均）",targetGap:"目標株価との乖離",analysts:"アナリスト数",rating:"レーティング",fundSummary:"バリュエーション: {v}（{n}指標中 割安{c}・中立{m}・割高{e}）／収益性・成長: {p}",fundNote:"機械的集計で投資助言ではありません。バッジは保存済みスクリーニング候補＋キャッシュ済みウォッチ銘柄ファンダから計算した同市場・同セクター中央値（業界単位ではなくセクター単位）との比で判定（0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは逆転）。n<5の指標は表示の絶対基準。配当利回り中央値は配当あり銘柄のみ。目標株価との乖離が小さい・マイナスほど期待が織り込まれた状態です。",sma25:"25日線",sma75:"75日線",sma200:"200日線",bbPctB:"BB %B",dayChange:"前日比",paper:"朝刊",paperTitle:"マーケット朝刊",paperSample:"サンプル",paperImport:"紙面JSONを取り込む",paperImportPh:"紙面JSONを貼り付け（1号分または配列）…",paperImportBtn:"取り込む",paperExport:"JSONを書き出す",paperFile:"ファイルから取り込む",paperImported:"{n}号を取り込みました",paperImportErr:"取り込み失敗: {msg}",paperEmpty:"紙面はまだありません。下から紙面JSONを取り込んでください。",paperSignals:"シグナル",paperWatcher:"初動ウォッチャー",paperCategories:"カテゴリ別市況（平均RSI / 200日線上）",paperNews:"注目ニュース",paperNewCount:"新規{n}件",paperBothLane:"両レーン",paperPrevEdition:"← 前号",paperNextEdition:"次号 →",paperNote:"紙面はこのブラウザに保存されます（直近30号、同日は上書き）。毎朝、あなたのMuseに紙面JSONを作ってもらってここへ取り込む運用です。"}};
 const QP=new URLSearchParams(location.search);
 if(QP.get("theme")){document.documentElement.dataset.theme=QP.get("theme");localStorage.setItem("theme",QP.get("theme"))}
 let lang=QP.get("lang")||localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
@@ -198,7 +250,7 @@ const INDICES=[["^N225","Nikkei 225"],["^GSPC","S&P 500"],["^IXIC","NASDAQ"],["^
 let watch=JSON.parse(localStorage.getItem("watch")||"null")||DEFAULTS.map(d=>({sym:d[0],name:d[1],cat:d[2]}));
 let memos=JSON.parse(localStorage.getItem("memos")||"{}"), tags=JSON.parse(localStorage.getItem("tags")||"{}");
 let alerts=JSON.parse(localStorage.getItem("alerts")||"[]"), prevLabels=JSON.parse(localStorage.getItem("prevLabels")||"{}");
-let data={}, tab=["overview","tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"overview", filterCat="all";
+let data={}, tab=["overview","paper","tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"overview", filterCat="all";
 const save=()=>{localStorage.setItem("watch",JSON.stringify(watch));localStorage.setItem("memos",JSON.stringify(memos));localStorage.setItem("tags",JSON.stringify(tags));localStorage.setItem("alerts",JSON.stringify(alerts));localStorage.setItem("prevLabels",JSON.stringify(prevLabels))};
 // ---- Category taxonomy -------------------------------------------------
 // Stored names are Japanese (legacy English defaults/presets stay as-is).
@@ -438,7 +490,7 @@ pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
 const[lx,ly]=pts.at(-1);ctx.beginPath();ctx.arc(Math.min(lx,w-7),ly,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=cssVar("--card");ctx.stroke()}
 async function loadAll(force=false){if(force)chartCache.clear();await Promise.all(watch.map(async w=>{try{data[w.sym]=analyze((await fetchChart(w.sym)).bars)}catch(e){}}));
 watch.forEach(w=>{const d=data[w.sym];if(!d)return;if(prevLabels[w.sym]&&prevLabels[w.sym]!==d.label)alerts.unshift({ts:Date.now(),sym:w.sym,msg:`${prevLabels[w.sym]} → ${d.label}`});prevLabels[w.sym]=d.label});save();render()}
-function renderTabs(){document.getElementById("tabs").innerHTML=["overview","tiles","list","heatmap","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
+function renderTabs(){document.getElementById("tabs").innerHTML=["overview","paper","tiles","list","heatmap","screen","alerts"].map(k=>`<button data-tab="${k}" class="${tab===k?"active":""}">${t()[k]}</button>`).join("");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 document.getElementById("lang-en").className=lang==="en"?"active":"";document.getElementById("lang-ja").className=lang==="ja"?"active":"";document.documentElement.lang=lang;syncThemeBtn()}
 function syncThemeBtn(){const th=document.documentElement.dataset.theme;const b=document.getElementById("themeBtn");b.textContent=th==="light"?"☀":"☾";b.title=t().theme+" ("+th+")";
@@ -534,6 +586,7 @@ loadIndices()}
 function render(){renderTabs();const app=document.getElementById("app");
 if(tab==="heatmap"){renderHeatmapView(app);return}
 if(tab==="overview"){renderOverview(app);return}
+if(tab==="paper"){renderPaper(app);return}
 const cats=["all",...new Set(watch.map(w=>w.cat))];
 let h="";
 if(tab==="tiles"||tab==="list"){
@@ -578,6 +631,122 @@ const addBtn=document.getElementById("addBtn");if(addBtn)addBtn.onclick=async()=
 const presetBtn=document.getElementById("presetBtn");if(presetBtn)presetBtn.onclick=()=>addPresetById(document.getElementById("presetSel").value);
 document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.spark];if(d)drawSpark(cv,d.bars)});
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym))}
+
+// ---- Morning Paper -----------------------------------------------------
+// Newspaper-style daily edition. Editions live in localStorage (latest 30,
+// same date overwrites). Schema matches the private dashboard's addEdition:
+// {date, editionLabel, headline, lead, indices, labelDistribution, signals,
+//  watcher:{counts,newCount,bothLane,candidates}, categories, news, note}
+const PAPER_SAMPLE={date:"2000-01-01",editionLabel:"Sample",sample:true,
+headline:"Sample edition — this is not today's market",
+lead:"This bundled sample only shows the layout. Indices and symbols below are generic defaults with invented round numbers, not real market data. Import an edition JSON (written by your Muse each morning) to replace it with your own morning paper. / これはレイアウト確認用のサンプルです。数値は実在の市況ではありません。",
+indices:[{label:"S&P 500",value:"6,000",changePct:1.2},{label:"NASDAQ",value:"19,000",changePct:1.8},{label:"Nikkei 225",value:"40,000",changePct:-0.4},{label:"VIX",value:"15.0",changePct:-5.0},{label:"USD/JPY",value:"150.00",changePct:0.1}],
+labelDistribution:[{label:"Watch",count:8},{label:"Uptrend",count:5},{label:"Overheated",count:2},{label:"Neutral",count:1}],
+signals:[{kind:"overheated",symbol:"NVDA",name:"NVIDIA",detail:"Sample: entered Overheated (RSI 72)"},
+{kind:"macd_gc",symbol:"7203.T",name:"Toyota Motor",detail:"Sample: MACD golden cross"},
+{kind:"macd_dc",symbol:"AAPL",name:"Apple",detail:"Sample: MACD dead cross"}],
+watcher:{counts:{jp:{total:3,up:2,turn:1},sp500:{total:5,up:3,turn:2},ndx:{total:2}},newCount:2,bothLane:["MSFT"],
+candidates:[{symbol:"MSFT",name:"Microsoft",market:"S&P 500 / Nasdaq-100",lanes:["上昇","転換"],score:80.0,isNew:true,reason:"Sample candidate (both lanes)"},
+{symbol:"6758.T",name:"Sony Group",market:"Nikkei 225",lanes:["上昇"],score:72.5,isNew:true,reason:"Sample candidate"}]},
+categories:[{name:"🇺🇸 Mega Tech",avgRsi:58.0,above200:6,total:7},{name:"🇯🇵 Large Cap",avgRsi:52.0,above200:4,total:6},{name:"ETFs",avgRsi:55.0,above200:3,total:3}],
+news:[{title:"Sample headline — replace with a real news link",url:"https://example.com/",source:"example.com"}],
+note:"Sample edition with invented numbers. Mechanical indicator states only; not investment advice. / サンプル紙面です。機械的な指標状態の表示であり、投資助言ではありません。"};
+let paperEditions=(()=>{try{const a=JSON.parse(localStorage.getItem("paperEditions")||"null");if(Array.isArray(a)&&a.length)return a}catch(e){}return[structuredClone(PAPER_SAMPLE)]})();
+let paperDate=null;
+const paperSave=()=>{try{localStorage.setItem("paperEditions",JSON.stringify(paperEditions))}catch(e){}};
+function paperNormalize(ed){
+  if(!ed||typeof ed!=="object")throw new Error("not an object");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ed.date||""))throw new Error("date must be YYYY-MM-DD");
+  if(!ed.headline)throw new Error("headline is required");
+  const arr=v=>Array.isArray(v)?v:[];
+  return{date:ed.date,editionLabel:ed.editionLabel||"",sample:!!ed.sample,headline:String(ed.headline),lead:String(ed.lead||""),
+  indices:arr(ed.indices),labelDistribution:arr(ed.labelDistribution),signals:arr(ed.signals),
+  watcher:ed.watcher&&typeof ed.watcher==="object"?{counts:ed.watcher.counts||{},newCount:ed.watcher.newCount||0,bothLane:arr(ed.watcher.bothLane),candidates:arr(ed.watcher.candidates)}:{counts:{},newCount:0,bothLane:[],candidates:[]},
+  categories:arr(ed.categories),news:arr(ed.news),note:String(ed.note||"")}}
+function paperImportData(data){
+  const list=(Array.isArray(data)?data:[data]).map(paperNormalize);
+  for(const ed of list){paperEditions=paperEditions.filter(e=>e.date!==ed.date);paperEditions.push(ed)}
+  paperEditions.sort((a,b)=>b.date.localeCompare(a.date));
+  paperEditions=paperEditions.slice(0,30);paperSave();
+  if(list.length)paperDate=list[0].date;
+  return list.length}
+const paperDateTxt=d=>{const dt=new Date(d+"T00:00:00");if(isNaN(dt))return d;
+  return lang==="ja"?`${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日（${"日月火水木金土"[dt.getDay()]}）`
+  :dt.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",weekday:"short"})};
+const paperExtURL=sym=>sym.endsWith(".T")?`https://kabutan.jp/stock/?code=${encodeURIComponent(sym.slice(0,-2))}`:`https://finance.yahoo.com/quote/${encodeURIComponent(sym)}`;
+const paperSymHTML=(sym,name)=>`<button class="paper-sym" data-paper-sym="${esc(sym)}" title="${esc(sym)}">${esc(name||sym)}</button><span class="muted" style="font-size:13px"> ${esc(sym)}</span><a class="paper-ext" href="${paperExtURL(sym)}" target="_blank" rel="noopener" title="${sym.endsWith(".T")?"株探":"Yahoo Finance"}">↗</a>`;
+const PAPER_KIND={overheated:["hot",()=>t().overheated],macd_gc:["gc",()=>t().macdGc],macd_dc:["dc",()=>t().macdDc],label_change:["neu",()=>t().label],dma200:["gc",()=>"200DMA"]};
+const paperLaneTxt=l=>(l==="上昇"||l==="trend")?t().laneTrend:(l==="転換"||l==="turn")?t().laneTurn:l;
+function paperCandidateObj(c){
+  return{sym:c.symbol,name:c.name||c.symbol,market:c.market||"",score:+c.score||0,
+  lanes:(c.lanes||[]).map(l=>(l==="上昇"||l==="trend")?"trend":"turn"),laneScores:{},
+  entryKind:c.isNew?"new":null,streak:1,reasons:c.reason?[c.reason]:[],
+  suggestedCategory:suggestCategory(c.symbol,c.name||c.symbol,null,null)}}
+function renderPaper(app){
+  paperEditions.sort((a,b)=>b.date.localeCompare(a.date));
+  if(!paperDate||!paperEditions.some(e=>e.date===paperDate))paperDate=paperEditions[0]?paperEditions[0].date:null;
+  const idx=paperEditions.findIndex(e=>e.date===paperDate);
+  const ed=paperEditions[idx];
+  let h=`<div class="paper-tools">${paperEditions.map(e=>`<button class="paper-datechip ${e.date===paperDate?"active":""}" data-paper-date="${e.date}">${e.date}${e.sample?" · Sample":""}</button>`).join("")}
+  <span class="spacer"></span>
+  <button class="paper-datechip" id="paperPrev" ${idx<0||idx>=paperEditions.length-1?"disabled":""}>${t().paperPrevEdition}</button>
+  <button class="paper-datechip" id="paperNext" ${idx<=0?"disabled":""}>${t().paperNextEdition}</button></div>`;
+  if(!ed){h+=`<p class="muted">${t().paperEmpty}</p>`}
+  else{
+    const distTotal=ed.labelDistribution.reduce((a,x)=>a+(+x.count||0),0)||1;
+    const distColors=["#5b8db8","#da4f4f","#2ea36b","#8a8a93","#c98a2d","#8a7ca8"];
+    const counts=ed.watcher.counts||{};
+    const cntTxt=(label,c)=>c==null?"":`${label} ${typeof c==="object"?c.total:c}${typeof c==="object"&&c.up!=null?`（${t().laneTrend} ${c.up}・${t().laneTurn} ${c.turn}）`:""}`;
+    h+=`<article class="paper">
+    <div class="paper-mast"><h2>${t().paperTitle} <span class="paper-date">${esc(paperDateTxt(ed.date))}</span>${ed.sample?` <span class="paper-sample">${t().paperSample}</span>`:""}</h2></div>
+    <div class="paper-headline">${esc(ed.headline)}</div>
+    ${ed.lead?`<p class="paper-lead">${esc(ed.lead)}</p>`:""}
+    ${ed.indices.length?`<div class="paper-indices">${ed.indices.map(i=>`<div class="paper-idx"><span class="nm">${esc(i.label)}${i.note?` (${esc(i.note)})`:""}</span><span class="vl">${esc(i.value)}</span>${i.changePct!=null?`<span class="ch ${i.changePct>=0?"chg-up":"chg-down"}">${i.changePct>=0?"+":""}${(+i.changePct).toFixed(2)}%</span>`:""}</div>`).join("")}</div>`:""}
+    ${ed.labelDistribution.length?`<div class="paper-dist">${ed.labelDistribution.map((x,i)=>`<i style="width:${(+x.count||0)/distTotal*100}%;background:${distColors[i%distColors.length]}"></i>`).join("")}</div>
+    <div class="paper-dist-legend">${ed.labelDistribution.map((x,i)=>`<span><i style="display:inline-block;width:10px;height:10px;background:${distColors[i%distColors.length]};margin-right:4px"></i>${esc(x.label)} ${x.count}</span>`).join("")}</div>`:""}
+    <div class="paper-cols">
+    <section class="paper-sec"><h3>${t().paperSignals}</h3><ul>
+    ${ed.signals.map(sg=>{const k=PAPER_KIND[sg.kind]||["neu",()=>sg.kind||""];return`<li><span class="paper-badge ${k[0]}">${esc(k[1]())}</span> ${paperSymHTML(sg.symbol,sg.name)}<br>${esc(sg.detail||"")}</li>`}).join("")||"<li>—</li>"}
+    </ul></section>
+    <section class="paper-sec"><h3><span class="accent">▲</span> ${t().paperWatcher}</h3>
+    <p style="font-size:15px;line-height:1.7;margin:0 0 6px">${[cntTxt("🇯🇵 Nikkei 225",counts.jp),cntTxt("S&P 500",counts.sp500),cntTxt("Nasdaq-100",counts.ndx)].filter(Boolean).join(" / ")}<br>${t().paperNewCount.replace("{n}",ed.watcher.newCount||0)}${ed.watcher.bothLane&&ed.watcher.bothLane.length?` · ${t().paperBothLane}: ${ed.watcher.bothLane.map(esc).join(", ")}`:""}</p><ul>
+    ${ed.watcher.candidates.map((c,i)=>`<li><button class="paper-sym" data-paper-cand="${i}" title="${esc(c.symbol)}">${esc(c.name||c.symbol)}</button><span class="muted" style="font-size:13px"> ${esc(c.symbol)} · ${esc(c.market||"")}</span><a class="paper-ext" href="${paperExtURL(c.symbol)}" target="_blank" rel="noopener">↗</a>
+    <span class="paper-score">${(+c.score||0).toFixed(1)}</span>
+    ${(c.lanes||[]).map(l=>`<span class="paper-badge ${l==="転換"||l==="turn"?"neu":"gc"}">${esc(paperLaneTxt(l))}</span>`).join(" ")}
+    ${c.isNew?`<span class="paper-badge newb">${t().newEntry}</span>`:""}<br>${esc(c.reason||"")}</li>`).join("")||"<li>—</li>"}
+    </ul></section>
+    <section class="paper-sec"><h3>${t().paperCategories}</h3>
+    ${ed.categories.length?`<table><tr><th>${t().category}</th><th>RSI</th><th>200DMA</th></tr>
+    ${ed.categories.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.avgRsi!=null?(+c.avgRsi).toFixed(1):"—"}</td><td>${c.above200}/${c.total}</td></tr>`).join("")}</table>`:"<p>—</p>"}
+    <h3><span class="accent-r">●</span> ${t().paperNews}</h3><ul class="paper-news">
+    ${ed.news.map(n=>`<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>${n.source?` <span class="muted" style="font-size:13px">${esc(n.source)}</span>`:""}</li>`).join("")||"<li>—</li>"}
+    </ul></section>
+    </div>
+    ${ed.note?`<div class="paper-foot">${esc(ed.note)}</div>`:""}
+    </article>`}
+  h+=`<div class="paper-import"><b style="font-size:14px">${t().paperImport}</b>
+  <p class="muted" style="margin:6px 0">${t().paperNote}</p>
+  <textarea id="paperJson" placeholder="${esc(t().paperImportPh)}"></textarea>
+  <div class="row"><button id="paperImportBtn">${t().paperImportBtn}</button>
+  <label style="display:inline-flex;align-items:center;gap:6px"><span class="muted">${t().paperFile}</span><input type="file" id="paperFile" accept=".json,application/json" style="max-width:230px"></label>
+  <button id="paperExportBtn">${t().paperExport}</button></div></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-paper-date]").forEach(b=>b.onclick=()=>{paperDate=b.dataset.paperDate;render()});
+  const pv=document.getElementById("paperPrev"),nx=document.getElementById("paperNext");
+  if(pv)pv.onclick=()=>{if(idx<paperEditions.length-1){paperDate=paperEditions[idx+1].date;render()}};
+  if(nx)nx.onclick=()=>{if(idx>0){paperDate=paperEditions[idx-1].date;render()}};
+  app.querySelectorAll("[data-paper-sym]").forEach(b=>b.onclick=()=>openChart(b.dataset.paperSym));
+  app.querySelectorAll("[data-paper-cand]").forEach(b=>b.onclick=()=>{
+    const list=ed.watcher.candidates.map(paperCandidateObj);
+    const c=list[+b.dataset.paperCand];if(!c)return;
+    if(watch.some(w=>w.sym===c.sym))openChart(c.sym);else openCandidate(c,list)});
+  const doImport=text=>{try{const n=paperImportData(JSON.parse(text));toast(t().paperImported.replace("{n}",n));render()}
+    catch(e){toast(t().paperImportErr.replace("{msg}",e.message),true)}};
+  document.getElementById("paperImportBtn").onclick=()=>doImport(document.getElementById("paperJson").value);
+  document.getElementById("paperFile").onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text())};
+  document.getElementById("paperExportBtn").onclick=()=>{
+    const blob=new Blob([JSON.stringify(paperEditions,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="morning-paper-editions.json";a.click();URL.revokeObjectURL(a.href)}}
 
 // ---- Early-Move Watcher screening ---------------------------------------
 // Universe: Nikkei 225 / S&P 500 (heatmap-data.js) + Nasdaq-100 (Wikipedia

@@ -607,6 +607,70 @@ dismiss, message names the destination category with flag. Errors are
 pale red (`#fbdcdc` / `#fde3e3`, text `#6b1111`, border `#d98a8a`),
 `role=alert`, ~7s.
 
+## 13. Morning Paper tab （朝刊）
+
+Newspaper-style daily edition, second tab after Overview
+(`overview, paper, tiles, list, heatmap, screen, alerts`; hash `#paper`).
+Serif type (Georgia / Hiragino Mincho / Yu Mincho / Noto Serif JP), cream
+paper in light mode (`#f7f3e8` bg, `#1c1a15` ink) and ink-dark paper in
+dark mode (`#171512` bg, `#ece5d3` ink), hairline/double rules, green =
+up, red = down/overheated. PC 3 columns, ≤1100px 2 columns, ≤700px
+1 column; no horizontal scrolling at 390px / Fold / PC.
+
+**Masthead is one line**: title at reduced size (30px PC / 24px phone)
+followed by the date, e.g. `マーケット朝刊　2026年12月18日（金）`
+(EN: `Morning Paper Fri, Dec 18, 2026`). `editionLabel` stays in the
+schema for compatibility but is not displayed (the paper updates daily). No separate
+small header/dateline row. Date chips + prev/next edition navigation sit
+above the paper, outside it.
+
+Edition schema (identical to the private dashboard's `addEdition`):
+
+```json
+{
+  "date": "2026-12-18",
+  "editionLabel": "金曜週次まとめ",
+  "headline": "…", "lead": "…",
+  "indices": [{"label":"S&P 500","value":"7,197","changePct":3.19,"note":""}],
+  "labelDistribution": [{"label":"調整済み監視","count":44}],
+  "signals": [{"kind":"overheated|macd_gc|macd_dc|label_change|dma200",
+               "symbol":"MU","name":"Micron","detail":"…"}],
+  "watcher": {"counts":{"jp":{"total":12,"up":9,"turn":4},
+                        "sp500":{"total":28,"up":22,"turn":8},
+                        "ndx":{"total":3}},
+              "newCount":11, "bothLane":["BR"],
+              "candidates":[{"symbol":"BR","name":"Broadridge",
+                "market":"S&P 500","lanes":["上昇","転換"],"score":80.0,
+                "isNew":true,"reason":"…"}]},
+  "categories": [{"name":"🇯🇵 セキュリティ","avgRsi":64.0,"above200":8,"total":8}],
+  "news": [{"title":"…","url":"https://…","source":"…"}],
+  "note": "機械的な指標状態の報告であり、投資助言ではありません。"
+}
+```
+
+Storage: `localStorage["paperEditions"]`, latest 30 editions, same date
+overwrites, sorted newest first. Import UI at the bottom of the tab accepts
+one edition object or an array (paste or `.json` file); export downloads
+all stored editions as JSON. Validation requires `date` (YYYY-MM-DD) and
+`headline`; other fields default to empty. A bundled **Sample** edition
+(date 2000-01-01, `sample:true`, generic default symbols, invented round
+numbers, marked SAMPLE in the masthead and date chip) shows the layout
+until the first real import; it must never masquerade as real market data
+and contains no personal watchlist data.
+
+Interactions: symbol names in Signals tap to the normal chart detail;
+watcher candidates tap to the candidate preview (prev/next within the
+edition's candidate list), or the normal detail when already watchlisted;
+↗ next to each symbol opens Yahoo Finance (US) / Kabutan （株探， JP
+4-digit code). News headlines are external links (`target=_blank`).
+
+Daily operation: the user's Muse writes each morning's edition JSON from
+the watchlist/screening state (headline, lead, indices, label
+distribution, signals, watcher new entries/changes only, categories,
+linked news; Friday = weekly summary with all categories) and the user
+imports it here — or the agent edits `localStorage` via the same schema.
+Mechanical states only, not investment advice.
+
 ## Data freshness
 Data is delayed and daily-bar based, **not real-time**, and not for day
 trading. Show this discreetly in the summary note (bilingual) and in the
