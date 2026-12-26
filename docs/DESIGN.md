@@ -703,6 +703,111 @@ linked news; Friday = weekly summary with all categories) and the user
 imports it here — or the agent edits `localStorage` via the same schema.
 Mechanical states only, not investment advice.
 
+## 14. TradingView watchlist import, tags, custom categories
+
+Entry: **TradingView import** in the menu (not the Tiles/List toolbar),
+opening a modal panel with a `.txt` file picker and a paste
+textarea. In TradingView the export is Watchlist → Advanced view →
+"Download list as TXT" (paid plans; paste is the fallback).
+
+Deterministic parser (pure functions between `TV_IMPORT_PURE_START/END`
+markers in `public/index.html`, unit-tested by
+`tests/tradingview-import.test.mjs`):
+
+| TradingView | Converted |
+|---|---|
+| `TSE:7203` | `7203.T` (alphanumeric codes like `186A` OK; JP ETFs included) |
+| `NASDAQ:` / `NYSE:` / `AMEX:` / `NYSEARCA:` | prefix stripped (US ETFs included) |
+| `NYSE:BRK.B` | `BRK-B` |
+| `###Section` | tag applied to following symbols until the next section |
+| FX / crypto / futures / indices / OTC / unknown exchange / no prefix | excluded, listed with a reason |
+
+Section names are trimmed; commas inside a section name become `・` (comma
+is the tag separator). An empty section means no tag. The same symbol in
+several sections accumulates all its tags and is added once. No Yahoo
+existence lookup happens before import — the exchange whitelist is the
+validation; names/prices fill in on the normal refresh afterwards.
+
+**Confirmation is mandatory.** Before anything changes, the panel shows
+JP/US counts, tags with counts, the breakdown (new adds with
+auto-suggested category / already-registered tag-only / excluded with
+reasons), a collapsible symbol list, and Cancel / Import buttons. There is
+no per-symbol editing in the confirmation. Lists of 300+ symbols get a
+refresh-load warning. Excluded entries can be copied as a ready-made
+prompt for the user's Muse ("Copy for Muse"); the app itself cannot
+notify Muse of a failed import.
+
+Apply is add-only and atomic: existing symbols, categories, memos and tags
+are never overwritten; registered symbols only gain missing tags; new
+symbols get `suggestCategory(sym, sym, null, null)`. The completion
+summary offers **Undo this import**, which removes exactly the symbols
+this batch added and the tags this batch added, nothing else.
+
+**Tag filter.** Tiles/List show a wrapping chip row (All tags + each tag
+with its count) above the grid, combinable with the category filter. The
+row is hidden entirely when no symbol has a tag. No new tab.
+
+**Custom categories.** Canonical categories (the fixed JP/US/common lists)
+are locked — suggestion, country flags/warnings and English names key on
+their exact names, so renaming one would resurrect the old name on the
+next suggestion and split symbols. Only custom (non-canonical) categories
+can be added, renamed or deleted, via the **Categories** button in the
+Tiles/List toolbar. Rename replaces the name on member symbols; renaming
+into an existing name is a merge and asks for confirmation. Delete asks
+where member symbols move (an existing category, or re-run the suggestion
+per symbol); symbols are never deleted. Custom categories are never
+suggestion targets — this limitation is stated in the management panel.
+Empty custom categories persist in `localStorage` key `customCats` and
+appear in the add/move selectors' Common group.
+
+### Muse chat contract (`window.StockViewerImport`)
+
+For the recommended form of use — recreated as a Muse Space, or driven
+from chat with the `.txt` attached ("reflect this in my stock dashboard")
+— the same deterministic path is exposed as:
+
+```js
+const pv = window.StockViewerImport.previewImport(text);
+// pv = { previewId, counts:{jp,us,total,added,existing,excluded,untagged},
+//        tagCounts, items:[{sym,market,tags,status,suggestedCategory}],
+//        excluded:[{raw,reason}] }   // preview never mutates anything
+const result = window.StockViewerImport.commitImport(pv.previewId);
+// result = { added, tagAddedSymbols, tagAdditions, excluded, batchId }
+window.StockViewerImport.undoImport(result.batchId);
+```
+
+Rules for agents using this contract:
+
+- **Never commit without showing the preview and getting the user's
+  approval.** `commitImport` only accepts a `previewId` issued by
+  `previewImport` (single use), so the confirmation step cannot be
+  bypassed by editing data directly.
+- Report the breakdown (new / already-registered tag-only / excluded with
+  reasons) in chat before asking. AI judgment is for explaining and
+  cleaning up excluded entries, not for re-interpreting the parse.
+- Do not invent symbols for excluded entries; ask the user when ambiguous.
+- After commit, report added / tag-added / excluded counts and offer undo.
+
+### Updating to a new version (instruction template for the user's Muse)
+
+```
+Update Muse Stock Viewer to the new version.
+- Repository: https://github.com/jacky-fuji/muse-stock-viewer
+- Target version: vX.Y.Z (tag)
+- Before updating, report the currently installed version (or commit) and
+  get my confirmation.
+- Update code only. Never delete or overwrite my watchlist, memos, tags,
+  alerts or morning-paper editions; do not clear the Space database (or
+  browser localStorage in local runs); do not replace my list with
+  defaults or presets.
+- Count watchlist symbols before and after; if the count dropped, stop
+  and tell me.
+- TradingView import is done by me via the in-app button, or by attaching
+  the .txt in chat: preview first, show me the breakdown, and commit only
+  after my approval. Never edit the stored data directly to import.
+- No broker connection, no orders.
+```
+
 ## Data freshness
 Data is delayed and daily-bar based, **not real-time**, and not for day
 trading. Show this discreetly in the summary note (bilingual) and in the

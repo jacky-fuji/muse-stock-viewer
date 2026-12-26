@@ -222,6 +222,22 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 .paper-import textarea{width:100%;min-height:90px;font-family:var(--font-mono);font-size:12px}
 @media(max-width:1100px){.paper-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.paper{padding:16px 15px 14px}.paper-cols{grid-template-columns:minmax(0,1fr)}.paper-headline{font-size:26px}.paper-dateline{text-align:left}}
+
+/* TradingView import / tag filter / custom categories */
+.tv-panel{max-width:760px;margin:0 auto}
+.tv-panel h2{font-size:16px;text-transform:none;letter-spacing:0;color:var(--text);margin:2px 0 8px}
+.tv-panel textarea{width:100%;min-height:110px;font-family:var(--font-mono);font-size:12px;resize:vertical}
+.tv-panel input[type=file]{max-width:100%}
+.tv-summary{border:1px solid var(--border);border-radius:3px;padding:10px 12px;background:var(--card);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.tv-summary .nums{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.tv-warn{color:var(--amber);font-size:13px;line-height:1.55}
+.tv-list{max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:3px;padding:8px 10px;font-family:var(--font-mono);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.tv-list div{white-space:normal}
+.tag-chip{min-height:34px;border-radius:2px;font-size:12px}
+.tag-chip.active{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
+.cat-manage-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border);padding:8px 0}
+.cat-manage-row input,.cat-manage-row select{flex:1 1 140px;min-width:0}
+.cat-manage-row .cnt{color:var(--muted);font-size:12px;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 </style></head><body>
 <header><h1 id="title">Muse Stock Viewer</h1>
 <nav id="tabs" aria-label="Primary"></nav>
@@ -234,8 +250,8 @@ input,select,textarea{background:var(--card);color:var(--text);border:1px solid 
 <script src="heatmap-data.js"></script>
 <script>
 const I18N={
-en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",turning:"Confirming turn",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts",valuation:"Valuation",profitGrowth:"Profitability & growth",consensus:"Consensus",cheap:"Cheap",midVal:"Neutral",expensive:"Expensive",high:"High",mid:"Mid",low:"Low",somewhatCheap:"Somewhat cheap",somewhatExpensive:"Somewhat expensive",somewhatHigh:"Somewhat high",somewhatLow:"Somewhat low",perT:"PER (trailing)",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF yield",sectorMedian:"{sector} median {v} (n={n})",absoluteBasis:"absolute basis",targetPrice:"Target price (mean)",targetGap:"vs target",analysts:"Analysts",rating:"Rating",fundSummary:"Valuation: {v} ({c} cheap / {m} neutral / {e} expensive of {n}) · Profitability & growth: {p}",fundNote:"Mechanical tally, not investment advice. Badges compare each metric with the same-market, same-sector median of saved screening candidates + cached watchlist fundamentals (sector-level, not industry); ratio <0.8x cheap, 0.8–1.25x neutral, >1.25x expensive (FCF/dividend yield inverted). Metrics with n<5 use the absolute basis shown. Dividend-yield median covers dividend payers only. A small/negative target gap means expectations are already priced in.",sma25:"SMA 25",sma75:"SMA 75",sma200:"SMA 200",bbPctB:"BB %B",dayChange:"Day change",evGc:"MACD golden cross",evDc:"MACD dead cross",ev25Up:"Above 25DMA",ev25Dn:"Below 25DMA",ev200Up:"200DMA recovered",ev200Dn:"Below 200DMA",evToday:"today",evDaysAgo:"{n}d ago",turnDay:"day {n}",underState:"Underlying state",labelDef:"Labels are states, crosses are events: a turn signal starts \"Confirming turn\"; \"Uptrend\" needs 5 sessions of holding (above 200DMA, 25DMA>75DMA rising, MACD>0). Overheated/Oversold are RSI display overrides.",footNotes:["Data: Yahoo Finance unofficial API, delayed daily bars — not real-time, JP (.T) / US symbols only.","Labels and scores are mechanical indicator states, not investment advice or recommendations.","Valuation badges compare with same-market, same-sector medians; target price is the analyst consensus mean.","Screening universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents); fundamentals fetched only for passers."],paper:"Morning Paper",paperTitle:"Morning Paper",paperSample:"SAMPLE",paperImport:"Import edition JSON",paperImportPh:"Paste edition JSON (one object or an array)…",paperImportBtn:"Import",paperExport:"Export JSON",paperFile:"Import from file",paperImported:"{n} edition(s) imported",paperImportErr:"Import failed: {msg}",paperEmpty:"No editions yet. Import an edition JSON below.",paperSignals:"Signals",paperWatcher:"Early-Move Watcher",paperCategories:"Categories (avg RSI / above 200DMA)",paperNews:"Notable news",paperNewCount:"{n} new",paperBothLane:"both lanes",paperPrevEdition:"← Prev edition",paperNextEdition:"Next edition →",paperNote:"Editions are stored in this browser (latest 30, same date overwrites). Ask your Muse to write each morning\u2019s edition as JSON and import it here."},
-ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",turning:"転換確認中",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート",valuation:"バリュエーション",profitGrowth:"収益性・成長",consensus:"コンセンサス",cheap:"割安",midVal:"中立",expensive:"割高",high:"高",mid:"中",low:"低",somewhatCheap:"やや割安",somewhatExpensive:"やや割高",somewhatHigh:"やや高",somewhatLow:"やや低",perT:"PER（実績）",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF利回り",sectorMedian:"{sector}中央値 {v}（n={n}）",absoluteBasis:"絶対基準",targetPrice:"目標株価（平均）",targetGap:"目標株価との乖離",analysts:"アナリスト数",rating:"レーティング",fundSummary:"バリュエーション: {v}（{n}指標中 割安{c}・中立{m}・割高{e}）／収益性・成長: {p}",fundNote:"機械的集計で投資助言ではありません。バッジは保存済みスクリーニング候補＋キャッシュ済みウォッチ銘柄ファンダから計算した同市場・同セクター中央値（業界単位ではなくセクター単位）との比で判定（0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは逆転）。n<5の指標は表示の絶対基準。配当利回り中央値は配当あり銘柄のみ。目標株価との乖離が小さい・マイナスほど期待が織り込まれた状態です。",sma25:"25日線",sma75:"75日線",sma200:"200日線",bbPctB:"BB %B",dayChange:"前日比",evGc:"MACDゴールデンクロス",evDc:"MACDデッドクロス",ev25Up:"25日線奪取",ev25Dn:"25日線割れ",ev200Up:"200日線回復",ev200Dn:"200日線割れ",evToday:"本日",evDaysAgo:"{n}日前",turnDay:"{n}日目",underState:"裏の状態",labelDef:"ラベルは状態、クロスはイベント：転換サインで「転換確認中」に入り、5営業日の維持（200日線上・25日線>75日線で上向き・MACDプラス）で「上昇トレンド」に昇格。過熱・売られ過ぎはRSIによる表示優先。",footNotes:["データ：Yahoo Finance非公式API、遅延あり・日足ベース。リアルタイムではなく、日本株（.T）と米国株のみ対応。","ラベルとスコアは機械的な指標状態の表示で、投資助言・推奨ではありません。","割安・割高バッジは同市場・同セクター中央値との比較、目標株価はアナリスト予想の平均です。","スクリーニング母集団は日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄）、ファンダは通過銘柄のみ取得します。"],paper:"朝刊",paperTitle:"マーケット朝刊",paperSample:"サンプル",paperImport:"紙面JSONを取り込む",paperImportPh:"紙面JSONを貼り付け（1号分または配列）…",paperImportBtn:"取り込む",paperExport:"JSONを書き出す",paperFile:"ファイルから取り込む",paperImported:"{n}号を取り込みました",paperImportErr:"取り込み失敗: {msg}",paperEmpty:"紙面はまだありません。下から紙面JSONを取り込んでください。",paperSignals:"シグナル",paperWatcher:"初動ウォッチャー",paperCategories:"カテゴリ別市況（平均RSI / 200日線上）",paperNews:"注目ニュース",paperNewCount:"新規{n}件",paperBothLane:"両レーン",paperPrevEdition:"← 前号",paperNextEdition:"次号 →",paperNote:"紙面はこのブラウザに保存されます（直近30号、同日は上書き）。毎朝、あなたのMuseに紙面JSONを作ってもらってここへ取り込む運用です。"}};
+en:{title:"Muse Stock Viewer",tiles:"Tiles",list:"List",screen:"Screening",alerts:"Alerts",indices:"Market Indices",summary:"Summary",add:"Add symbol",addPh:"e.g. AAPL or 7203.T",uptrend:"Uptrend",turning:"Confirming turn",watch:"Watch",overheated:"Overheated",oversold:"Oversold",neutral:"Neutral",daily:"Daily",weekly:"Weekly",close:"Close",memo:"Memo",tags:"Tags (comma separated)",save:"Save",remove:"Remove",fund:"Fundamentals",per:"PER",pbr:"PBR",roe:"ROE",div:"Div yield",note:"JP (.T) and US symbols only. Data: Yahoo Finance unofficial API — delayed, daily-bar based, NOT real-time and not for day trading. Not investment advice.",screenNote:"Screens default universe for uptrend dips / MACD turns / 200DMA recovery. Score = mechanical state, not a recommendation.",noAlerts:"No alerts yet. Label changes and condition hits appear here.",price:"Price",rsi:"RSI",label:"Label",category:"Category",all:"All",preset:"Add preset",presetPh:"Theme preset…",presetAdded:"added",presetSkipped:"already present",theme:"Theme",volume:"Volume",volRatio:"Vol vs 20d avg",m1:"1M",dev200:"vs 200DMA",volCap:"Vol ratio",heatmap:"Heatmap",nikkei:"Nikkei 225",sp500:"S&P 500",refresh:"Refresh",loading:"Loading…",heatNote:"Tile area = market cap, color = day change % (saturates at ±3%), grouped by sector. Updated once a day (cached); delayed data, not real-time. Tap a sector chip or label to zoom into that sector; pinch, Ctrl+wheel, or the zoom buttons magnify, drag to pan. Tap a tile for details; watchlist symbols open their chart.",dataAsOf:"Data as of",marketCap:"Market cap",heatError:"Failed to load heatmap data.",overview:"Overview",menu:"Menu",language:"Language",refreshData:"Refresh data",allSectors:"All sectors",back:"Back",zoomIn:"Zoom in",zoomOut:"Zoom out",zoomReset:"Reset zoom",signals:"Signals",categories:"Categories",topMovers:"Top movers",viewWatchlist:"View watchlist",macdGc:"MACD golden cross",macdDc:"MACD dead cross",rsiHigh:"RSI ≥ 70",rsiLow:"RSI ≤ 30",noSignals:"No signals right now.",latestAlerts:"Latest alerts",addPreset:"Add preset",rangeAll:"All",chartHint:"Wheel / pinch: zoom · drag: pan · double-click: reset",shodo:"Early-Move Watcher",shodoShort:"Watcher",laneTrend:"Uptrend lane",laneTurn:"Reversal lane",runScreen:"Run screening",running:"Running…",screenPreset:"Preset",dipPreset:"Dips / turns (watchlist)",showWatched:"Show watchlisted",hideWatched:"Hide watchlisted",newEntry:"New",streakN:"{n} runs in a row",firstRun:"First run",notRegistered:"Not in watchlist",screenCandidate:"Screening candidate",addToWatch:"Add to watchlist",suggestedCat:"Suggested category",addedTo:"{name} added to \"{cat}\"",alreadyIn:"Already in watchlist",notFound:"Not found: {sym}",removed:"{name} removed",saved:"Saved",presetDone:"{cat}: {a} added, {s} already present",score:"Score",market:"Market",sector:"Sector",dev25:"vs 25DMA",m6:"6M",turnover20:"Avg turnover 20d",roa:"ROA",netMargin:"Net margin",opMargin:"Op margin",fwdPer:"Fwd PER",revGrowth:"Rev growth",needCheck:"Check data",funnel:"Funnel",evaluated:"evaluated",techPass:"technical pass",candidates:"candidates",dataMissing:"data missing",sizeLiqExcl:"size/liquidity excl.",volumeExcl:"volume excl.",lastRun:"Last run",noCandidates:"No candidates in the last run.",notRunYet:"Not run yet — open Screening and run it.",nasdaqFailed:"Nasdaq-100 constituents unavailable; screened Nikkei 225 + S&P 500 only.",nasdaqCached:"Nasdaq-100 constituents from cache.",proxyNote:"Forecast net margin / non-GAAP fwd PER are proxied by trailing net & operating margins and fwd PER (Yahoo definitions differ). Score is a mechanical state, not a recommendation.",bbWalk:"band walk day {n}",bbBreak:"upper-band breakout",bbAlong:"along upper band",bbDef:"Band-walk days = consecutive closes with Bollinger %B ≥ 0.95 (≥1.0 breakout, 0.95–1.0 along the band).",catMismatch:"⚠ Adding a {a} stock to a {b} category",jpStock:"🇯🇵 JP",usStock:"🇺🇸 US",catJP:"🇯🇵 Japan",catUS:"🇺🇸 US",catCommon:"Common",prev:"Prev",next:"Next",reasons:"Reasons",screeningNote2:"Universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents; dual members shown once). Technical gates first; fundamentals fetched only for passers.",progress:"{done}/{total} charts",unreadAlerts:"Latest alerts",valuation:"Valuation",profitGrowth:"Profitability & growth",consensus:"Consensus",cheap:"Cheap",midVal:"Neutral",expensive:"Expensive",high:"High",mid:"Mid",low:"Low",somewhatCheap:"Somewhat cheap",somewhatExpensive:"Somewhat expensive",somewhatHigh:"Somewhat high",somewhatLow:"Somewhat low",perT:"PER (trailing)",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF yield",sectorMedian:"{sector} median {v} (n={n})",absoluteBasis:"absolute basis",targetPrice:"Target price (mean)",targetGap:"vs target",analysts:"Analysts",rating:"Rating",fundSummary:"Valuation: {v} ({c} cheap / {m} neutral / {e} expensive of {n}) · Profitability & growth: {p}",fundNote:"Mechanical tally, not investment advice. Badges compare each metric with the same-market, same-sector median of saved screening candidates + cached watchlist fundamentals (sector-level, not industry); ratio <0.8x cheap, 0.8–1.25x neutral, >1.25x expensive (FCF/dividend yield inverted). Metrics with n<5 use the absolute basis shown. Dividend-yield median covers dividend payers only. A small/negative target gap means expectations are already priced in.",sma25:"SMA 25",sma75:"SMA 75",sma200:"SMA 200",bbPctB:"BB %B",dayChange:"Day change",evGc:"MACD golden cross",evDc:"MACD dead cross",ev25Up:"Above 25DMA",ev25Dn:"Below 25DMA",ev200Up:"200DMA recovered",ev200Dn:"Below 200DMA",evToday:"today",evDaysAgo:"{n}d ago",turnDay:"day {n}",underState:"Underlying state",labelDef:"Labels are states, crosses are events: a turn signal starts \"Confirming turn\"; \"Uptrend\" needs 5 sessions of holding (above 200DMA, 25DMA>75DMA rising, MACD>0). Overheated/Oversold are RSI display overrides.",footNotes:["Data: Yahoo Finance unofficial API, delayed daily bars — not real-time, JP (.T) / US symbols only.","Labels and scores are mechanical indicator states, not investment advice or recommendations.","Valuation badges compare with same-market, same-sector medians; target price is the analyst consensus mean.","Screening universe: Nikkei 225 / S&P 500 / Nasdaq-100 (Wikipedia constituents); fundamentals fetched only for passers."],paper:"Morning Paper",paperTitle:"Morning Paper",paperSample:"SAMPLE",paperImport:"Import edition JSON",paperImportPh:"Paste edition JSON (one object or an array)…",paperImportBtn:"Import",paperExport:"Export JSON",paperFile:"Import from file",paperImported:"{n} edition(s) imported",paperImportErr:"Import failed: {msg}",paperEmpty:"No editions yet. Import an edition JSON below.",paperSignals:"Signals",paperWatcher:"Early-Move Watcher",paperCategories:"Categories (avg RSI / above 200DMA)",paperNews:"Notable news",paperNewCount:"{n} new",paperBothLane:"both lanes",paperPrevEdition:"← Prev edition",paperNextEdition:"Next edition →",paperNote:"Editions are stored in this browser (latest 30, same date overwrites). Ask your Muse to write each morning\u2019s edition as JSON and import it here.",tvImport:"TradingView import",tvTitle:"Import TradingView watchlist",tvHelp:"In TradingView: Watchlist → Advanced view → Download list as TXT (paid plans). Sections become tags; categories are auto-suggested. Existing symbols, categories, memos and tags are never overwritten — registered symbols only gain tags.",tvFile:"Choose .txt file",tvPastePh:"…or paste the list here (e.g. ###Defense,NASDAQ:AAPL,TSE:7203)",tvPreview:"Preview import",tvConfirmTitle:"Confirm TradingView import",tvCounts:"JP {jp} / US {us} (total {total})",tvTagsLine:"Tags (sections): {tags}",tvNoTag:"no tag",tvBreakdown:"New: {a} (auto-suggested category) · Already registered: {b} (tags only) · Excluded: {c}",tvShowList:"Show symbol list",tvExcluded:"Excluded",tvCancel:"Cancel",tvDoImport:"Import {n} symbols",tvWarnMany:"This list has {n} symbols. Refreshing prices for several hundred symbols can be slow.",tvEmpty:"No importable symbols found. Check the format (exchange prefix required, e.g. NASDAQ:AAPL).",tvDone:"Imported: {a} added, tags added to {b} registered symbols, {c} excluded.",tvUndo:"Undo this import",tvUndone:"Import undone.",tvCopyClaude:"Copy for Muse",tvCopied:"Copied. Paste it to your Muse.",tvReasonFx:"FX — not supported",tvReasonCrypto:"crypto — not supported",tvReasonFutures:"futures — not supported",tvReasonIndex:"index — not supported (ETFs are supported)",tvReasonOtc:"OTC — not supported",tvReasonUnknown:"unsupported exchange",tvReasonInvalid:"invalid symbol format",tvReasonNoExchange:"missing exchange prefix",catManage:"Categories",catManageTitle:"Custom categories",catManageNote:"Only custom categories can be added, renamed or deleted. Built-in categories are locked because category suggestions key on their names. Custom categories are never suggestion targets — assign symbols to them manually.",catAddPh:"New custom category name",catAdd:"Add category",catRename:"Rename",catDelete:"Delete",catMigrateTo:"Move symbols to",catResuggest:"Re-run suggestion per symbol",catMergeConfirm:"\"{name}\" already exists. Merge into it?",catExists:"That category already exists.",catCanonical:"Built-in categories cannot be edited.",catDeleted:"Category deleted; symbols moved.",catRenamed:"Category renamed.",catAdded:"Category added.",tagFilterAll:"All tags"},
+ja:{title:"Muse Stock Viewer",tiles:"タイル",list:"一覧",screen:"スクリーニング",alerts:"アラート",indices:"地合い指数",summary:"まとめ",add:"銘柄追加",addPh:"例: AAPL / 7203.T",uptrend:"上昇トレンド",turning:"転換確認中",watch:"調整済み監視",overheated:"過熱",oversold:"売られ過ぎ",neutral:"中立",daily:"日足",weekly:"週足",close:"閉じる",memo:"メモ",tags:"タグ（カンマ区切り）",save:"保存",remove:"削除",fund:"ファンダメンタル",per:"PER",pbr:"PBR",roe:"ROE",div:"配当利回り",note:"日本株（.T）と米国株のみ対応。データはYahoo Finance非公式APIで遅延あり・日足ベースです。リアルタイムではありません（デイトレ用途不可）。投資助言ではありません。",screenNote:"デフォルト銘柄群から押し目／MACD転換／200日線回復を機械的に抽出。スコアは状態表示であり推奨ではありません。",noAlerts:"アラートはまだありません。ラベル変化や条件成立がここに出ます。",price:"株価",rsi:"RSI",label:"ラベル",category:"カテゴリ",all:"すべて",preset:"プリセット追加",presetPh:"テーマプリセット…",presetAdded:"件追加",presetSkipped:"件は登録済み",theme:"テーマ",volume:"出来高",volRatio:"出来高/20日平均",m1:"1ヶ月",dev200:"200日線比",volCap:"出来高比",heatmap:"ヒートマップ",nikkei:"日経225",sp500:"S&P 500",refresh:"更新",loading:"読み込み中…",heatNote:"タイル面積＝時価総額、色＝前日比（±3%で飽和）、セクター別グループ。1日1回更新（キャッシュ）、遅延データでリアルタイムではありません。セクターチップ／セクター名をタップでそのセクターにズーム、ピンチ／Ctrl+ホイール／ズームボタンで拡大、ドラッグで移動できます。タイルをタップで詳細、ウォッチリスト銘柄はチャートを開きます。",dataAsOf:"データ日時",marketCap:"時価総額",heatError:"ヒートマップデータの取得に失敗しました。",overview:"概要",menu:"メニュー",language:"言語",refreshData:"データを更新",allSectors:"全セクター",back:"戻る",zoomIn:"拡大",zoomOut:"縮小",zoomReset:"ズームをリセット",signals:"シグナル",categories:"カテゴリ",topMovers:"値動き上位",viewWatchlist:"ウォッチリストを見る",macdGc:"MACDゴールデンクロス",macdDc:"MACDデッドクロス",rsiHigh:"RSI 70以上",rsiLow:"RSI 30以下",noSignals:"現在シグナルはありません。",latestAlerts:"最新アラート",addPreset:"プリセット追加",rangeAll:"全期間",chartHint:"ホイール／ピンチ：ズーム · ドラッグ：移動 · ダブルクリック：リセット",shodo:"初動ウォッチャー",shodoShort:"初動ウォッチャー",laneTrend:"上昇トレンド",laneTurn:"転換初動",runScreen:"スクリーニング実行",running:"実行中…",screenPreset:"プリセット",dipPreset:"押し目・転換（ウォッチ内）",showWatched:"ウォッチ済みも表示",hideWatched:"ウォッチ済みを隠す",newEntry:"新規参入",streakN:"継続{n}回",firstRun:"初回",notRegistered:"未登録",screenCandidate:"スクリーニング候補",addToWatch:"ウォッチに追加",suggestedCat:"提案カテゴリ",addedTo:"{name} を「{cat}」に追加しました",alreadyIn:"登録済みです",notFound:"見つかりません: {sym}",removed:"{name} を削除しました",saved:"保存しました",presetDone:"{cat}: {a}件追加、{s}件は登録済み",score:"スコア",market:"市場",sector:"セクター",dev25:"25日線乖離",m6:"6ヶ月",turnover20:"20日平均売買代金",roa:"ROA",netMargin:"純利益率",opMargin:"営業利益率",fwdPer:"予想PER",revGrowth:"売上成長率",needCheck:"要確認",funnel:"ファネル",evaluated:"評価",techPass:"テクニカル通過",candidates:"候補",dataMissing:"データ不足",sizeLiqExcl:"規模/流動性除外",volumeExcl:"出来高除外",lastRun:"最終実行",noCandidates:"前回実行では候補なし。",notRunYet:"未実行です。スクリーニングタブで実行してください。",nasdaqFailed:"Nasdaq-100構成銘柄を取得できなかったため、日経225＋S&P 500のみで評価しました。",nasdaqCached:"Nasdaq-100構成銘柄はキャッシュを使用。",proxyNote:"予想純利益率・非GAAP予想PERの代理として実績純利益率・営業利益率と予想PERを使用（Yahooの定義はTradingView等と異なります）。スコアは機械的な状態表示で推奨ではありません。",bbWalk:"バンドウォーク{n}日目",bbBreak:"上限突破",bbAlong:"上限沿い",bbDef:"バンドウォーク日数＝終値のBB %B≧0.95が連続した日数（%B≧1.0は上限突破、0.95–1.0は上限沿い）。",catMismatch:"⚠ {a}株を{b}のカテゴリに入れようとしています",jpStock:"🇯🇵 日本",usStock:"🇺🇸 米国",catJP:"🇯🇵 日本",catUS:"🇺🇸 米国",catCommon:"共通",prev:"前へ",next:"次へ",reasons:"理由",screeningNote2:"母集団: 日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で併記）。テクニカル通過後にのみファンダを取得します。",progress:"チャート {done}/{total}",unreadAlerts:"最新アラート",valuation:"バリュエーション",profitGrowth:"収益性・成長",consensus:"コンセンサス",cheap:"割安",midVal:"中立",expensive:"割高",high:"高",mid:"中",low:"低",somewhatCheap:"やや割安",somewhatExpensive:"やや割高",somewhatHigh:"やや高",somewhatLow:"やや低",perT:"PER（実績）",psr:"PSR",evEbitda:"EV/EBITDA",fcfYield:"FCF利回り",sectorMedian:"{sector}中央値 {v}（n={n}）",absoluteBasis:"絶対基準",targetPrice:"目標株価（平均）",targetGap:"目標株価との乖離",analysts:"アナリスト数",rating:"レーティング",fundSummary:"バリュエーション: {v}（{n}指標中 割安{c}・中立{m}・割高{e}）／収益性・成長: {p}",fundNote:"機械的集計で投資助言ではありません。バッジは保存済みスクリーニング候補＋キャッシュ済みウォッチ銘柄ファンダから計算した同市場・同セクター中央値（業界単位ではなくセクター単位）との比で判定（0.8倍未満=割安、0.8〜1.25倍=中立、1.25倍超=割高。FCF・配当利回りは逆転）。n<5の指標は表示の絶対基準。配当利回り中央値は配当あり銘柄のみ。目標株価との乖離が小さい・マイナスほど期待が織り込まれた状態です。",sma25:"25日線",sma75:"75日線",sma200:"200日線",bbPctB:"BB %B",dayChange:"前日比",evGc:"MACDゴールデンクロス",evDc:"MACDデッドクロス",ev25Up:"25日線奪取",ev25Dn:"25日線割れ",ev200Up:"200日線回復",ev200Dn:"200日線割れ",evToday:"本日",evDaysAgo:"{n}日前",turnDay:"{n}日目",underState:"裏の状態",labelDef:"ラベルは状態、クロスはイベント：転換サインで「転換確認中」に入り、5営業日の維持（200日線上・25日線>75日線で上向き・MACDプラス）で「上昇トレンド」に昇格。過熱・売られ過ぎはRSIによる表示優先。",footNotes:["データ：Yahoo Finance非公式API、遅延あり・日足ベース。リアルタイムではなく、日本株（.T）と米国株のみ対応。","ラベルとスコアは機械的な指標状態の表示で、投資助言・推奨ではありません。","割安・割高バッジは同市場・同セクター中央値との比較、目標株価はアナリスト予想の平均です。","スクリーニング母集団は日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄）、ファンダは通過銘柄のみ取得します。"],paper:"朝刊",paperTitle:"マーケット朝刊",paperSample:"サンプル",paperImport:"紙面JSONを取り込む",paperImportPh:"紙面JSONを貼り付け（1号分または配列）…",paperImportBtn:"取り込む",paperExport:"JSONを書き出す",paperFile:"ファイルから取り込む",paperImported:"{n}号を取り込みました",paperImportErr:"取り込み失敗: {msg}",paperEmpty:"紙面はまだありません。下から紙面JSONを取り込んでください。",paperSignals:"シグナル",paperWatcher:"初動ウォッチャー",paperCategories:"カテゴリ別市況（平均RSI / 200日線上）",paperNews:"注目ニュース",paperNewCount:"新規{n}件",paperBothLane:"両レーン",paperPrevEdition:"← 前号",paperNextEdition:"次号 →",paperNote:"紙面はこのブラウザに保存されます（直近30号、同日は上書き）。毎朝、あなたのMuseに紙面JSONを作ってもらってここへ取り込む運用です。",tvImport:"TradingView取込",tvTitle:"TradingViewウォッチリストの取り込み",tvHelp:"TradingViewでウォッチリスト → Advanced view →「Download list as TXT」（有料プラン）。セクションはタグになり、カテゴリは自動提案されます。既存の銘柄・カテゴリ・メモ・タグは上書きされません。登録済み銘柄にはタグだけ追加されます。",tvFile:".txtファイルを選ぶ",tvPastePh:"…またはここに貼り付け（例: ###防衛,NASDAQ:AAPL,TSE:7203）",tvPreview:"取り込み内容を確認",tvConfirmTitle:"TradingViewリストの取り込み確認",tvCounts:"日本株 {jp}銘柄 ／ 米国株 {us}銘柄（合計{total}）",tvTagsLine:"タグ（セクション）: {tags}",tvNoTag:"タグなし",tvBreakdown:"新規追加 {a}銘柄（カテゴリは自動提案）／ 登録済み {b}銘柄（タグだけ追加）／ 除外 {c}件",tvShowList:"銘柄一覧を見る",tvExcluded:"除外",tvCancel:"キャンセル",tvDoImport:"{n}銘柄を取り込む",tvWarnMany:"{n}銘柄あります。数百銘柄の価格更新は時間がかかる場合があります。",tvEmpty:"取り込める銘柄がありません。形式を確認してください（NASDAQ:AAPL のような取引所プレフィックスが必要です）。",tvDone:"取り込み完了: {a}銘柄追加、登録済み{b}銘柄にタグ追加、除外{c}件。",tvUndo:"今回分を取り消す",tvUndone:"取り込みを取り消しました。",tvCopyClaude:"Museに相談用にコピー",tvCopied:"コピーしました。あなたのMuseに貼ってください。",tvReasonFx:"FXは対象外",tvReasonCrypto:"暗号資産は対象外",tvReasonFutures:"先物は対象外",tvReasonIndex:"指数は対象外（ETFは対象）",tvReasonOtc:"OTCは対象外",tvReasonUnknown:"対応外の取引所",tvReasonInvalid:"銘柄コードの形式が不正",tvReasonNoExchange:"取引所プレフィックスなし",catManage:"カテゴリ管理",catManageTitle:"カスタムカテゴリ",catManageNote:"追加・改名・削除できるのはカスタムカテゴリだけです。正規カテゴリは提案ロジックが名前で引いているため固定です。カスタムカテゴリは提案先にならないので、銘柄は手で割り当ててください。",catAddPh:"新しいカスタムカテゴリ名",catAdd:"カテゴリ追加",catRename:"改名",catDelete:"削除",catMigrateTo:"銘柄の移行先",catResuggest:"銘柄ごとに自動提案へ戻す",catMergeConfirm:"「{name}」は既にあります。統合しますか？",catExists:"そのカテゴリは既にあります。",catCanonical:"正規カテゴリは編集できません。",catDeleted:"カテゴリを削除し、銘柄を移しました。",catRenamed:"カテゴリ名を変更しました。",catAdded:"カテゴリを追加しました。",tagFilterAll:"すべてのタグ"}};
 const QP=new URLSearchParams(location.search);
 if(QP.get("theme")){document.documentElement.dataset.theme=QP.get("theme");localStorage.setItem("theme",QP.get("theme"))}
 let lang=QP.get("lang")||localStorage.getItem("lang")||"en"; const t=()=>I18N[lang];
@@ -256,8 +272,9 @@ const INDICES=[["^N225","Nikkei 225"],["^GSPC","S&P 500"],["^IXIC","NASDAQ"],["^
 let watch=JSON.parse(localStorage.getItem("watch")||"null")||DEFAULTS.map(d=>({sym:d[0],name:d[1],cat:d[2]}));
 let memos=JSON.parse(localStorage.getItem("memos")||"{}"), tags=JSON.parse(localStorage.getItem("tags")||"{}");
 let alerts=JSON.parse(localStorage.getItem("alerts")||"[]"), prevLabels=JSON.parse(localStorage.getItem("prevLabels")||"{}");
-let data={}, tab=["overview","paper","tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"overview", filterCat="all";
-const save=()=>{localStorage.setItem("watch",JSON.stringify(watch));localStorage.setItem("memos",JSON.stringify(memos));localStorage.setItem("tags",JSON.stringify(tags));localStorage.setItem("alerts",JSON.stringify(alerts));localStorage.setItem("prevLabels",JSON.stringify(prevLabels))};
+let customCats=JSON.parse(localStorage.getItem("customCats")||"[]");
+let data={}, filterTag=null, tab=["overview","paper","tiles","list","heatmap","screen","alerts"].includes(location.hash.slice(1))?location.hash.slice(1):"overview", filterCat="all";
+const save=()=>{localStorage.setItem("watch",JSON.stringify(watch));localStorage.setItem("memos",JSON.stringify(memos));localStorage.setItem("tags",JSON.stringify(tags));localStorage.setItem("alerts",JSON.stringify(alerts));localStorage.setItem("prevLabels",JSON.stringify(prevLabels));localStorage.setItem("customCats",JSON.stringify(customCats))};
 // ---- Category taxonomy -------------------------------------------------
 // Stored names are Japanese (legacy English defaults/presets stay as-is).
 // Display replaces （日）/（米）/米 with 🇯🇵/🇺🇸 flags; stored names never change.
@@ -271,6 +288,8 @@ const CATS_US=["宇宙・防衛（米）","米セキュリティ","米素材・�
 "米ヘルスケア","米エネルギー","米不動産・REIT","米運輸・物流","米メディア・エンタメ",
 "米IT・サービス","その他（米）"];
 const CATS_COMMON=["AI・半導体","オブザーバビリティ","インフラ・通信","メガテック","観察枠"];
+const CANONICAL_CATS=new Set([...CATS_JP,...CATS_US,...CATS_COMMON]);
+const isCanonicalCat=c=>CANONICAL_CATS.has(c);
 const CAT_EN={"防衛・重工（日）":"Defense & Heavy Industry","宇宙（日）":"Space","セキュリティ（日）":"Security",
 "ロボット・FA（日）":"Robotics & FA","素材・化学（日）":"Materials & Chemicals","機械・電機（日）":"Machinery & Electricals",
 "自動車・モビリティ（日）":"Autos & Mobility","金融（日）":"Financials","消費・小売（日）":"Consumer & Retail",
@@ -294,7 +313,7 @@ function catDisplay(cat){
 const isJP=sym=>/\.T$/i.test(sym||"");
 function catOptionsHTML(sym,selected){
   const jp=isJP(sym);
-  const legacy=[...new Set(watch.map(w=>w.cat))].filter(c=>!CATS_JP.includes(c)&&!CATS_US.includes(c)&&!CATS_COMMON.includes(c));
+  const legacy=[...new Set([...customCats,...watch.map(w=>w.cat)])].filter(c=>!isCanonicalCat(c));
   const groups=jp?[[t().catJP,CATS_JP],[t().catCommon,[...CATS_COMMON,...legacy]],[t().catUS,CATS_US]]
                   :[[t().catUS,CATS_US],[t().catCommon,[...CATS_COMMON,...legacy]],[t().catJP,CATS_JP]];
   return groups.map(([label,cats])=>`<optgroup label="${esc(label)}">${cats.map(c=>
@@ -382,6 +401,103 @@ function suggestCategory(sym,name,sector,industry){
     "Technology":"米IT・サービス","Utilities":"米エネルギー"};
   if(US_SEC[S])return US_SEC[S];
   return"その他（米）"}
+
+// ---- TradingView import (pure logic; unit-tested by extraction) ---------
+/* TV_IMPORT_PURE_START */
+const TV_US_EXCHANGES=new Set(["NASDAQ","NYSE","AMEX","NYSEARCA"]);
+const TV_FX_EXCHANGES=new Set(["OANDA","FX_IDC","FXCM","FOREXCOM","FX","TVC_FX"]);
+const TV_CRYPTO_EXCHANGES=new Set(["BINANCE","COINBASE","KRAKEN","BITSTAMP","BYBIT","BITFINEX","OKX","KUCOIN","GEMINI","BITTREX","HUOBI","GATEIO"]);
+const TV_FUTURES_EXCHANGES=new Set(["CME","CBOT","NYMEX","COMEX","ICE","ICEEUR","EUREX","OSE","SGX","HKFE"]);
+const TV_INDEX_SYMBOLS=new Set(["SPX","SPX500","N225","NI225","NDX","DJI","DJIA","VIX","RUT","DXY","US500","US100","JP225"]);
+function tvSanitizeTag(name){return String(name||"").trim().replace(/,/g,"・").trim()}
+function splitTags(str){return String(str||"").split(",").map(x=>x.trim()).filter(Boolean)}
+function tvExcludeReason(exchange,symbol){
+  if(TV_INDEX_SYMBOLS.has(symbol))return"index";
+  if(TV_FX_EXCHANGES.has(exchange))return"fx";
+  if(TV_CRYPTO_EXCHANGES.has(exchange))return"crypto";
+  if(TV_FUTURES_EXCHANGES.has(exchange))return"futures";
+  if(exchange==="OTC"||exchange==="OTCBB"||exchange==="PINK")return"otc";
+  if(exchange==="TVC"||exchange==="INDEX"||exchange==="SP")return"index";
+  return"unknown_exchange"}
+function parseTradingViewList(text){
+  const items=new Map(),excluded=[];
+  let currentTag="";
+  const tokens=[];
+  for(const rawLine of String(text||"").replace(/^\uFEFF/,"").split(/\r?\n/)){
+    const line=rawLine.trim();if(!line)continue;
+    // A line that is only a section heading may itself contain commas;
+    // keep it whole so the comma can be sanitized into the tag name.
+    if(line.startsWith("###")&&!/, *[A-Za-z_]+:/.test(line)){tokens.push(line);continue}
+    for(const tok of line.split(",")){const v=tok.trim();if(v)tokens.push(v)}}
+  for(const tok of tokens){
+    if(tok.startsWith("###")){currentTag=tvSanitizeTag(tok.slice(3));continue}
+    const m=tok.match(/^([A-Za-z_]+):(.+)$/);
+    if(!m){excluded.push({raw:tok,reason:"no_exchange"});continue}
+    const exchange=m[1].toUpperCase(),rawSym=m[2].trim().toUpperCase();
+    let sym=null,market=null;
+    if(exchange==="TSE"){
+      if(/^[0-9][0-9A-Z]{3}$/.test(rawSym)){sym=rawSym+".T";market="JP"}
+    }else if(TV_US_EXCHANGES.has(exchange)){
+      if(/^[A-Z]{1,6}([.-][A-Z]{1,2})?$/.test(rawSym)){sym=rawSym.replace(/\./g,"-");market="US"}
+    }
+    if(!sym){
+      const reason=(exchange==="TSE"||TV_US_EXCHANGES.has(exchange))?"invalid_symbol":tvExcludeReason(exchange,rawSym);
+      excluded.push({raw:tok,reason});continue}
+    if(!items.has(sym))items.set(sym,{sym,market,tags:[]});
+    const it=items.get(sym);
+    if(currentTag&&!it.tags.includes(currentTag))it.tags.push(currentTag)}
+  return{items:[...items.values()],excluded}}
+function buildImportPreview(parsed,existingSyms,suggestFn){
+  const existing=new Set(existingSyms);
+  const items=parsed.items.map(it=>({...it,tags:[...it.tags],
+    status:existing.has(it.sym)?"existing":"new",
+    suggestedCategory:existing.has(it.sym)?null:suggestFn(it.sym)}));
+  const tagCounts={};let untagged=0;
+  for(const it of items){if(!it.tags.length)untagged++;
+    for(const tg of it.tags)tagCounts[tg]=(tagCounts[tg]||0)+1}
+  return{items,excluded:parsed.excluded,
+    counts:{jp:items.filter(i=>i.market==="JP").length,
+      us:items.filter(i=>i.market==="US").length,total:items.length,
+      added:items.filter(i=>i.status==="new").length,
+      existing:items.filter(i=>i.status==="existing").length,
+      excluded:parsed.excluded.length,untagged},
+    tagCounts}}
+function applyImportToState(state,preview,batchId){
+  const watch=state.watch.map(w=>({...w})),tags={...state.tags};
+  const added=[],tagAdds={};let tagAddedSymbols=0;
+  for(const it of preview.items){
+    const cur=splitTags(tags[it.sym]);
+    const missing=it.tags.filter(tg=>!cur.includes(tg));
+    if(it.status==="new"&&!watch.some(w=>w.sym===it.sym)){
+      watch.push({sym:it.sym,name:it.sym,cat:it.suggestedCategory});
+      added.push(it.sym);
+      if(it.tags.length)tags[it.sym]=it.tags.join(", ");
+      if(missing.length)tagAdds[it.sym]=missing;
+    }else{
+      if(missing.length){tags[it.sym]=[...cur,...missing].join(", ");
+        tagAdds[it.sym]=missing;tagAddedSymbols++}}}
+  return{state:{watch,tags},
+    batch:{id:batchId,added,tagAdds,excluded:preview.excluded.length},
+    result:{added:added.length,tagAddedSymbols,
+      tagAdditions:Object.values(tagAdds).reduce((a,v)=>a+v.length,0),
+      excluded:preview.excluded.length,batchId}}}
+function undoImportFromState(state,batch){
+  const addedSet=new Set(batch.added);
+  const watch=state.watch.filter(w=>!addedSet.has(w.sym));
+  const tags={...state.tags};
+  for(const sym of batch.added)delete tags[sym];
+  for(const[sym,addedTags]of Object.entries(batch.tagAdds)){
+    if(addedSet.has(sym))continue;
+    const kept=splitTags(tags[sym]).filter(tg=>!addedTags.includes(tg));
+    if(kept.length)tags[sym]=kept.join(", ");else delete tags[sym]}
+  return{watch,tags}}
+function allTagCounts(watchList,tagsObj){
+  const counts={};
+  for(const w of watchList)for(const tg of splitTags(tagsObj[w.sym]))
+    counts[tg]=(counts[tg]||0)+1;
+  return counts}
+/* TV_IMPORT_PURE_END */
+
 // ---- Toast ---------------------------------------------------------------
 function toast(msg,isErr=false){
   let wrap=document.getElementById("toastWrap");
@@ -560,6 +676,201 @@ async function addPresetById(id){const p=PRESETS.find(x=>x.id===id);if(!p)return
 const cat=lang==="ja"?p.ja:p.en;let added=0,skipped=0;
 for(const[sym,name]of p.items){if(watch.some(w=>w.sym===sym)){skipped++;continue}watch.push({sym,name,cat});added++}
 save();filterCat=cat;tab="tiles";render();toast(t().presetDone.replace("{cat}",catDisplay(cat)).replace("{a}",added).replace("{s}",skipped));loadAll()}
+
+// ---- TradingView import UI + Muse contract -------------------------------
+// previewImport never mutates. commitImport only accepts a previewId from
+// previewImport, so a confirmation step cannot be bypassed. Never commit
+// without showing the preview and getting the user's approval.
+const tvPreviews=new Map(),tvBatches=new Map();
+let tvSeq=0;
+function tvReasonText(reason){
+  return{fx:t().tvReasonFx,crypto:t().tvReasonCrypto,futures:t().tvReasonFutures,
+    index:t().tvReasonIndex,otc:t().tvReasonOtc,unknown_exchange:t().tvReasonUnknown,
+    invalid_symbol:t().tvReasonInvalid,no_exchange:t().tvReasonNoExchange}[reason]||reason}
+function previewImport(text){
+  const preview=buildImportPreview(parseTradingViewList(text),
+    watch.map(w=>w.sym),sym=>suggestCategory(sym,sym,null,null));
+  const previewId="tvp-"+(++tvSeq)+"-"+Date.now();
+  tvPreviews.set(previewId,preview);
+  return{previewId,counts:preview.counts,tagCounts:preview.tagCounts,
+    items:preview.items,excluded:preview.excluded}}
+function commitImport(previewId){
+  const preview=tvPreviews.get(previewId);
+  if(!preview)throw new Error("unknown or already-committed previewId: "+previewId);
+  tvPreviews.delete(previewId);
+  const batchId="tvb-"+(++tvSeq)+"-"+Date.now();
+  const{state,batch,result}=applyImportToState({watch,tags},preview,batchId);
+  const prevWatch=watch,prevTags=tags;
+  watch=state.watch;tags=state.tags;
+  try{save()}catch(e){watch=prevWatch;tags=prevTags;try{save()}catch(_){}throw e}
+  tvBatches.set(batchId,batch);
+  render();loadAll();refreshImportedNames(batch.added);
+  return result}
+function undoImport(batchId){
+  const batch=tvBatches.get(batchId);
+  if(!batch)throw new Error("unknown or already-undone batchId: "+batchId);
+  tvBatches.delete(batchId);
+  const state=undoImportFromState({watch,tags},batch);
+  watch=state.watch;tags=state.tags;save();render();
+  return{removed:batch.added.length}}
+async function refreshImportedNames(syms){
+  if(!syms.length)return;
+  const funds=await fetchFundamentals(syms);
+  let changed=false;
+  for(const w of watch){const f=funds[w.sym];
+    if(f&&f.name&&w.name===w.sym){w.name=f.name;changed=true}}
+  if(changed){save();render()}}
+window.StockViewerImport={previewImport,commitImport,undoImport};
+function tvCopyForClaude(preview){
+  const lines=["TradingView watchlist import into Muse Stock Viewer needs help with the excluded entries below.",
+    "Return a cleaned TradingView-style list (EXCHANGE:SYMBOL, comma separated, ###Section headings) that I can import again.",
+    "Do not invent symbols. If an entry is ambiguous, ask me instead of guessing.",
+    "Only JP (.T) and US stocks/ETFs are supported; FX, crypto, futures and indices are excluded by design.",""];
+  if(preview)for(const e of preview.excluded)lines.push(e.raw+"  ("+e.reason+")");
+  const text=lines.join("\n");
+  const done=()=>toast(t().tvCopied);
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done,()=>tvCopyFallback(text,done));
+  else tvCopyFallback(text,done)}
+function tvCopyFallback(text,done){
+  const ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy")}catch(e){}
+  ta.remove();done()}
+function openTvImport(){
+  const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");
+  modal.classList.add("open");
+  sheet.innerHTML=`<div class="tv-panel">
+    <div class="row" style="align-items:center"><h2>${t().tvTitle}</h2>
+    <button id="tvClose" style="margin-left:auto">${t().close}</button></div>
+    <p class="muted">${t().tvHelp}</p>
+    <div class="row"><label class="muted">${t().tvFile}</label>
+    <input type="file" id="tvFile" accept=".txt,text/plain"></div>
+    <textarea id="tvText" placeholder="${esc(t().tvPastePh)}"></textarea>
+    <div class="row"><button id="tvPreviewBtn">${t().tvPreview}</button>
+    <button id="tvCancelBtn">${t().tvCancel}</button></div>
+    <div id="tvOut"></div></div>`;
+  const close=()=>modal.classList.remove("open");
+  document.getElementById("tvClose").onclick=close;
+  document.getElementById("tvCancelBtn").onclick=close;
+  document.getElementById("tvFile").onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(txt=>{document.getElementById("tvText").value=txt;
+      showTvPreview(txt)}).catch(()=>toast(t().tvEmpty,true))};
+  document.getElementById("tvPreviewBtn").onclick=()=>
+    showTvPreview(document.getElementById("tvText").value)}
+function showTvPreview(text){
+  const out=document.getElementById("tvOut");if(!out)return;
+  const pv=previewImport(text),c=pv.counts;
+  if(!c.total){
+    out.innerHTML=`<p class="tv-warn">${t().tvEmpty}</p>
+      ${pv.excluded.length?`<div class="tv-list">${pv.excluded.map(e=>
+        `<div>${esc(e.raw)} — ${esc(tvReasonText(e.reason))}</div>`).join("")}</div>
+      <div class="row"><button id="tvCopyBtn">${t().tvCopyClaude}</button></div>`:""}`;
+    const cb=document.getElementById("tvCopyBtn");
+    if(cb)cb.onclick=()=>tvCopyForClaude(pv);
+    return}
+  const tagLine=[...Object.entries(pv.tagCounts).map(([k,v])=>`${esc(k)} ${v}`),
+    ...(c.untagged?[`${t().tvNoTag} ${c.untagged}`]:[])].join(" ／ ");
+  out.innerHTML=`
+    <h2 style="margin-top:14px">${t().tvConfirmTitle}</h2>
+    <div class="tv-summary">
+      <div class="nums">${t().tvCounts.replace("{jp}",c.jp).replace("{us}",c.us).replace("{total}",c.total)}</div>
+      <div>${t().tvTagsLine.replace("{tags}",tagLine||t().tvNoTag)}</div>
+      <div class="nums">${t().tvBreakdown.replace("{a}",c.added).replace("{b}",c.existing).replace("{c}",c.excluded)}</div>
+    </div>
+    ${c.total>=300?`<p class="tv-warn">⚠ ${t().tvWarnMany.replace("{n}",c.total)}</p>`:""}
+    <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">${t().tvShowList} (${c.total})</summary>
+      <div class="tv-list" style="margin-top:6px">${pv.items.map(it=>
+        `<div>${esc(it.sym)}${it.tags.length?" · "+esc(it.tags.join(", ")):""} · ${
+          it.status==="new"?esc(catDisplay(it.suggestedCategory)):t().alreadyIn}</div>`).join("")}</div>
+    </details>
+    ${pv.excluded.length?`<h2 style="margin-top:12px">${t().tvExcluded} (${pv.excluded.length})</h2>
+      <div class="tv-list">${pv.excluded.map(e=>
+        `<div>${esc(e.raw)} — ${esc(tvReasonText(e.reason))}</div>`).join("")}</div>`:""}
+    <div class="row" style="margin-top:12px">
+      <button id="tvDoBtn">${t().tvDoImport.replace("{n}",c.added)}</button>
+      <button id="tvBackBtn">${t().tvCancel}</button>
+      ${pv.excluded.length?`<button id="tvCopyBtn">${t().tvCopyClaude}</button>`:""}
+    </div>`;
+  document.getElementById("tvBackBtn").onclick=()=>
+    document.getElementById("modal").classList.remove("open");
+  const cb=document.getElementById("tvCopyBtn");
+  if(cb)cb.onclick=()=>tvCopyForClaude(pv);
+  document.getElementById("tvDoBtn").onclick=()=>{
+    let result;
+    try{result=commitImport(pv.previewId)}catch(e){toast(String(e.message||e),true);return}
+    out.innerHTML=`<div class="tv-summary" style="margin-top:12px">${
+      t().tvDone.replace("{a}",result.added).replace("{b}",result.tagAddedSymbols)
+        .replace("{c}",result.excluded)}</div>
+      <div class="row"><button id="tvUndoBtn">${t().tvUndo}</button>
+      ${result.excluded?`<button id="tvCopyBtn2">${t().tvCopyClaude}</button>`:""}
+      <button id="tvDoneClose">${t().close}</button></div>`;
+    document.getElementById("tvDoneClose").onclick=()=>
+      document.getElementById("modal").classList.remove("open");
+    const cb2=document.getElementById("tvCopyBtn2");
+    if(cb2)cb2.onclick=()=>tvCopyForClaude(pv);
+    document.getElementById("tvUndoBtn").onclick=()=>{
+      try{undoImport(result.batchId);toast(t().tvUndone);
+        document.getElementById("modal").classList.remove("open")}
+      catch(e){toast(String(e.message||e),true)}}}}
+// ---- Custom category management (canonical categories stay locked) ------
+function customCategoryNames(){
+  return[...new Set([...customCats,...watch.map(w=>w.cat)])]
+    .filter(c=>!isCanonicalCat(c))}
+function openCatManage(){
+  const modal=document.getElementById("modal"),sheet=document.getElementById("sheet");
+  modal.classList.add("open");
+  const customs=customCategoryNames();
+  const allCats=[...new Set([...watch.map(w=>w.cat),...customCats,
+    ...CATS_JP,...CATS_US,...CATS_COMMON])];
+  sheet.innerHTML=`<div class="tv-panel">
+    <div class="row" style="align-items:center"><h2>${t().catManageTitle}</h2>
+    <button id="cmClose" style="margin-left:auto">${t().close}</button></div>
+    <p class="muted">${t().catManageNote}</p>
+    <div class="row"><input id="cmNew" placeholder="${esc(t().catAddPh)}" style="flex:1 1 200px;min-width:0">
+    <button id="cmAdd">${t().catAdd}</button></div>
+    ${customs.map((c,i)=>{const n=watch.filter(w=>w.cat===c).length;return`
+    <div class="cat-manage-row" data-cat="${esc(c)}">
+      <input class="cm-name" value="${esc(c)}" aria-label="${esc(c)}">
+      <span class="cnt">${n}</span>
+      <button class="cm-rename">${t().catRename}</button>
+      <select class="cm-target" aria-label="${t().catMigrateTo}">
+        <option value="__suggest__">${t().catResuggest}</option>
+        ${allCats.filter(x=>x!==c).map(x=>
+          `<option value="${esc(x)}">${esc(catDisplay(x))}</option>`).join("")}
+      </select>
+      <button class="cm-delete">${t().catDelete}</button>
+    </div>`}).join("")}
+  </div>`;
+  document.getElementById("cmClose").onclick=()=>modal.classList.remove("open");
+  document.getElementById("cmAdd").onclick=()=>{
+    const name=document.getElementById("cmNew").value.trim();if(!name)return;
+    if(isCanonicalCat(name)){toast(t().catCanonical,true);return}
+    if(customCategoryNames().includes(name)){toast(t().catExists,true);return}
+    customCats.push(name);save();toast(t().catAdded);openCatManage();render()};
+  sheet.querySelectorAll(".cat-manage-row").forEach(row=>{
+    const old=row.dataset.cat;
+    row.querySelector(".cm-rename").onclick=()=>{
+      const name=row.querySelector(".cm-name").value.trim();
+      if(!name||name===old)return;
+      if(isCanonicalCat(old)){toast(t().catCanonical,true);return}
+      const exists=isCanonicalCat(name)||customCategoryNames().includes(name)
+        ||watch.some(w=>w.cat===name);
+      if(exists&&!confirm(t().catMergeConfirm.replace("{name}",name)))return;
+      watch.forEach(w=>{if(w.cat===old)w.cat=name});
+      customCats=customCats.filter(c=>c!==old);
+      if(!isCanonicalCat(name)&&!customCats.includes(name))customCats.push(name);
+      if(filterCat===old)filterCat=name;
+      save();toast(t().catRenamed);openCatManage();render()};
+    row.querySelector(".cm-delete").onclick=()=>{
+      if(isCanonicalCat(old)){toast(t().catCanonical,true);return}
+      const target=row.querySelector(".cm-target").value;
+      watch.forEach(w=>{if(w.cat!==old)return;
+        w.cat=target==="__suggest__"?suggestCategory(w.sym,w.name,null,null):target});
+      customCats=customCats.filter(c=>c!==old);
+      if(filterCat===old)filterCat="all";
+      save();toast(t().catDeleted);openCatManage();render()}})}
 function closeMenu(){const panel=document.getElementById("menuPanel");panel.hidden=true;document.getElementById("menuBtn").setAttribute("aria-expanded","false")}
 function buildMenu(){const panel=document.getElementById("menuPanel");const th=document.documentElement.dataset.theme;
 panel.innerHTML=`
@@ -572,6 +883,7 @@ panel.innerHTML=`
 <input id="menuAddSym" placeholder="${t().addPh}"><button id="menuAddBtn">${t().add}</button></div>
 <div class="menu-row" style="margin-top:6px"><select id="menuAddCat" aria-label="${t().suggestedCat}"></select></div>
 <div id="menuAddWarn"></div></div>
+<div class="menu-sec"><div class="menu-row"><button id="menuTvImport">${t().tvImport}</button><button id="menuCatManage">${t().catManage}</button></div></div>
 <div class="menu-sec"><span class="cap">${t().preset}</span><div class="menu-row">
 <select id="menuPresetSel"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select>
 <button id="menuPresetBtn">${t().preset}</button></div></div>`;
@@ -583,6 +895,8 @@ wireAddControls("menuAddSym","menuAddCat","menuAddWarn");
 document.getElementById("menuAddBtn").onclick=async()=>{const sym=document.getElementById("menuAddSym").value;
 const cat=document.getElementById("menuAddCat").value;
 if(await addSymbol(sym,cat)){closeMenu();tab="tiles";render()}};
+document.getElementById("menuTvImport").onclick=()=>{closeMenu();openTvImport()};
+document.getElementById("menuCatManage").onclick=()=>{closeMenu();openCatManage()};
 document.getElementById("menuPresetBtn").onclick=()=>{const id=document.getElementById("menuPresetSel").value;closeMenu();addPresetById(id)}}
 document.getElementById("menuBtn").onclick=e=>{e.stopPropagation();const panel=document.getElementById("menuPanel");
 if(panel.hidden){buildMenu();panel.hidden=false;e.currentTarget.setAttribute("aria-expanded","true")}else closeMenu()};
@@ -643,7 +957,11 @@ if(tab==="tiles"||tab==="list"){
 h+=`<div class="row" style="margin-top:2px"><select id="cat" aria-label="${t().category}">${cats.map(c=>`<option value="${esc(c)}" ${filterCat===c?"selected":""}>${c==="all"?t().all:esc(catDisplay(c))}</option>`).join("")}</select>
 <input id="addSym" class="hide-narrow" placeholder="${t().addPh}"><select id="addCat" class="hide-narrow" aria-label="${t().suggestedCat}"></select><button id="addBtn" class="hide-narrow">${t().add}</button><span id="addWarn"></span>
 <select id="presetSel" class="hide-narrow"><option value="">${t().presetPh}</option>${PRESETS.map(p=>`<option value="${p.id}">${lang==="ja"?p.ja:p.en} (${p.items.length})</option>`).join("")}</select><button id="presetBtn" class="hide-narrow">${t().preset}</button></div>`;
-const list=watch.filter(w=>filterCat==="all"||w.cat===filterCat);
+const tagCounts=allTagCounts(watch,tags);
+if(filterTag&&!tagCounts[filterTag])filterTag=null;
+if(Object.keys(tagCounts).length){
+h+=`<div class="chip-row" style="margin:2px 0 8px"><button class="tag-chip ${!filterTag?"active":""}" data-tag="">${t().tagFilterAll}</button>${Object.entries(tagCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([tg,n])=>`<button class="tag-chip ${filterTag===tg?"active":""}" data-tag="${esc(tg)}">${esc(tg)} (${n})</button>`).join("")}</div>`}
+const list=watch.filter(w=>(filterCat==="all"||w.cat===filterCat)&&(!filterTag||splitTags(tags[w.sym]).includes(filterTag)));
 h+=tab==="tiles"?`<div class="grid">${list.map(tileHTML).join("")}</div>`:`<div class="list">${list.map(listHTML).join("")}</div>`;
 h+=footNotesHTML()}
 else if(tab==="screen"){
@@ -679,6 +997,7 @@ const catEl=document.getElementById("cat");if(catEl)catEl.onchange=e=>{filterCat
 wireAddControls("addSym","addCat","addWarn");
 const addBtn=document.getElementById("addBtn");if(addBtn)addBtn.onclick=async()=>{if(await addSymbol(document.getElementById("addSym").value,document.getElementById("addCat").value))render()};
 const presetBtn=document.getElementById("presetBtn");if(presetBtn)presetBtn.onclick=()=>addPresetById(document.getElementById("presetSel").value);
+document.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{filterTag=b.dataset.tag||null;render()});
 document.querySelectorAll("[data-spark]").forEach(cv=>{const d=data[cv.dataset.spark];if(d)drawSpark(cv,d.bars)});
 document.querySelectorAll("[data-sym]").forEach(el=>el.onclick=()=>openChart(el.dataset.sym))}
 
