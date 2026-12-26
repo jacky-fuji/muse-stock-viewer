@@ -61,6 +61,19 @@ dark theme with matte green/red.
     prev/next within the candidate list); previewing creates no
     watchlist/memo/alert records
 - Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels and a wrapping sector-chip row (chips flow onto multiple rows, no horizontal scrolling). Tap a sector chip or label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
+- TradingView watchlist import: export from TradingView (Watchlist →
+  Advanced view → Download list as TXT, paid plans) and import via the
+  **TradingView import** in the menu (file or paste).
+  Sections become tags, categories are auto-suggested, and a confirmation
+  screen (new / already-registered tag-only / excluded with reasons) is
+  always shown before anything changes. Existing symbols, categories,
+  memos and tags are never overwritten; the import can be undone as one
+  batch. JP/US stocks and ETFs are supported; FX, crypto, futures and
+  indices are excluded. Tag chips filter Tiles/List, and custom
+  (non-built-in) categories can be added/renamed/deleted. Alternatively,
+  attach the .txt to your Muse in chat and ask it to reflect it in your
+  dashboard — it must preview first and commit only after your approval
+  (contract in docs/DESIGN.md §14)
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - Category taxonomy: broad JP/US categories prepared up front (theme categories
   such as 🇯🇵 Defense & Heavy Industry / 🇺🇸 Space & Defense / AI &
@@ -222,6 +235,19 @@ MIT
   - **押し目・転換（ウォッチ内）**：従来のウォッチリスト内スコアリング（押し目／MACDゴールデンクロス／200日線回復）
   - 候補カード（概要上位6件・スクリーニング）はウォッチ追加前でもチャートプレビューを開ける（「未登録・スクリーニング候補」表示、スコア／レーン／理由、提案カテゴリ選択＋追加、候補リスト内前後移動）。プレビューだけではウォッチ／メモ／アラートを作らない
 - 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル＋折り返し表示のセクターチップ行（横スクロール不要）。セクターチップ／セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
+- TradingViewウォッチリスト取り込み：TradingView（ウォッチリスト →
+  Advanced view →「Download list as TXT」、有料プラン）で書き出し、
+  メニューの**「TradingView取込」**から
+  ファイル／貼り付けで取り込みます。セクションはタグになり、
+  カテゴリは自動提案され、変更前に必ず確認画面（新規追加／
+  登録済みはタグだけ追加／除外は理由付き）が出ます。既存の銘柄・
+  カテゴリ・メモ・タグは上書きされず、取り込みは一括で取り消せます。
+  日本株・米国株とETFに対応し、FX・暗号資産・先物・指数は除外です。
+  タグチップでタイル／一覧を絞り込め、カスタムカテゴリ
+  （正規カテゴリ以外）は追加・改名・削除できます。代わりに .txt を
+  チャットであなたのMuseに添付して反映を頼む形でも使えます。その場合も
+  プレビュー提示とあなたの承認後にだけ確定します（契約は
+  docs/DESIGN.md §14）
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - カテゴリ体系：大まかなカテゴリをあらかじめ充実（🇯🇵防衛・重工／🇺🇸宇宙・防衛／AI・半導体等のテーマ＋日本12・米国10の業種カテゴリ＋その他）。国は（日）/（米）表記ではなく🇯🇵🇺🇸国旗絵文字で表示。ゼロ件カテゴリは表示面（市況・絞り込み・ヒートマップ）に出さず、追加先／移動セレクタにだけ🇯🇵日本／共通／🇺🇸米国グループ（銘柄の国を先頭）で表示。追加時は提案カテゴリ（テーマ判定→業種判定→その他。インフラ・通信／メガテックへの無条件フォールバックなし）を表示し追加前に変更可能で、国不一致は警告
 - 操作完了は淡い黄色のトースト（追加先カテゴリ明示、約3.5秒で自動消去、タップで消去。エラーは淡赤で長め表示）
