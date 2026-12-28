@@ -540,7 +540,13 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   sectors are GICS (English names, JA translations in `SECTOR_JA`).
 - Data: Yahoo batch quote endpoint via `GET /api/quotes?symbols=...`
   (server-side crumb+cookie session, cached, refreshed once on 401/403;
-  chunks of 100 symbols). Fields used: regularMarketPrice,
+  chunks of 10 symbols — larger batches can fail wholesale on the
+  unofficial endpoint, reported around 60+ symbols; a failed chunk is
+  skipped and reported, not fatal). Watchlist prices likewise load
+  10 symbols at a time with progressive rendering, a header progress
+  bar, a 15-minute localStorage cache (`quoteCacheV1`, analysis summary
+  + sparkline closes only), and per-symbol / retry-all buttons for
+  failures instead of silent skeleton tiles. Fields used: regularMarketPrice,
   regularMarketChangePercent, marketCap, currency, regularMarketTime.
   Fetched once per day per universe and cached in localStorage
   (`heatmap:<universe>`, keyed by local date) — no intraday polling; a

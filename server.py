@@ -34,8 +34,11 @@ def _new_crumb():
     _crumb["opener"], _crumb["value"] = opener, value
     return opener, value
 
-def fetch_quotes(symbols):
-    """Batch quote: price, day change %, market cap. Up to ~200 symbols/call."""
+QUOTE_CHUNK = 10  # symbols per Yahoo batch-quote request
+
+def _fetch_quotes_chunk(symbols):
+    """One batch-quote request for at most QUOTE_CHUNK symbols.
+    Returns the raw quoteResponse result list."""
     with _crumb_lock:
         opener, crumb = (_crumb["opener"], _crumb["value"]) if _crumb["value"] else _new_crumb()
         for attempt in (1, 2):
@@ -51,8 +54,32 @@ def fetch_quotes(symbols):
                     opener, crumb = _new_crumb()
                     continue
                 raise
+    return data.get("quoteResponse", {}).get("result", []) or []
+
+
+def _chunks(items, size=QUOTE_CHUNK):
+    return [items[i:i + size] for i in range(0, len(items), size)]
+
+def fetch_quotes(symbols):
+    """Batch quote: price, day change %, market cap.
+
+    Yahoo's unofficial batch endpoint can reject large symbol lists
+    wholesale (reported around 60+ symbols: the whole request fails and
+    every symbol comes back empty), so requests are split into chunks
+    of QUOTE_CHUNK. A failed chunk is skipped rather than failing the
+    whole batch; only if every chunk fails is the error raised.
+    """
+    results = []
+    last_error = None
+    for chunk in _chunks(symbols):
+        try:
+            results.extend(_fetch_quotes_chunk(chunk))
+        except Exception as e:
+            last_error = e
+    if not results and last_error is not None:
+        raise last_error
     out = []
-    for q in data.get("quoteResponse", {}).get("result", []):
+    for q in results:
         out.append({
             "symbol": q.get("symbol"),
             "name": q.get("longName") or q.get("shortName"),
