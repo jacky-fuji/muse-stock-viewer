@@ -74,6 +74,15 @@ dark theme with matte green/red.
   attach the .txt to your Muse in chat and ask it to reflect it in your
   dashboard — it must preview first and commit only after your approval
   (contract in docs/DESIGN.md §14)
+- Chunked price loading for large watchlists: prices load 10 symbols at a
+  time and render progressively with a progress bar in the header, instead
+  of firing every request at once (which throttles/fails wholesale around
+  60+ symbols on the unofficial API). Results are cached in the browser
+  for 15 minutes, so reopening shows prices immediately; symbols that
+  fail are shown as failed cards with a per-symbol retry button plus a
+  "Retry failed" button in the header. Batch quote requests (heatmap,
+  screening) are likewise capped at 10 symbols per call, client- and
+  server-side, and a failed chunk no longer sinks the whole batch
 - Add/remove symbols, memos, tags, label-change alerts (browser localStorage)
 - Category taxonomy: broad JP/US categories prepared up front (theme categories
   such as 🇯🇵 Defense & Heavy Industry / 🇺🇸 Space & Defense / AI &
@@ -248,6 +257,14 @@ MIT
   チャットであなたのMuseに添付して反映を頼む形でも使えます。その場合も
   プレビュー提示とあなたの承認後にだけ確定します（契約は
   docs/DESIGN.md §14）
+- 大きなウォッチリスト向けの段階取得：株価は10銘柄ずつ取得して取れた分から
+  順に表示し、ヘッダーに進捗バーを出します（全件一斉取得は非公式APIで
+  60銘柄超あたりから制限・全件失敗の原因になります）。取得結果はブラウザに
+  15分キャッシュされ、開き直し時はほぼ即時表示。取得に失敗した銘柄は
+  失敗カード＋銘柄ごとの再取得ボタン、ヘッダーにも「失敗分を再取得」
+  ボタンを表示します。バッチquote取得（ヒートマップ・スクリーニング）も
+  1回10銘柄までに制限（クライアント・サーバー両側）し、一部チャンクの
+  失敗で全体が落ちないようにしています
 - 銘柄の追加・削除、メモ、タグ、ラベル変化アラート
 - カテゴリ体系：大まかなカテゴリをあらかじめ充実（🇯🇵防衛・重工／🇺🇸宇宙・防衛／AI・半導体等のテーマ＋日本12・米国10の業種カテゴリ＋その他）。国は（日）/（米）表記ではなく🇯🇵🇺🇸国旗絵文字で表示。ゼロ件カテゴリは表示面（市況・絞り込み・ヒートマップ）に出さず、追加先／移動セレクタにだけ🇯🇵日本／共通／🇺🇸米国グループ（銘柄の国を先頭）で表示。追加時は提案カテゴリ（テーマ判定→業種判定→その他。インフラ・通信／メガテックへの無条件フォールバックなし）を表示し追加前に変更可能で、国不一致は警告
 - 操作完了は淡い黄色のトースト（追加先カテゴリ明示、約3.5秒で自動消去、タップで消去。エラーは淡赤で長め表示）
