@@ -537,7 +537,16 @@ No personal watchlists, memos, or holdings ever ship in this repo.
   `public/heatmap-data.js` as `[symbol, name, sector]` triples (sources and
   retrieval date in the file header). Nikkei sectors are the Nikkei industry
   classification (Japanese names, EN translations in `SECTOR_EN`); S&P 500
-  sectors are GICS (English names, JA translations in `SECTOR_JA`).
+  sectors are GICS (English names, JA translations in `SECTOR_JA` using
+  standard GICS Japanese names). Sector chips, labels, breadcrumb, tooltips
+  and the detail line all render through `sectorName()`; grouping keys stay
+  in the source language. S&P 500 tiles show Japanese company names in the
+  JA UI from `HEATMAP_NAME_JA` in `heatmap-data.js` (397/503; Wikidata
+  Japanese labels / Japanese Wikipedia titles matched by ticker on
+  NYSE/Nasdaq/Cboe/IEX, retrieved 2026-12-28; tickers whose Wikidata entity
+  is a different or predecessor company are omitted and fall back to the
+  English name). Coverage and sector-label completeness are asserted by
+  `tests/heatmap-i18n.test.mjs`.
 - Data: Yahoo batch quote endpoint via `GET /api/quotes?symbols=...`
   (server-side crumb+cookie session, cached, refreshed once on 401/403;
   chunks of 10 symbols — larger batches can fail wholesale on the

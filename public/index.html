@@ -1541,7 +1541,7 @@ function shodoSummaryHTML(){
   h+=`<div class="grid" id="shodoTop" style="margin-top:6px">${top.map(candidateCardHTML).join("")}</div>`;
   return h}
 const SECTOR_EN={"水産":"Fisheries","鉱業":"Mining","建設":"Construction","食品":"Foods","繊維":"Textiles","パルプ・紙":"Pulp & Paper","化学":"Chemicals","医薬品":"Pharmaceuticals","石油":"Oil","ゴム":"Rubber","窯業":"Ceramics","鉄鋼":"Steel","非鉄金属製品":"Nonferrous Metals","機械":"Machinery","電気機器":"Electric Appliances","造船":"Shipbuilding","自動車":"Automobiles","精密機器":"Precision Instruments","その他製造":"Other Manufacturing","商社":"Trading Companies","小売業":"Retail","銀行":"Banks","証券":"Securities","保険":"Insurance","その他金融":"Other Financials","不動産":"Real Estate","鉄道・バス":"Railways & Buses","陸運":"Land Transport","海運":"Marine Transport","空運":"Air Transport","情報・通信":"Information & Communication","電力":"Electric Power","ガス":"Gas","サービス":"Services"};
-const SECTOR_JA={"Information Technology":"情報技術","Health Care":"ヘルスケア","Financials":"金融","Consumer Discretionary":"一般消費財","Communication Services":"コミュニケーション","Industrials":"資本財","Consumer Staples":"生活必需品","Energy":"エネルギー","Utilities":"公益事業","Real Estate":"不動産","Materials":"素材"};
+const SECTOR_JA={"Information Technology":"情報技術","Health Care":"ヘルスケア","Financials":"金融","Consumer Discretionary":"一般消費財","Communication Services":"コミュニケーション・サービス","Industrials":"資本財","Consumer Staples":"生活必需品","Energy":"エネルギー","Utilities":"公益事業","Real Estate":"不動産","Materials":"素材"};
 const sectorName=s=>lang==="ja"?(SECTOR_JA[s]||s):(SECTOR_EN[s]||s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let heat={universe:QP.get("uni")||localStorage.getItem("heatUniverse")||"nikkei",quotes:null,loading:false,error:null,selected:null,zoomSector:null,view:{scale:1,x:0,y:0}};const heatResetView=()=>{heat.view.scale=1;heat.view.x=0;heat.view.y=0};
@@ -1597,7 +1597,7 @@ if(heat.error&&!heat.loading){mapEl.innerHTML=`<p class="muted">${t().heatError}
 if(!heat.quotes||!Object.keys(heat.quotes).length){mapEl.innerHTML=`<div class="heat-wrap" style="height:60vh"><div class="sk-line" style="position:absolute;inset:10px"></div></div><p class="muted">${t().loading}</p>`;
 if(!heat.loading)loadHeatmap();return}
 const rows=HEATMAP_UNIVERSES[uni].map(([sym,name,sector])=>{const q=heat.quotes[sym]||{};
-return{sym,name:lang==="en"&&q.name?q.name:name,sector,price:q.price,pct:q.changePercent,cap:q.marketCap,cur:q.currency,time:q.marketTime}})
+return{sym,name:lang==="ja"?(HEATMAP_NAME_JA[sym]||name):(q.name||name),sector,price:q.price,pct:q.changePercent,cap:q.marketCap,cur:q.currency,time:q.marketTime}})
 .filter(r=>r.cap>0);
 const maxTime=Math.max(...rows.map(r=>r.time||0));
 document.getElementById("heatMeta").textContent=`${t().dataAsOf}: ${maxTime?new Date(maxTime*1000).toLocaleString():"—"} · ${rows.length}/${HEATMAP_UNIVERSES[uni].length}`+(heat.failed?` · ${t().loadFailedN.replace("{n}",heat.failed)}`:"");

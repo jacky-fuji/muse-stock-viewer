@@ -60,7 +60,7 @@ dark theme with matte green/red.
     candidate", score/lane/reasons, suggested-category picker + add button,
     prev/next within the candidate list); previewing creates no
     watchlist/memo/alert records
-- Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels and a wrapping sector-chip row (chips flow onto multiple rows, no horizontal scrolling). Tap a sector chip or label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
+- Market heatmap tab (Nikkei 225 / S&P 500): treemap with tile area = market cap, color = day change % (green up / red down, saturates at ±3%), grouped by sector with sector labels and a wrapping sector-chip row (chips flow onto multiple rows, no horizontal scrolling). Sector names follow the UI language (GICS sectors in Japanese in the JA UI, Nikkei sectors in English in the EN UI), and S&P 500 tiles show Japanese company names in the JA UI where available (397/503, from Wikidata/Japanese Wikipedia; the rest fall back to English). Tap a sector chip or label to zoom into that sector (breadcrumb to go back); pinch / Ctrl+wheel / zoom buttons magnify (1–6x) with drag to pan. Updated once a day and cached in the browser; tap a tile for details, watchlist symbols open their chart
 - TradingView watchlist import: export from TradingView (Watchlist →
   Advanced view → Download list as TXT, paid plans) and import via the
   **TradingView import** in the menu (file or paste).
@@ -193,7 +193,7 @@ Set `PORT` env var to change the port.
   (also unofficial, crumb session handled by `server.py`). Index constituents
   are bundled in `public/heatmap-data.js` (S&P 500: Wikipedia GICS list;
   Nikkei 225: Japanese Wikipedia sector tables, retrieved 2026-12-17) and
-  need a manual refresh when constituents change. Heatmap data is fetched
+  need a manual refresh when constituents change. Japanese S&P 500 display names (`HEATMAP_NAME_JA`) come from Wikidata Japanese labels / Japanese Wikipedia titles matched by ticker (retrieved 2026-12-28). Heatmap data is fetched
   once per day per index and cached in localStorage — no intraday polling.
 - Screening fetches daily closes for the full universe (~740 symbols) from
   Yahoo's spark batch endpoint when you press Run (full charts with volume
@@ -243,7 +243,7 @@ MIT
   - **初動ウォッチャー**：日経225／S&P 500／Nasdaq-100（Wikipedia構成銘柄表、重複銘柄は1行で「S&P 500 / Nasdaq-100」併記、Nasdaq-100取得失敗時は他2市場で続行し明示）を2レーンで評価。上昇トレンド（株価>SMA25>SMA75>SMA200、SMA25/75上向き、25日線乖離+10%以内、RSI 45–62）と転換初動（25日線奪取・乖離0〜+12%、SMA7>SMA25かつ上向き、MACDゴールデンクロス10営業日以内、RSI 45–65、BB %B≦0.95、200日線乖離≧−25%、出来高増）。両レーン共通で時価総額 日本1,000億円以上／米国50億ドル以上、20日平均売買代金 日本3億円以上／米国2,000万ドル以上。テクニカル通過後にのみファンダを取得。100点スコア（レーン別）、理由チップ、新規参入／継続回数の追跡（localStorage）、市場別ファネル、ウォッチ済みは既定で非表示。予想純利益率・非GAAP予想PERは実績純利益率・営業利益率と予想PERで代理（定義差はUIに注記）
   - **押し目・転換（ウォッチ内）**：従来のウォッチリスト内スコアリング（押し目／MACDゴールデンクロス／200日線回復）
   - 候補カード（概要上位6件・スクリーニング）はウォッチ追加前でもチャートプレビューを開ける（「未登録・スクリーニング候補」表示、スコア／レーン／理由、提案カテゴリ選択＋追加、候補リスト内前後移動）。プレビューだけではウォッチ／メモ／アラートを作らない
-- 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル＋折り返し表示のセクターチップ行（横スクロール不要）。セクターチップ／セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
+- 市場ヒートマップタブ（日経225／S&P 500）：タイル面積＝時価総額、色＝前日比（上昇緑／下落赤、±3%で飽和）、セクター別グループ＋セクターラベル＋折り返し表示のセクターチップ行（横スクロール不要）。セクター名はUI言語に追随し（日本語UIではGICSセクターを日本語、英語UIでは日経セクターを英語で表示）、S&P 500のタイルは日本語UIで日本語の会社名を表示します（397/503銘柄、Wikidata／日本語Wikipedia由来。残りは英語名）。セクターチップ／セクター名タップでそのセクターにズーム（パンくずで戻る）、ピンチ／Ctrl+ホイール／ズームボタンで1〜6倍拡大＋ドラッグ移動。1日1回取得してブラウザにキャッシュ。タイルタップで詳細、ウォッチリスト銘柄はチャートを開く
 - TradingViewウォッチリスト取り込み：TradingView（ウォッチリスト →
   Advanced view →「Download list as TXT」、有料プラン）で書き出し、
   メニューの**「TradingView取込」**から
